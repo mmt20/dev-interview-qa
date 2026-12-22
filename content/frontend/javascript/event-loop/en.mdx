@@ -1,0 +1,36 @@
+---
+title: Event Loop
+summary: >-
+  The event loop lets single-threaded JavaScript handle async work. It moves
+  queued callbacks to the call stack only when the stack is empty.
+seniorInsight: >-
+  Endless microtasks starve rendering. Order: sync code, all microtasks, one
+  macrotask, then render.
+followUps: []
+---
+
+The event loop lets single-threaded JavaScript handle async work. It moves queued callbacks to the call stack only when the stack is empty.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Code Example
+
+```tsx
+console.log(1);
+setTimeout(() => console.log(2), 0);
+Promise.resolve().then(() => console.log(3));
+console.log(4);
+// 1 4 3 2
+```
+
+## Steps
+
+- 1 and 4 are sync, so they run first.
+- 3 is a microtask (Promise), so it runs before any macrotask.
+- 2 is a macrotask (setTimeout), so it runs last.
+
+## When to use
+
+- Avoiding UI freezes with heavy loops.
+- Chunking work with setTimeout or requestIdleCallback.
+- Moving heavy work to Web Workers.

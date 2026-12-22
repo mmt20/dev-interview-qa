@@ -1,0 +1,88 @@
+---
+title: Offline-first with a service worker
+summary: >-
+  الـ service worker سكريبت بيقف بين الصفحة والشبكة. ممكن يعمل cache للملفات
+  وردود الـ API فالتطبيق يشتغل offline ويحمل فورًا، وإنت بتختار استراتيجية الـ
+  cache لكل نوع طلب.
+seniorInsight: >-
+  المشاكل هي نسخ قديمة من التطبيق (اعمل version للـ cache واطلب من المستخدم
+  reload) وتخزين ردود مستخدم مسجل والكتابة offline. خلّي الكتابة في queue في
+  IndexedDB بـ idempotency keys واعيدها لما الاتصال يرجع.
+followUps:
+  - إزاي تنشر تحديث service worker بأمان؟
+  - إزاي تخلي الكتابة وقت الـ offline في queue؟
+  - إيه اللي ميتعمللهش cache أبدًا؟
+translationStatus: complete
+---
+
+الـ service worker سكريبت بيقف بين الصفحة والشبكة. ممكن يعمل cache للملفات وردود الـ API فالتطبيق يشتغل offline ويحمل فورًا، وإنت بتختار استراتيجية الـ cache لكل نوع طلب.
+
+## Register, precache the app shell, clean old caches
+
+```tsx
+// in the app
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+
+// sw.js
+const CACHE = 'shell-v3';
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(['/', '/offline.html', '/app.js', '/app.css']))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    )
+  );
+});
+```
+
+## Caching strategy per request type
+
+```tsx
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+
+  // Static assets: cache first
+  if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+    return;
+  }
+
+  // API reads: stale-while-revalidate
+  if (url.pathname.startsWith('/api/') && e.request.method === 'GET') {
+    e.respondWith(
+      caches.open('api').then(async (cache) => {
+        const cached = await cache.match(e.request);
+        const network = fetch(e.request).then((res) => {
+          cache.put(e.request, res.clone());
+          return res;
+        });
+        return cached || network;
+      })
+    );
+    return;
+  }
+
+  // Navigations: network first, offline page as the fallback
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).catch(() => caches.match('/offline.html')));
+  }
+});
+```
+
+## مقارنة
+
+| Strategy | Behavior | Use for |
+| --- | --- | --- |
+| Cache first | Cache, then network | Versioned static assets |
+| Network first | Network, fall back to cache | HTML documents |
+| Stale-while-revalidate | Cache now, refresh in the background | API reads, avatars |
+| Network only | Never cached | Auth, payments |

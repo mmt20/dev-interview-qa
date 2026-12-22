@@ -1,0 +1,70 @@
+---
+title: Protecting data in the Next.js data layer
+summary: >-
+  متعتمدش على الـ middleware أو فحوصات الـ UI وحدها. تحقق من الـ session
+  والصلاحية عند مكان قراءة أو تغيير البيانات، في data access layer صغيرة كل
+  Server Component وroute handler وServer Action لازم تستخدمها.
+seniorInsight: >-
+  الـ bug الكلاسيكي هو IDOR: تغيير id في الطلب بيرجع بيانات شخص تاني لأن الـ
+  authentication بس اتفحص. اعمل authorization مقابل المالك في نفس مكان الـ
+  query.
+followUps:
+  - إيه هو IDOR وإزاي تمنعه؟
+  - ليه الـ middleware مش كافي لوحده؟
+  - إزاي تتجنب تسريب حقول زايدة للـ client؟
+translationStatus: complete
+---
+
+متعتمدش على الـ middleware أو فحوصات الـ UI وحدها. تحقق من الـ session والصلاحية عند مكان قراءة أو تغيير البيانات، في data access layer صغيرة كل Server Component وroute handler وServer Action لازم تستخدمها.
+
+## A data access layer with session and ownership checks
+
+```tsx
+// lib/dal.ts
+import 'server-only';
+import { cache } from 'react';
+import { cookies } from 'next/headers';
+
+export const getSession = cache(async () => {
+  const token = (await cookies()).get('session')?.value;
+  return token ? verifySession(token) : null;      // verify signature and expiry
+});
+
+export async function getOrder(id: string) {
+  const session = await getSession();
+  if (!session) throw new Error('Unauthenticated');
+
+  const order = await db.order.findUnique({ where: { id } });
+  if (!order || order.userId !== session.userId) throw new Error('Not found');   // ownership check
+
+  return { id: order.id, total: order.total, status: order.status };           // return only what the UI needs
+}
+```
+
+## A Server Action with the same checks
+
+```tsx
+'use server';
+import { z } from 'zod';
+
+const schema = z.object({ id: z.string().uuid() });
+
+export async function cancelOrder(formData: FormData) {
+  const session = await getSession();
+  if (!session) throw new Error('Unauthenticated');
+
+  const { id } = schema.parse({ id: formData.get('id') });           // validate input
+  const order = await db.order.findUnique({ where: { id } });
+  if (order?.userId !== session.userId) throw new Error('Forbidden');  // authorize
+
+  await db.order.update({ where: { id }, data: { status: 'cancelled' } });
+}
+```
+
+## طبقات الدفاع
+
+- الـ middleware: redirects عامة بس، كـ UX مش كأمان.
+- طبقة الوصول للبيانات: فحص الـ session والملكية جنب الـ query.
+- رجّع DTOs فيها الحقول اللي الـ UI محتاجها بس.
+- اتحقق من كل input على السيرفر.
+- استخدم server-only عشان الـ secrets ماتتستوردش في كود الـ client.

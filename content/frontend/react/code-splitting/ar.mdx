@@ -1,0 +1,47 @@
+---
+title: Code Splitting
+summary: >-
+  الـ Code splitting بيقسم الـ bundle لأجزاء بتتحمل عند الحاجة، فالتحميل الأول
+  بيبعت JS أقل.
+seniorInsight: >-
+  تقسيم زيادة بيعمل waterfall ووميض fallback. صمم الـ loading state وقِس الـ
+  bundle بـ analyzer.
+followUps: []
+translationStatus: complete
+---
+
+الـ Code splitting بيقسم الـ bundle لأجزاء بتتحمل عند الحاجة، فالتحميل الأول بيبعت JS أقل.
+
+## Route-level split in React
+
+```tsx
+import { lazy, Suspense } from 'react';
+
+const Dashboard = lazy(() => import('./Dashboard'));
+
+function App() {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Dashboard />
+    </Suspense>
+  );
+}
+```
+
+## Next.js dynamic import
+
+```tsx
+import dynamic from 'next/dynamic';
+
+// ssr: false is only allowed inside a Client Component ('use client')
+const Editor = dynamic(() => import('./Editor'), {
+  ssr: false,
+  loading: () => <p>Loading editor...</p>,
+});
+```
+
+## أين تقسم الكود
+
+- بالـ routes الأول.
+- بعدها الـ components التقيلة.
+- اعمل prefetch للأجزاء المتوقعة.

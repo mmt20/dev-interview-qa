@@ -1,0 +1,78 @@
+---
+title: Next.js route handlers
+summary: >-
+  Route handlers define HTTP endpoints in the App Router with a route.ts file
+  that exports functions named after HTTP methods. They use the Web Request and
+  Response APIs and fit webhooks, public APIs and anything that is not a form
+  mutation.
+seniorInsight: >-
+  Treat a handler as a public endpoint: validate input, authenticate and
+  authorize, return correct status codes (400, 401, 403, 404, 201, 204), and
+  never trust a webhook without checking its signature. Do not call your own
+  handlers from Server Components: read the data directly.
+followUps:
+  - 'Route handler or Server Action: how do you choose?'
+  - How do you validate a webhook?
+  - How would you stream a response from a handler?
+---
+
+Route handlers define HTTP endpoints in the App Router with a route.ts file that exports functions named after HTTP methods. They use the Web Request and Response APIs and fit webhooks, public APIs and anything that is not a form mutation.
+
+## GET and POST with validation
+
+```tsx
+// app/api/todos/route.ts
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
+const createSchema = z.object({ title: z.string().min(1).max(200) });
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const done = searchParams.get('done') === 'true';
+  const todos = await db.todo.findMany({ where: { done } });
+  return NextResponse.json(todos);
+}
+
+export async function POST(request: Request) {
+  const parsed = createSchema.safeParse(await request.json());
+  if (!parsed.success) {
+    return NextResponse.json({ errors: parsed.error.flatten() }, { status: 400 });
+  }
+  const todo = await db.todo.create({ data: parsed.data });
+  return NextResponse.json(todo, { status: 201 });
+}
+```
+
+## A dynamic segment and a signed webhook
+
+```tsx
+// app/api/todos/[id]/route.ts
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const session = await getSession();
+  if (!session) return new Response(null, { status: 401 });
+
+  await db.todo.delete({ where: { id, userId: session.userId } });   // authorize by owner
+  return new Response(null, { status: 204 });
+}
+
+// a webhook endpoint: verify the signature before trusting the body
+export async function POST(request: Request) {
+  const raw = await request.text();
+  if (!verifySignature(raw, request.headers.get('x-signature'))) {
+    return new Response('Invalid signature', { status: 401 });
+  }
+  await handleEvent(JSON.parse(raw));
+  return new Response('ok');
+}
+```
+
+## Comparison
+
+|  | Server Action | Route handler |
+| --- | --- | --- |
+| Best for | Mutations from your own forms | Public APIs, webhooks, mobile clients |
+| Called by | A form or a client function | Any HTTP client |
+| Contract | Internal, tied to your UI | A versioned HTTP API |
+| Response | Updates your UI | Any status code and body |

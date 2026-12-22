@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "id": "promises-vs-async-await",
+  "title": {
+    "en": "Promises vs async/await",
+    "ar": "Promises vs async/await"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Promises vs async/await",
+    "ar": "مخطط تفاعلي لـ Promises vs async/await"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "label": {
+        "en": "await one by one",
+        "ar": "await واحد واحد"
+      },
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "First call",
+            "ar": "النداء الأول"
+          },
+          "explanation": {
+            "en": "await getUser() pauses this function until the Promise resolves.",
+            "ar": "await getUser() بيوقف الدالة لحد ما الـ Promise تتحقق."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "Second call",
+            "ar": "النداء التاني"
+          },
+          "explanation": {
+            "en": "getPosts() only starts now, so the total time is A + B.",
+            "ar": "getPosts() بتبدأ من هنا بس فالوقت الكلي A + B."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lane-2",
+      "label": {
+        "en": "Promise.all",
+        "ar": "Promise.all"
+      },
+      "steps": [
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Start both",
+            "ar": "ابدأ الاتنين"
+          },
+          "explanation": {
+            "en": "Both requests start immediately and run in parallel.",
+            "ar": "الطلبين بيبدوا فورًا ويشتغلوا مع بعض."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "Wait for the slower",
+            "ar": "استنى الأبطأ"
+          },
+          "explanation": {
+            "en": "The result arrives when the slower one finishes, so the total is max(A, B).",
+            "ar": "النتيجة بتوصل لما الأبطأ يخلص فالوقت الكلي max(A, B)."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 170
+    },
+    "elements": [
+      {
+        "kind": "label",
+        "id": "label-1",
+        "x": 8,
+        "y": 16,
+        "text": "await one by one",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "node-2",
+        "x": 70,
+        "y": 24,
+        "w": 140,
+        "h": 28,
+        "rx": 8,
+        "label": "getUser()",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 210,
+        "y": 24,
+        "w": 100,
+        "h": 28,
+        "rx": 8,
+        "label": "getPosts()",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "label",
+        "id": "label-4",
+        "x": 322,
+        "y": 43,
+        "text": "total = A + B",
+        "anchor": "start"
+      },
+      {
+        "kind": "label",
+        "id": "label-5",
+        "x": 8,
+        "y": 86,
+        "text": "Promise.all",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "node-6",
+        "x": 70,
+        "y": 94,
+        "w": 140,
+        "h": 28,
+        "rx": 8,
+        "label": "getUser()",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [2, 3]
+      },
+      {
+        "kind": "node",
+        "id": "node-7",
+        "x": 70,
+        "y": 126,
+        "w": 100,
+        "h": 28,
+        "rx": 8,
+        "label": "getPosts()",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "label-8",
+        "x": 222,
+        "y": 113,
+        "text": "total = max(A, B)",
+        "anchor": "start"
+      }
+    ]
+  }
+}

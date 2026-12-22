@@ -1,0 +1,37 @@
+---
+title: Lazy Loading
+summary: >-
+  الـ Lazy loading معناه تأخير تحميل المورد لحد ما يتطلب، فيقل حجم الصفحة
+  الأولي.
+seniorInsight: >-
+  متعملش lazy للصورة الرئيسية فوق الـ fold لأنها بتضر الـ LCP. حدد width وheight
+  لتجنب الـ CLS.
+followUps: []
+translationStatus: complete
+---
+
+الـ Lazy loading معناه تأخير تحميل المورد لحد ما يتطلب، فيقل حجم الصفحة الأولي.
+
+## Images, components and IntersectionObserver
+
+```tsx
+<img src="photo.jpg" loading="lazy" width="400" height="300" alt="" />
+
+const Map = lazy(() => import('./Map'));
+
+function LazySection({ children }) {
+  const ref = useRef(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShow(true));
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref}>{show ? children : null}</div>;
+}
+```
+
+## متى تستخدمه
+
+- صور وiframes تحت الـ fold.
+- مكتبات تقيلة بـ import().

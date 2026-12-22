@@ -1,0 +1,23 @@
+---
+title: Why JSX needs transpiling
+summary: >-
+  Browsers do not understand JSX. A compiler such as Babel or SWC turns it into
+  plain JavaScript function calls.
+seniorInsight: >-
+  It adds a build step, in exchange for declarative syntax and type-checked
+  markup with TypeScript. Next.js uses SWC so you never configure it.
+followUps: []
+---
+
+Browsers do not understand JSX. A compiler such as Babel or SWC turns it into plain JavaScript function calls.
+
+## Code Example
+
+```tsx
+// You write
+const el = <button className="btn" onClick={save}>Save</button>;
+
+// Compiler output (React 17+ automatic runtime)
+import { jsx as _jsx } from 'react/jsx-runtime';
+const compiled = _jsx('button', { className: 'btn', onClick: save, children: 'Save' });
+```

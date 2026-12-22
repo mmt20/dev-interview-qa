@@ -1,0 +1,50 @@
+---
+title: Controlled vs Uncontrolled
+summary: >-
+  A controlled input keeps its value in React state. An uncontrolled input keeps
+  its value in the DOM and you read it through a ref.
+seniorInsight: >-
+  Controlled inputs re-render on every keystroke, which hurts large forms. Use
+  React Hook Form to get uncontrolled performance with good validation.
+followUps: []
+---
+
+A controlled input keeps its value in React state. An uncontrolled input keeps its value in the DOM and you read it through a ref.
+
+## Controlled
+
+```tsx
+function Search() {
+  const [q, setQ] = useState('');
+  return (
+    <>
+      <input value={q} onChange={(e) => setQ(e.target.value)} />
+      <button disabled={!q.trim()}>Search</button>
+    </>
+  );
+}
+```
+
+## Uncontrolled
+
+```tsx
+function Upload() {
+  const fileRef = useRef(null);
+  const submit = () => console.log(fileRef.current.files[0]);
+  return (
+    <>
+      <input type="file" ref={fileRef} />
+      <button onClick={submit}>Send</button>
+    </>
+  );
+}
+```
+
+## Comparison
+
+|  | Controlled | Uncontrolled |
+| --- | --- | --- |
+| Value lives in | React state | The DOM |
+| Live validation | Easy | Harder |
+| Re-renders per keystroke | Yes | No |
+| Best for | Validation, dependent UI | File inputs, big forms |

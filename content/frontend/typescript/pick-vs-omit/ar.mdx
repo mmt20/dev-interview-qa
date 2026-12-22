@@ -1,0 +1,36 @@
+---
+title: Pick vs Omit
+summary: >-
+  Pick بيبني type من مفاتيح محددة، وOmit بيبني type من كل المفاتيح ما عدا اللي
+  تستبعدها.
+seniorInsight: >-
+  Pick أأمن مع الوقت لأن أي field جديد مش بيدخل. Omit بيدخل أي field جديد
+  تلقائيًا وممكن يكشف بيانات بالغلط.
+followUps: []
+translationStatus: complete
+---
+
+Pick بيبني type من مفاتيح محددة، وOmit بيبني type من كل المفاتيح ما عدا اللي تستبعدها.
+
+## مثال برمجي
+
+```tsx
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: Date;
+}
+
+type UserCard = Pick<User, 'id' | 'name'>;
+// { id: string; name: string }
+
+type CreateUser = Omit<User, 'id' | 'createdAt'>;
+// { name: string; email: string }
+```
+
+## متى تستخدمه
+
+- Omit لـ payload الإنشاء من غير id.
+- Pick للـ components الصغيرة.
+- الاتنين بيفضلوا متزامنين مع الـ type الأصلي.

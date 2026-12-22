@@ -1,0 +1,60 @@
+---
+title: WebSockets vs SSE and reconnection
+summary: >-
+  الـ SSE دفع من السيرفر باتجاه واحد فوق HTTP مع إعادة اتصال جاهزة. الـ
+  WebSocket اتصال باتجاهين وإنت اللي بتنفذ إعادة الاتصال والاستئناف والـ
+  heartbeat.
+seniorInsight: >-
+  اختار الأبسط: SSE يغطي أغلب الاحتياجات باتجاه واحد. WebSocket لما العميل لازم
+  يبعت رسائل كتير. وفكر في timeout الـ load balancer وانتهاء الـ token.
+followUps:
+  - إزاي تعمل authentication للـ WebSocket؟
+  - إيه اللي بيحصل للرسائل وقت الـ offline؟
+  - إزاي تـ scale ده على سيرفرات كتير؟
+translationStatus: complete
+---
+
+الـ SSE دفع من السيرفر باتجاه واحد فوق HTTP مع إعادة اتصال جاهزة. الـ WebSocket اتصال باتجاهين وإنت اللي بتنفذ إعادة الاتصال والاستئناف والـ heartbeat.
+
+## SSE: simple server push
+
+```tsx
+const es = new EventSource('/api/stream');
+
+es.onmessage = (e) => setItems((prev) => [JSON.parse(e.data), ...prev]);
+es.onerror = () => console.log('lost connection, the browser retries automatically');
+```
+
+## WebSocket with exponential backoff and jitter
+
+```tsx
+function connect(attempt = 0) {
+  const ws = new WebSocket('wss://example.com/ws');
+
+  ws.onopen = () => {
+    attempt = 0;
+    ws.send(JSON.stringify({ type: 'resume', lastId }));
+  };
+  ws.onmessage = (e) => handle(JSON.parse(e.data));
+  ws.onclose = () => {
+    const base = Math.min(30000, 1000 * 2 ** attempt);
+    setTimeout(() => connect(attempt + 1), base * (0.5 + Math.random() / 2)); // jitter
+  };
+}
+```
+
+## مقارنة
+
+|  | SSE | WebSocket |
+| --- | --- | --- |
+| Direction | Server to client | Two-way |
+| Protocol | Plain HTTP | Separate ws protocol |
+| Reconnect | Built in | You implement it |
+| Best for | Feeds, notifications, progress | Chat, games, collaboration |
+
+## استراتيجية إعادة الاتصال
+
+- exponential backoff مع jitter بيمنع عاصفة إعادة الاتصال.
+- ابعت آخر event id عشان السيرفر يكمل من عنده.
+- استخدم heartbeat لاكتشاف الاتصالات الميتة.
+- شيل التكرار بالـ id بعد إعادة الاتصال.

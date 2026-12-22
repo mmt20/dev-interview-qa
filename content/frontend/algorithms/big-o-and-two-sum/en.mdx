@@ -1,0 +1,56 @@
+---
+title: Big O and Two Sum
+summary: >-
+  Big O describes how an algorithm's time or memory grows with the input size n.
+  It lets you compare approaches, for example nested loops at O(n squared)
+  against a single pass with a hash map at O(n).
+seniorInsight: >-
+  Most speedups trade memory for time: the Map costs O(n) space to save a whole
+  loop. In UI code n is often small, but lists of thousands of rows or repeated
+  work during render make complexity matter.
+followUps:
+  - 'Array.includes vs Set.has: what is the complexity of each?'
+  - How would you find duplicates in an array?
+  - What is the time complexity of sorting in JavaScript?
+---
+
+Big O describes how an algorithm's time or memory grows with the input size n. It lets you compare approaches, for example nested loops at O(n squared) against a single pass with a hash map at O(n).
+
+## Brute force: O(n squared)
+
+```tsx
+function twoSum(nums, target) {
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length; j++) {
+      if (nums[i] + nums[j] === target) return [i, j];
+    }
+  }
+  return null;
+}
+```
+
+## Hash map: O(n) time, O(n) space
+
+```tsx
+function twoSum(nums, target) {
+  const seen = new Map();             // value -> index
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);
+  }
+  return null;
+}
+
+twoSum([2, 7, 11, 15], 9);   // [0, 1]
+```
+
+## Comparison
+
+| Complexity | Name | Frontend example |
+| --- | --- | --- |
+| O(1) | Constant | map.get(key), array[index] |
+| O(log n) | Logarithmic | Binary search in a sorted list |
+| O(n) | Linear | Loop, filter, includes on an array |
+| O(n log n) | Linearithmic | Array.sort |
+| O(n squared) | Quadratic | Nested loops over the same list |

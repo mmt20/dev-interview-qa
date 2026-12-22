@@ -1,0 +1,78 @@
+---
+title: Frontend error monitoring and observability
+summary: >-
+  Frontend observability means knowing when and why users hit problems: capture
+  unhandled errors with source-mapped stack traces, attach context (release,
+  route, breadcrumbs), scrub and sample the data, and alert on regressions per
+  release.
+seniorInsight: >-
+  The goal is signal, not volume. Group errors by fingerprint, ignore
+  browser-extension and ResizeObserver noise, scrub personal data, and decide
+  who owns triage, otherwise the dashboard becomes something nobody reads.
+followUps:
+  - Why use hidden source maps?
+  - How do you separate signal from noise?
+  - How do you tie an error to a release and a commit?
+---
+
+Frontend observability means knowing when and why users hit problems: capture unhandled errors with source-mapped stack traces, attach context (release, route, breadcrumbs), scrub and sample the data, and alert on regressions per release.
+
+## Capture, enrich and send errors
+
+```tsx
+// capture errors that escape every try/catch
+window.addEventListener('error', (e) =>
+  report({ type: 'error', message: e.message, stack: e.error?.stack })
+);
+window.addEventListener('unhandledrejection', (e) =>
+  report({ type: 'rejection', message: String(e.reason), stack: e.reason?.stack })
+);
+
+const breadcrumbs = [];
+export function addBreadcrumb(message) {
+  breadcrumbs.push({ message, time: Date.now() });
+  if (breadcrumbs.length > 20) breadcrumbs.shift();        // keep only the recent trail
+}
+
+function report(error) {
+  const payload = {
+    ...error,
+    release: window.__APP_VERSION__,
+    route: location.pathname,
+    breadcrumbs,
+    userAgent: navigator.userAgent,
+  };
+  navigator.sendBeacon('/api/errors', JSON.stringify(scrub(payload)));
+}
+```
+
+## Scrub, dedupe and ship source maps privately
+
+```tsx
+// remove personal data before sending
+function scrub(obj) {
+  return JSON.parse(JSON.stringify(obj, (key, value) =>
+    /password|token|email|authorization/i.test(key) ? '[redacted]' : value
+  ));
+}
+
+// dedupe by fingerprint so one bug does not flood the dashboard
+const seen = new Set();
+function shouldSend(error) {
+  const fingerprint = error.message + (error.stack || '').split('\n')[1];
+  if (seen.has(fingerprint)) return false;
+  seen.add(fingerprint);
+  return true;
+}
+
+// vite.config.js: upload source maps to the monitoring tool, do not serve them publicly
+export default { build: { sourcemap: 'hidden' } };
+```
+
+## What good monitoring includes
+
+- Source maps, so minified stack traces are readable.
+- Release tracking, to see which deploy introduced an error.
+- Breadcrumbs: the clicks, routes and requests before the error.
+- User impact (users and sessions affected), not just an event count.
+- Alerts on new errors per release, with known noise filtered out.

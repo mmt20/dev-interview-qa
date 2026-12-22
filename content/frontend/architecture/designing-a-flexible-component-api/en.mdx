@@ -1,0 +1,74 @@
+---
+title: Designing a flexible component API
+summary: >-
+  A good component API stays small, composable and predictable. Prefer
+  composition over many boolean props, support both controlled and uncontrolled
+  use, forward refs and extra props, and build accessibility in.
+seniorInsight: >-
+  A component API is a contract, so optimize for being able to delete things
+  later. When you feel a need for a ninth boolean prop, the component probably
+  wants to be split or composed instead.
+followUps:
+  - 'Controlled or uncontrolled: how do you support both?'
+  - Why prefer compound components to many props?
+  - How do you deprecate a prop without breaking apps?
+---
+
+A good component API stays small, composable and predictable. Prefer composition over many boolean props, support both controlled and uncontrolled use, forward refs and extra props, and build accessibility in.
+
+## Supporting controlled and uncontrolled use
+
+```tsx
+function useControllable({ value, defaultValue, onChange }) {
+  const [inner, setInner] = useState(defaultValue);
+  const isControlled = value !== undefined;
+  const current = isControlled ? value : inner;
+
+  const set = (next) => {
+    if (!isControlled) setInner(next);
+    onChange?.(next);
+  };
+  return [current, set];
+}
+
+function Toggle({ pressed, defaultPressed = false, onPressedChange, children }) {
+  const [on, setOn] = useControllable({
+    value: pressed,
+    defaultValue: defaultPressed,
+    onChange: onPressedChange,
+  });
+  return <button aria-pressed={on} onClick={() => setOn(!on)}>{children}</button>;
+}
+
+<Toggle>Uncontrolled</Toggle>;
+<Toggle pressed={state} onPressedChange={setState}>Controlled</Toggle>;
+```
+
+## Composition instead of prop explosion
+
+```tsx
+// Prop explosion: every new case adds another prop
+<Card title="Plan" subtitle="Pro" showFooter footerText="Cancel anytime" footerLink="/cancel" icon="star" />;
+
+// Composition: flexible and readable
+<Card>
+  <Card.Header>
+    <Card.Title>Plan</Card.Title>
+    <Card.Subtitle>Pro</Card.Subtitle>
+  </Card.Header>
+  <Card.Footer><a href="/cancel">Cancel anytime</a></Card.Footer>
+</Card>;
+
+// Forward the ref and any extra props; allow changing the element
+const Button = React.forwardRef(({ as: Tag = 'button', ...rest }, ref) => (
+  <Tag ref={ref} {...rest} />
+));
+```
+
+## Principles
+
+- Keep the public surface small: every prop is a long-term promise.
+- Prefer composition (children and compound parts) over configuration props.
+- Support controlled and uncontrolled modes with sensible defaults.
+- Forward refs and spread remaining props onto the root element.
+- Make accessibility the default, and document deprecations with a migration path.

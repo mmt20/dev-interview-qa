@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-js-fetch-basics-requests-headers-and-timeouts",
+  "level": "junior",
+  "tags": ["javascript", "junior", "fetch", "basics", "requests", "headers"],
+  "order": 20,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

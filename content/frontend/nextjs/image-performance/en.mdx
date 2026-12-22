@@ -1,0 +1,75 @@
+---
+title: Image Performance
+summary: >-
+  Image performance means sending the smallest image that still looks sharp, in
+  a modern format, at the right size, and loading it at the right time. Images
+  are usually the heaviest part of a page and the most common LCP element.
+seniorInsight: >-
+  next/image optimizes on the server, which costs hosting resources, and
+  priority on many images defeats its purpose. Measure LCP with Lighthouse and
+  real user data before and after.
+followUps: []
+---
+
+Image performance means sending the smallest image that still looks sharp, in a modern format, at the right size, and loading it at the right time. Images are usually the heaviest part of a page and the most common LCP element.
+
+## next/image: hero image and below-the-fold images
+
+```tsx
+import Image from 'next/image';
+
+// Hero image: it is the LCP element, so load it first
+<Image
+  src="/hero.jpg"
+  alt="Product hero"
+  width={1200}
+  height={600}
+  priority
+  sizes="(max-width: 768px) 100vw, 1200px"
+/>;
+
+// Below the fold: lazy by default, blur placeholder avoids an empty gap
+<Image
+  src={product.image}
+  alt={product.name}
+  width={400}
+  height={300}
+  placeholder="blur"
+  blurDataURL={product.blur}
+/>;
+```
+
+## Plain HTML: modern formats and responsive sizes
+
+```tsx
+<picture>
+  <source type="image/avif"
+    srcset="hero-480.avif 480w, hero-960.avif 960w, hero-1440.avif 1440w"
+    sizes="(max-width: 768px) 100vw, 960px">
+  <source type="image/webp"
+    srcset="hero-480.webp 480w, hero-960.webp 960w, hero-1440.webp 1440w"
+    sizes="(max-width: 768px) 100vw, 960px">
+  <img src="hero-960.jpg" width="960" height="480"
+    alt="Hero" fetchpriority="high" decoding="async">
+</picture>
+```
+
+## Comparison
+
+| Technique | Improves | Watch out for |
+| --- | --- | --- |
+| AVIF / WebP | Bytes, LCP | Slower to encode |
+| srcset and sizes | Mobile LCP | More files to generate |
+| width and height | CLS | Nothing, always do it |
+| priority | LCP | Do not use on many images |
+| loading=lazy | Initial load | Never on the LCP image |
+| CDN | TTFB, LCP | Extra cost |
+
+## Checklist
+
+- Use AVIF or WebP with a JPEG fallback.
+- Serve responsive sizes with srcset and sizes.
+- Set width and height to prevent layout shift (CLS).
+- Use priority or fetchpriority=high for the LCP image, never lazy.
+- Lazy load images below the fold.
+- Serve from a CDN with long cache headers.

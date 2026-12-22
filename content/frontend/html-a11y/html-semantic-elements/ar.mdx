@@ -1,0 +1,45 @@
+---
+title: HTML semantic elements
+summary: >-
+  الـ Semantic HTML معناه استخدام عناصر بتوصف معناها (header وnav وmain وarticle
+  وsection وbutton) بدل div وspan العامة. المتصفحات ومحركات البحث وقارئات الشاشة
+  بتعتمد على المعنى ده.
+seniorInsight: >-
+  الـ Semantic HTML أرخص مكسب في الـ accessibility: أغلب الـ ARIA مش محتاجها لو
+  استخدمت العنصر الأصلي الصح.
+followUps:
+  - ليه div قابل للضغط أسوأ من button؟
+  - إيه الفرق بين section وarticle؟
+  - إزاي تفحص هيكل العناوين في صفحة؟
+translationStatus: complete
+---
+
+الـ Semantic HTML معناه استخدام عناصر بتوصف معناها (header وnav وmain وarticle وsection وbutton) بدل div وspan العامة. المتصفحات ومحركات البحث وقارئات الشاشة بتعتمد على المعنى ده.
+
+## Div soup vs semantic markup
+
+```tsx
+<!-- Div soup: no meaning, no keyboard support -->
+<div class="header"><div class="nav-item" onclick="go()">Home</div></div>
+
+<!-- Semantic: landmarks, keyboard and screen reader support for free -->
+<header>
+  <nav aria-label="Main">
+    <a href="/">Home</a>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>Post title</h1>
+    <p>Content...</p>
+  </article>
+</main>
+<button type="submit">Save</button>
+```
+
+## لماذا يهم
+
+- الـ landmarks بتخلي مستخدم قارئ الشاشة يتنقل بين الأقسام.
+- العناصر الأصلية بتديك keyboard وfocus جاهزين.
+- h1 واحد وترتيب عناوين منطقي بيحسن التنقل والـ SEO.
+- استخدم div أو span لما مفيش عنصر semantic مناسب بس.

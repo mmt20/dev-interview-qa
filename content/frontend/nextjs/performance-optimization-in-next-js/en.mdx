@@ -1,0 +1,58 @@
+---
+title: Performance Optimization in Next.js
+summary: >-
+  Next.js performance work means shipping less JavaScript, rendering at the
+  right time, and optimizing images, fonts and scripts to improve LCP, INP and
+  CLS.
+seniorInsight: >-
+  SSR on every request is expensive, big client components cancel Server
+  Component benefits, and every third-party script hurts INP. Measure with
+  Lighthouse and the bundle analyzer first.
+followUps: []
+---
+
+Next.js performance work means shipping less JavaScript, rendering at the right time, and optimizing images, fonts and scripts to improve LCP, INP and CLS.
+
+## Images, fonts and third-party scripts
+
+```tsx
+import Image from 'next/image';
+import { Inter } from 'next/font/google';
+import Script from 'next/script';
+
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
+
+export default function Layout({ children }) {
+  return (
+    <body className={inter.className}>
+      <Image src="/hero.jpg" alt="" width={1200} height={600} priority />
+      {children}
+      <Script src="https://example.com/analytics.js" strategy="lazyOnload" />
+    </body>
+  );
+}
+```
+
+## Rendering, bundle and caching
+
+```tsx
+// ISR: a static page refreshed every hour
+export const revalidate = 3600;
+
+// Heavy widget loaded only in the browser (use inside a Client Component when ssr is false)
+const Map = dynamic(() => import('./Map'), { ssr: false });
+
+// Cache a request and tag it for on-demand revalidation
+const res = await fetch(url, { next: { revalidate: 3600, tags: ['posts'] } });
+```
+
+## Comparison
+
+| Technique | Improves | Watch out for |
+| --- | --- | --- |
+| SSG / ISR | TTFB, LCP | Stale content until revalidated |
+| Server Components | JS size, INP | Do not mark big trees use client |
+| next/image + priority | LCP, CLS | priority on one image only |
+| next/font | CLS, FOUT | Limit font weights |
+| next/script strategy | INP | Third-party code still costs |
+| dynamic import | Initial bundle | Loading flashes |

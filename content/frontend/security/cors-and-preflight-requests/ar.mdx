@@ -1,0 +1,57 @@
+---
+title: CORS and preflight requests
+summary: >-
+  الـ CORS قاعدة في المتصفح: الصفحة ممكن تقرأ رد من origin تاني بس لو السيرفر
+  سمح بكده بـ CORS headers. الطلبات غير البسيطة بتبعت preflight OPTIONS الأول.
+  المتصفح هو اللي بيطبق الـ CORS مش السيرفر.
+seniorInsight: >-
+  الـ CORS بيحمي متصفح المستخدم مش الـ API بتاعك. مش authentication، وcurl
+  وPostman بيتجاهلوه، والـ wildcard origin مش بيتدمج مع credentials. صلّحه على
+  السيرفر أو بـ proxy مش بإضافات المتصفح أو no-cors.
+followUps:
+  - ليه Postman بيشتغل والمتصفح بيفشل؟
+  - إيه اللي بيعتبر simple request؟
+  - ليه الـ origin مينفعش يبقى * مع credentials؟
+translationStatus: complete
+---
+
+الـ CORS قاعدة في المتصفح: الصفحة ممكن تقرأ رد من origin تاني بس لو السيرفر سمح بكده بـ CORS headers. الطلبات غير البسيطة بتبعت preflight OPTIONS الأول. المتصفح هو اللي بيطبق الـ CORS مش السيرفر.
+
+## Server: an allowlist, not a wildcard
+
+```tsx
+import cors from 'cors';
+
+app.use(cors({
+  origin: ['https://app.example.com'],      // an allowlist, not *
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,                        // allow cookies; origin can then not be *
+  maxAge: 600,                              // cache the preflight for 10 minutes
+}));
+```
+
+## What triggers a preflight
+
+```tsx
+// Simple request: no preflight
+fetch('https://api.example.com/items');
+
+// Triggers a preflight (OPTIONS): JSON content type and a custom header
+fetch('https://api.example.com/items', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+  body: JSON.stringify({ name: 'x' }),
+  credentials: 'include',                   // send cookies cross-origin
+});
+
+// Development: proxy instead of disabling CORS
+// vite.config.js: server: { proxy: { '/api': 'http://localhost:4000' } }
+```
+
+## كيف يعمل
+
+- المتصفح بيبعت Origin header مع الطلب.
+- السيرفر بيرد بـ Access-Control-Allow-Origin.
+- للطلبات غير البسيطة المتصفح بيبعت OPTIONS الأول.
+- السيرفر لازم يرد 2xx بالـ allow headers وبعدين الطلب الحقيقي بيتبعت.

@@ -1,0 +1,23 @@
+---
+title: 'Why className, not class'
+summary: >-
+  class is a reserved word in JavaScript, and JSX is JavaScript. The DOM
+  property is also named className, so React follows it.
+seniorInsight: >-
+  It shows that JSX is not HTML. The same reason gives htmlFor instead of for.
+  Attribute names follow DOM properties (className, htmlFor, tabIndex).
+followUps: []
+---
+
+class is a reserved word in JavaScript, and JSX is JavaScript. The DOM property is also named className, so React follows it.
+
+## Code Example
+
+```tsx
+// JSX attribute names follow DOM properties
+<label htmlFor="email" className="field">Email</label>
+
+// The DOM equivalent
+label.htmlFor = 'email';
+label.className = 'field';
+```

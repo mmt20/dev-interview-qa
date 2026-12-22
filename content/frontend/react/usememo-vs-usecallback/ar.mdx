@@ -1,0 +1,34 @@
+---
+title: useMemo vs useCallback
+summary: >-
+  useMemo بيحفظ قيمة ناتجة عن حساب، وuseCallback بيحفظ مرجع الدالة. الاتنين
+  بيعيدوا الحساب لما الـ dependencies تتغير بس.
+seniorInsight: >-
+  قِس بالـ Profiler الأول. الـ memoization ليه تكلفة، وReact Compiler بيعملها
+  تلقائيًا.
+followUps: []
+translationStatus: complete
+---
+
+useMemo بيحفظ قيمة ناتجة عن حساب، وuseCallback بيحفظ مرجع الدالة. الاتنين بيعيدوا الحساب لما الـ dependencies تتغير بس.
+
+## مثال برمجي
+
+```tsx
+const sorted = useMemo(
+  () => items.slice().sort(byName),
+  [items]
+);
+
+const onSelect = useCallback((id) => setSelected(id), []);
+
+const Row = memo(function Row({ item, onSelect }) {
+  return <li onClick={() => onSelect(item.id)}>{item.name}</li>;
+});
+```
+
+## الخطوات
+
+- بيرجع القيمة المحفوظة.
+- بيساوي useMemo(() =&gt; fn, deps).
+- مفيد بس لو الـ child معمول له memo أو الدالة في dependency.

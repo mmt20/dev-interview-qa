@@ -1,0 +1,63 @@
+---
+title: Event handling in React
+summary: >-
+  React بيربط الـ listeners عند الـ root وبيدي الـ handlers بتاعتك
+  SyntheticEvent بيغلف الـ native event بـ API موحد. ابعت مرجع دالة مش ناتج
+  استدعائها، واستخدم preventDefault وstopPropagation بقصد.
+seniorInsight: >-
+  متعملش دالة inline جديدة لكل عنصر في قائمة كبيرة لو الـ child معمول له memo.
+  فضّل تمرير id وقراءته في handler ثابت، واستخدم الـ form semantics الأصلية قبل
+  الـ click handlers المخصصة.
+followUps:
+  - إيه الفرق بين e.target وe.currentTarget؟
+  - 'ليه onClick={fn()} بتشتغل فوراً؟'
+  - الـ event delegation في React بيشتغل إزاي؟
+translationStatus: complete
+---
+
+React بيربط الـ listeners عند الـ root وبيدي الـ handlers بتاعتك SyntheticEvent بيغلف الـ native event بـ API موحد. ابعت مرجع دالة مش ناتج استدعائها، واستخدم preventDefault وstopPropagation بقصد.
+
+## A controlled form submit
+
+```tsx
+function Form() {
+  const [name, setName] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();                  // stop the browser from reloading the page
+    console.log('submitted', name);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <button type="submit">Save</button>
+    </form>
+  );
+}
+```
+
+## Common mistakes
+
+```tsx
+// Bug: calls the function during render
+<button onClick={handleClick(id)}>Delete</button>
+
+// Correct: pass a function that calls it later
+<button onClick={() => handleClick(id)}>Delete</button>
+
+// Passing the reference directly works when no arguments are needed
+<button onClick={handleClick}>Delete</button>
+
+// stopPropagation: a click on the inner button should not open the card
+<div onClick={openCard}>
+  <button onClick={(e) => { e.stopPropagation(); remove(); }}>Remove</button>
+</div>
+```
+
+## نقاط رئيسية
+
+- أسماء الـ events camelCase: onClick وonChange وonSubmit.
+- e.target هو العنصر اللي أطلق الحدث وe.currentTarget هو العنصر اللي الـ handler مربوط بيه.
+- تحديثات الـ state جوه الـ handlers بتتجمع في render واحد.
+- الـ handlers ممكن تبقى async لكن أخطاءها مش بتتمسك بـ error boundaries.

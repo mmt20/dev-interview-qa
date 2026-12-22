@@ -1,0 +1,75 @@
+---
+title: Accessible modal dialog
+summary: >-
+  An accessible modal moves focus into the dialog, keeps it there, closes with
+  Escape, hides the page behind it from assistive technology, and returns focus
+  to the trigger when it closes.
+seniorInsight: >-
+  Prefer the native dialog element: it solves focus trapping and the inert
+  background for you. A custom modal must handle all five items in the
+  checklist, and each missing one is a real accessibility bug.
+followUps:
+  - How do you trap focus without a library?
+  - What does the inert attribute do?
+  - How do you test that focus returns to the trigger?
+---
+
+An accessible modal moves focus into the dialog, keeps it there, closes with Escape, hides the page behind it from assistive technology, and returns focus to the trigger when it closes.
+
+## Native dialog element
+
+```tsx
+<button id="open">Delete account</button>
+
+<dialog id="confirm" aria-labelledby="title">
+  <h2 id="title">Delete account?</h2>
+  <p>This cannot be undone.</p>
+  <button id="cancel">Cancel</button>
+  <button id="ok">Delete</button>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('confirm');
+  // showModal() gives focus trapping, Escape to close and an inert background
+  document.getElementById('open').onclick = () => dlg.showModal();
+  document.getElementById('cancel').onclick = () => dlg.close();
+</script>
+```
+
+## React modal with focus management
+
+```tsx
+function Modal({ open, onClose, title, children }) {
+  const ref = useRef(null);
+  const opener = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    opener.current = document.activeElement;      // remember the trigger
+    ref.current.focus();                          // move focus inside
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      opener.current?.focus();                    // return focus
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1} ref={ref}>
+      <h2 id="modal-title">{title}</h2>
+      {children}
+    </div>,
+    document.body
+  );
+}
+```
+
+## Checklist
+
+- Move focus into the dialog when it opens.
+- Trap Tab inside it and close with Escape.
+- Give it role dialog, aria-modal and an accessible name.
+- Make the background inert or aria-hidden.
+- Return focus to the trigger on close.

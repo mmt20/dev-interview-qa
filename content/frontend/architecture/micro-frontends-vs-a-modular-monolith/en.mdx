@@ -1,0 +1,59 @@
+---
+title: Micro-frontends vs a modular monolith
+summary: >-
+  Micro-frontends split a large UI into apps that are built and deployed
+  independently by different teams. A modular monolith keeps one deployable app
+  with strict module boundaries. Choose by team structure, not by trend.
+seniorInsight: >-
+  Default to a modular monolith and move to micro-frontends only when
+  organizational scaling hurts. If you do, invest first in a shared design
+  system, versioned contracts, error isolation and observability.
+followUps:
+  - How do micro-frontends share state and communicate?
+  - How do you keep the UX consistent across teams?
+  - What breaks first when one remote is down?
+---
+
+Micro-frontends split a large UI into apps that are built and deployed independently by different teams. A modular monolith keeps one deployable app with strict module boundaries. Choose by team structure, not by trend.
+
+## Module Federation: the shell loads a remote at runtime
+
+```tsx
+// shell app (webpack)
+new ModuleFederationPlugin({
+  name: 'shell',
+  remotes: {
+    checkout: 'checkout@https://cdn.example.com/checkout/remoteEntry.js',
+  },
+  shared: {
+    react: { singleton: true, requiredVersion: '^18.0.0' },
+    'react-dom': { singleton: true },
+  },
+});
+```
+
+## Consume it safely: isolate failures
+
+```tsx
+const Checkout = React.lazy(() => import('checkout/Checkout'));
+
+function CheckoutPage() {
+  return (
+    <ErrorBoundary fallback={<p>Checkout is unavailable</p>}>
+      <Suspense fallback={<Spinner />}>
+        <Checkout />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+```
+
+## Comparison
+
+| Criterion | Micro-frontends | Modular monolith |
+| --- | --- | --- |
+| Deployment | Independent per team | One deployable |
+| Team autonomy | High | Medium |
+| Complexity | High: versions, shared deps, UX consistency | Low |
+| Performance | Extra requests and duplicated libraries risk | Best control |
+| Best for | Many teams with different release cadences | Most products and teams |

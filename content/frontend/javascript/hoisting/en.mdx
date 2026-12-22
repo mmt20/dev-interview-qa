@@ -1,0 +1,35 @@
+---
+title: Hoisting
+summary: >-
+  Hoisting is JavaScript's behavior of registering declarations at the top of
+  their scope before the code runs.
+seniorInsight: >-
+  Declare before use. ESLint rules like no-use-before-define and using const/let
+  remove most hoisting surprises.
+followUps: []
+---
+
+Hoisting is JavaScript's behavior of registering declarations at the top of their scope before the code runs.
+
+## Code Example
+
+```tsx
+console.log(a); // undefined
+var a = 1;
+
+sayHi(); // works
+function sayHi() { console.log('hi'); }
+
+console.log(b); // ReferenceError (TDZ)
+let b = 2;
+
+hello(); // TypeError: hello is not a function
+var hello = function () {};
+```
+
+## What gets hoisted
+
+- var: hoisted, initialized as undefined.
+- Function declarations: hoisted completely.
+- let, const, class: hoisted but in the TDZ.
+- Function expressions follow the variable rule.

@@ -1,0 +1,60 @@
+---
+title: CI/CD pipeline for a frontend app
+summary: >-
+  CI runs automated checks on every change (install, lint, typecheck, test,
+  build). CD deploys the result, usually as a preview per pull request and a
+  controlled release to production with an easy rollback.
+seniorInsight: >-
+  Pipeline speed is a product feature for engineers: keep pull request feedback
+  under about 10 minutes by caching dependencies, running jobs in parallel and
+  limiting E2E to critical journeys. Use feature flags so deploying and
+  releasing are separate decisions.
+followUps:
+  - How do you speed up a slow CI pipeline?
+  - How do you roll back a bad release?
+  - How do you manage secrets safely in CI?
+---
+
+CI runs automated checks on every change (install, lint, typecheck, test, build). CD deploys the result, usually as a preview per pull request and a controlled release to production with an easy rollback.
+
+## GitHub Actions: verify job
+
+```yaml
+name: ci
+on: [pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --coverage
+      - run: npm run build
+      - run: npx playwright install --with-deps && npx playwright test
+```
+
+## Preview deploy per pull request
+
+```yaml
+  deploy-preview:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx vercel deploy --token="$VERCEL_TOKEN"   # unique preview URL for the PR
+```
+
+## Pipeline stages
+
+- Lint and typecheck first: they fail fastest.
+- Unit and integration tests, then build.
+- Bundle size and Lighthouse budgets to catch regressions.
+- E2E tests against the preview deployment.
+- Deploy to production behind a flag, with a one-click rollback.

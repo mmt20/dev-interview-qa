@@ -1,0 +1,57 @@
+---
+title: Middleware
+summary: >-
+  الـ Middleware كود بيتنفذ قبل اكتمال الـ request في middleware.ts على الـ edge
+  runtime. بيقدر يعمل redirect أو rewrite أو يعدل الـ headers.
+seniorInsight: >-
+  بيشتغل على كل request متطابق فخليه خفيف من غير DB calls تقيلة واستخدم matcher.
+  متعتمدش عليه كطبقة حماية وحيدة.
+followUps: []
+translationStatus: complete
+---
+
+الـ Middleware كود بيتنفذ قبل اكتمال الـ request في middleware.ts على الـ edge runtime. بيقدر يعمل redirect أو rewrite أو يعدل الـ headers.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Auth redirect and security header
+
+```tsx
+// middleware.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get('session')?.value;
+  if (!token) return NextResponse.redirect(new URL('/login', req.url));
+
+  const res = NextResponse.next();
+  res.headers.set('x-frame-options', 'DENY');
+  return res;
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/account/:path*'],
+};
+```
+
+## i18n redirect
+
+```tsx
+export function middleware(req: NextRequest) {
+  const lang = req.headers.get('accept-language')?.startsWith('ar') ? 'ar' : 'en';
+  const url = req.nextUrl.clone();
+
+  if (!url.pathname.startsWith('/' + lang)) {
+    url.pathname = '/' + lang + url.pathname;
+    return NextResponse.redirect(url);
+  }
+}
+```
+
+## متى تستخدمه
+
+- auth redirects.
+- routing لتعدد اللغات.
+- A/B testing بـ rewrites.
+- security headers.

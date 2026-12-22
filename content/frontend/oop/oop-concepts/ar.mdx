@@ -1,0 +1,55 @@
+---
+title: OOP Concepts
+summary: >-
+  الـ OOP بينظم الكود حوالين objects فيها data وbehavior. أعمدته الأربعة:
+  encapsulation وabstraction وinheritance وpolymorphism.
+seniorInsight: >-
+  الـ inheritance العميقة بتعمل coupling شديد. فضّل composition على inheritance،
+  وفي React ده معناه hooks وcomposition مش class hierarchies.
+followUps: []
+translationStatus: complete
+---
+
+الـ OOP بينظم الكود حوالين objects فيها data وbehavior. أعمدته الأربعة: encapsulation وabstraction وinheritance وpolymorphism.
+
+## All four pillars in one example
+
+```tsx
+class Account {
+  #balance = 0;                      // encapsulation: private field
+
+  deposit(amount) {
+    if (amount <= 0) throw new Error('Invalid amount');
+    this.#balance += amount;
+  }
+
+  get balance() { return this.#balance; }
+}
+
+class SavingsAccount extends Account {   // inheritance
+  addInterest(rate) { this.deposit(this.balance * rate); }
+}
+
+class Shape { area() { return 0; } }      // polymorphism
+class Circle extends Shape {
+  constructor(r) { super(); this.r = r; }
+  area() { return Math.PI * this.r ** 2; }
+}
+class Square extends Shape {
+  constructor(s) { super(); this.s = s; }
+  area() { return this.s ** 2; }
+}
+[new Circle(2), new Square(3)].forEach((s) => console.log(s.area()));
+```
+
+## الأركان الأربعة
+
+- إخفاء الـ state الداخلية ورا methods.
+- واجهة بسيطة وإخفاء التعقيد.
+- إعادة استخدام سلوك من class أب.
+- نفس اسم الـ method بسلوك مختلف حسب النوع.
+
+## متى تستخدمه
+
+- نماذج الـ domain زي Account وOrder وUser.
+- مكتبات components بـ classes أساسية ومشتقة.

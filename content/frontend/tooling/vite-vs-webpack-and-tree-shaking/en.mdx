@@ -1,0 +1,62 @@
+---
+title: Vite vs Webpack and tree shaking
+summary: >-
+  Webpack bundles everything before serving. Vite serves source files as native
+  ES modules in development for a fast start and bundles with Rollup for
+  production. Tree shaking removes unused exports from the final bundle.
+seniorInsight: >-
+  Tree shaking only works with static ES module imports and side-effect-free
+  code. Check bundle size with an analyzer, and import specific functions
+  (lodash-es) rather than whole libraries.
+followUps:
+  - Why does importing all of lodash inflate the bundle?
+  - What does the sideEffects field do?
+  - How does hot module replacement work?
+---
+
+Webpack bundles everything before serving. Vite serves source files as native ES modules in development for a fast start and bundles with Rollup for production. Tree shaking removes unused exports from the final bundle.
+
+## Tree shaking: ES modules vs CommonJS
+
+```tsx
+// utils.js
+export function used() { return 'kept'; }
+export function unused() { return 'removed from the production bundle'; }
+
+// app.js
+import { used } from './utils.js';   // static import: analyzable
+console.log(used());
+
+// Not tree-shakable: CommonJS keeps the whole module
+const utils = require('./utils');
+```
+
+## Vite config and the sideEffects flag
+
+```tsx
+// vite.config.js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: { manualChunks: { vendor: ['react', 'react-dom'] } },   // stable vendor chunk
+    },
+  },
+});
+
+// package.json: tell the bundler which files are safe to drop
+// { "sideEffects": false }
+```
+
+## Comparison
+
+|  | Vite | Webpack |
+| --- | --- | --- |
+| Dev server | Native ESM, near-instant start | Bundles first, slower start |
+| Production build | Rollup | Webpack |
+| Configuration | Small, sensible defaults | Large and very flexible |
+| Ecosystem | Growing fast | Huge and mature |
+| Best for | New apps | Complex legacy setups, Module Federation |

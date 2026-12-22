@@ -1,0 +1,67 @@
+---
+title: Rendering lists and conditional UI
+summary: >-
+  اعمل render للقوائم بـ map وkey ثابت، واختار نمط الشرط المناسب: if مع early
+  return أو ternary لنتيجتين أو && للإظهار والإخفاء، وحالات empty وloading
+  وerror واضحة. انتبه: 0 && <X /> بتعرض الرقم 0.
+seniorInsight: >-
+  كل قائمة محتاجة 4 حالات: loading وerror وempty وdata. أغلب الـ bugs الحقيقية
+  في الثلاثة الأولانية، فصممهم واختبرهم عن قصد.
+followUps:
+  - ليه 0 && <Badge /> بتعرض 0؟
+  - ليه الـ index مش key كويس؟
+  - إزاي تعمل component ما تعرض حاجة؟
+translationStatus: complete
+---
+
+اعمل render للقوائم بـ map وkey ثابت، واختار نمط الشرط المناسب: if مع early return أو ternary لنتيجتين أو && للإظهار والإخفاء، وحالات empty وloading وerror واضحة. انتبه: 0 && &lt;X /&gt; بتعرض الرقم 0.
+
+## Loading, error, empty and list states
+
+```tsx
+function Users({ users, loading, error }) {
+  if (loading) return <p>Loading...</p>;                 // early returns keep the JSX flat
+  if (error) return <p role="alert">Could not load users.</p>;
+  if (users.length === 0) return <p>No users yet.</p>;    // an explicit empty state
+
+  return (
+    <ul>
+      {users.map((u) => (
+        <li key={u.id}>
+          {u.name} {u.isAdmin ? <strong>(admin)</strong> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## Common pitfalls
+
+```tsx
+function Examples({ count, todos, items }) {
+  return (
+    <>
+      {/* Bug: when count is 0 this renders the number 0 on the page */}
+      {count && <Badge count={count} />}
+      {/* Fix: make the condition a boolean */}
+      {count > 0 && <Badge count={count} />}
+
+      {/* Bug: index keys break state when the list is reordered */}
+      {todos.map((t, i) => <TodoItem key={i} todo={t} />)}
+      {/* Fix: a stable id */}
+      {todos.map((t) => <TodoItem key={t.id} todo={t} />)}
+
+      {/* Do not mutate during render: sort a copy */}
+      {[...items].sort(byName).map((i) => <Row key={i.id} item={i} />)}
+    </>
+  );
+}
+```
+
+## الأنماط
+
+- early return لحالات loading وerror وempty.
+- ternary لنتيجتين، و&& للإظهار والإخفاء، وnull عشان مفيش عرض.
+- تجنب الـ ternaries المتداخلة: استخرج component أو استخدم object map.
+- استخدم key ثابت وفريد لكل عنصر.

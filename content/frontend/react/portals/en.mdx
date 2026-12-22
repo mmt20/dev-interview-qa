@@ -1,0 +1,39 @@
+---
+title: Portals
+summary: >-
+  createPortal(children, domNode) renders children into a different DOM node
+  while keeping them in the same React tree, so events and context still work.
+seniorInsight: >-
+  You must handle accessibility yourself: focus trap, aria-modal and Escape to
+  close. In SSR make sure document exists before creating the portal.
+followUps: []
+---
+
+createPortal(children, domNode) renders children into a different DOM node while keeping them in the same React tree, so events and context still work.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Code Example
+
+```tsx
+import { createPortal } from 'react-dom';
+
+function Modal({ open, onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" className="overlay">{children}</div>,
+    document.body
+  );
+}
+```
+
+## When to use
+
+- Modals, tooltips, dropdowns and toasts.
+- Escaping overflow: hidden and z-index stacking problems.

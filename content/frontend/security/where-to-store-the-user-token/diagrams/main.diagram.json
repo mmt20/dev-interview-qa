@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "id": "where-to-store-the-user-token",
+  "title": {
+    "en": "Where to store the user token?",
+    "ar": "Where to store the user token?"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Where to store the user token?",
+    "ar": "مخطط تفاعلي لـ Where to store the user token?"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "label": {
+        "en": "localStorage",
+        "ar": "localStorage"
+      },
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Token stored",
+            "ar": "تخزين الـ token"
+          },
+          "explanation": {
+            "en": "The app saves the token in localStorage.",
+            "ar": "التطبيق بيخزن الـ token في localStorage."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "XSS script runs",
+            "ar": "سكريبت XSS"
+          },
+          "explanation": {
+            "en": "A malicious script runs on the page.",
+            "ar": "سكريبت ضار بيشتغل في الصفحة."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Token stolen",
+            "ar": "سرقة الـ token"
+          },
+          "explanation": {
+            "en": "Any script can read localStorage, so the token is stolen.",
+            "ar": "أي سكريبت يقدر يقرأ localStorage فالـ token بتتسرق."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lane-2",
+      "label": {
+        "en": "HttpOnly cookie",
+        "ar": "HttpOnly cookie"
+      },
+      "steps": [
+        {
+          "id": "step-3",
+          "title": {
+            "en": "Cookie set",
+            "ar": "تعيين الـ cookie"
+          },
+          "explanation": {
+            "en": "The server sets an HttpOnly, Secure, SameSite cookie.",
+            "ar": "السيرفر بيعمل cookie بـ HttpOnly وSecure وSameSite."
+          }
+        },
+        {
+          "id": "step-4",
+          "title": {
+            "en": "JS cannot read it",
+            "ar": "الـ JS مش بيقرأها"
+          },
+          "explanation": {
+            "en": "An XSS script cannot read the cookie value.",
+            "ar": "سكريبت XSS مش بيقدر يقرأ قيمة الـ cookie."
+          }
+        },
+        {
+          "id": "step-5",
+          "title": {
+            "en": "Sent automatically",
+            "ar": "بتتبعت تلقائيًا"
+          },
+          "explanation": {
+            "en": "The browser attaches it to each request to your API.",
+            "ar": "المتصفح بيبعتها مع كل request."
+          }
+        },
+        {
+          "id": "step-6",
+          "title": {
+            "en": "Guard against CSRF",
+            "ar": "حماية CSRF"
+          },
+          "explanation": {
+            "en": "Use SameSite=Lax/Strict or a CSRF token.",
+            "ar": "استخدم SameSite أو CSRF token."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 190
+    },
+    "elements": [
+      {
+        "kind": "frame",
+        "id": "frame-1",
+        "variant": "window",
+        "x": 8,
+        "y": 10,
+        "w": 208,
+        "h": 170
+      },
+      {
+        "kind": "label",
+        "id": "label-2",
+        "x": 112,
+        "y": 28,
+        "text": "localStorage",
+        "anchor": "middle"
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 24,
+        "y": 44,
+        "w": 176,
+        "h": 34,
+        "rx": 8,
+        "label": "token: eyJhbGci",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [0, 2]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 24,
+        "y": 134,
+        "w": 176,
+        "h": 34,
+        "rx": 8,
+        "label": "evil.js (XSS)",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-5",
+        "d": "M112 134 V78",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "label-6",
+        "x": 122,
+        "y": 110,
+        "text": "reads token",
+        "anchor": "start"
+      },
+      {
+        "kind": "frame",
+        "id": "frame-7",
+        "variant": "window",
+        "x": 224,
+        "y": 10,
+        "w": 208,
+        "h": 170
+      },
+      {
+        "kind": "label",
+        "id": "label-8",
+        "x": 328,
+        "y": 28,
+        "text": "HttpOnly cookie",
+        "anchor": "middle"
+      },
+      {
+        "kind": "node",
+        "id": "node-9",
+        "x": 240,
+        "y": 44,
+        "w": 176,
+        "h": 34,
+        "rx": 8,
+        "label": "session (locked)",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [3, 5]
+      },
+      {
+        "kind": "node",
+        "id": "node-10",
+        "x": 240,
+        "y": 90,
+        "w": 176,
+        "h": 34,
+        "rx": 8,
+        "label": "JS: access denied",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [4]
+      },
+      {
+        "kind": "node",
+        "id": "node-11",
+        "x": 240,
+        "y": 136,
+        "w": 176,
+        "h": 34,
+        "rx": 8,
+        "label": "SameSite=Lax",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [6]
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+---
+title: Event Delegation
+summary: >-
+  الـ Event Delegation يعني تحط listener واحد على الأب وتستخدم event.target عشان
+  تتعامل مع أحداث الأبناء.
+seniorInsight: >-
+  stopPropagation على الأبناء بيكسر الـ delegation. focus وblur مش بيعملوا
+  bubble، استخدم focusin وfocusout.
+followUps: []
+translationStatus: complete
+---
+
+الـ Event Delegation يعني تحط listener واحد على الأب وتستخدم event.target عشان تتعامل مع أحداث الأبناء.
+
+## مثال برمجي
+
+```tsx
+const list = document.querySelector('#todo-list');
+
+list.addEventListener('click', (event) => {
+  const item = event.target.closest('li');
+  if (!item || !list.contains(item)) return;
+  item.classList.toggle('done');
+});
+```
+
+## لماذا يعمل
+
+- الحدث بيطلع من الابن للأب.
+- event.target بيقولك أنهي ابن اتضغط.
+- العناصر المضافة بعدين بتتعامل تلقائيًا.
+
+## متى تستخدمه
+
+- قوائم وجداول كبيرة.
+- محتوى بيتضاف بعد التحميل.
+- React بيعملها داخليًا على الـ root.

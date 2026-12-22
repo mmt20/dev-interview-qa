@@ -1,0 +1,43 @@
+---
+title: Forms
+summary: >-
+  للفورم الصغير استخدم controlled inputs. للكبير استخدم React Hook Form
+  (uncontrolled) مع Zod للـ validation.
+seniorInsight: >-
+  الـ validation في الـ client للـ UX فقط، والسيرفر لازم يتحقق تاني. استخدم
+  Controller مع مكونات UI libraries الـ controlled.
+followUps: []
+translationStatus: complete
+---
+
+للفورم الصغير استخدم controlled inputs. للكبير استخدم React Hook Form (uncontrolled) مع Zod للـ validation.
+
+## مثال برمجي
+
+```tsx
+const schema = z.object({
+  email: z.string().email('Invalid email'),
+  password: z.string().min(8, 'At least 8 characters'),
+});
+
+function LoginForm() {
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(schema),
+  });
+
+  return (
+    <form onSubmit={handleSubmit((data) => login(data))}>
+      <input {...register('email')} />
+      {errors.email && <p>{errors.email.message}</p>}
+      <input type="password" {...register('password')} />
+      {errors.password && <p>{errors.password.message}</p>}
+      <button type="submit">Login</button>
+    </form>
+  );
+}
+```
+
+## متى تستخدمه
+
+- نفس الـ schema ممكن يتشارك مع الـ backend.
+- حقول ديناميكية بـ useFieldArray.

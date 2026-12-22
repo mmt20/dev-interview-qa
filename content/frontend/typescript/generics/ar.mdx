@@ -1,0 +1,42 @@
+---
+title: Generics
+summary: >-
+  الـ Generics بتخليك تكتب كود reusable يشتغل مع أنواع كتير مع الحفاظ على الـ
+  type safety، باستخدام type parameters زي T.
+seniorInsight: >-
+  as Promise<T> مجرد وعد للـ compiler ومش بيعمل validation. اعمل validation بـ
+  Zod عند الحدود وتجنب الـ generics المعقدة.
+followUps: []
+translationStatus: complete
+---
+
+الـ Generics بتخليك تكتب كود reusable يشتغل مع أنواع كتير مع الحفاظ على الـ type safety، باستخدام type parameters زي T.
+
+## Generic function
+
+```tsx
+async function api<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  return res.json() as Promise<T>;
+}
+
+const users = await api<User[]>('/users');
+```
+
+## Constraints and generic components
+
+```tsx
+function getId<T extends { id: string }>(item: T): string {
+  return item.id;
+}
+
+function Table<T>({ rows }: { rows: T[] }) {
+  return <ul>{rows.map((r) => <li key={String(r)}>{String(r)}</li>)}</ul>;
+}
+```
+
+## متى تستخدمه
+
+- API clients وhooks للبيانات.
+- components قابلة لإعادة الاستخدام.
+- الـ utility types زي Partial&lt;T&gt; هي generics.

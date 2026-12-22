@@ -1,0 +1,51 @@
+---
+title: Core Web Vitals
+summary: >-
+  الـ Core Web Vitals ثلاثة مقاييس بتقيس تجربة المستخدم عند الـ 75th percentile:
+  LCP (التحميل، أقل من 2.5s) وINP (الاستجابة، أقل من 200ms) وCLS (الثبات البصري،
+  أقل من 0.1).
+seniorInsight: >-
+  أدوات الـ lab زي Lighthouse بتكشف المشاكل، وبيانات الـ field (CrUX وRUM) هي
+  اللي بتحسم النجاح. صلّح المقياس اللي بيفشل مع مستخدمين حقيقيين أولاً.
+followUps:
+  - ليه INP اتعمل بدل FID؟
+  - إيه اللي بيسبب CLS من الخطوط؟
+  - إزاي تراقبهم في الـ production؟
+translationStatus: complete
+---
+
+الـ Core Web Vitals ثلاثة مقاييس بتقيس تجربة المستخدم عند الـ 75th percentile: LCP (التحميل، أقل من 2.5s) وINP (الاستجابة، أقل من 200ms) وCLS (الثبات البصري، أقل من 0.1).
+
+## LCP and CLS fixes
+
+```css
+/* CLS: reserve space so content does not jump */
+.ad-slot { aspect-ratio: 16 / 9; }
+img, video { width: 100%; height: auto; }   /* with width and height attributes in HTML */
+
+/* LCP: avoid hiding the hero behind late-loading fonts or scripts */
+@font-face { font-family: 'Brand'; src: url(brand.woff2) format('woff2'); font-display: swap; }
+```
+
+## INP and field measurement
+
+```tsx
+// INP: give immediate feedback, then yield before heavy work
+button.addEventListener('click', async () => {
+  showSpinner();                                  // fast visual response
+  await new Promise((r) => setTimeout(r, 0));     // let the browser paint
+  heavyWork();
+});
+
+// Measure real users
+import { onLCP, onINP, onCLS } from 'web-vitals';
+onLCP(console.log); onINP(console.log); onCLS(console.log);
+```
+
+## مقارنة
+
+| Metric | Measures | Good | Common fixes |
+| --- | --- | --- | --- |
+| LCP | Loading | 2.5s or less | Prioritize the hero image, CDN, fewer render-blocking resources |
+| INP | Responsiveness | 200ms or less | Split long tasks, ship less JS, useTransition |
+| CLS | Visual stability | 0.1 or less | width and height on media, reserve space, font-display |

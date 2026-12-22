@@ -1,0 +1,43 @@
+---
+title: Client vs Server Side
+summary: >-
+  CSR builds the page in the browser with JavaScript. SSR builds the HTML on the
+  server for each request. SSG and ISR build it ahead of time and cache it.
+seniorInsight: >-
+  Mix modes per page: SSG or ISR for public content, SSR for per-user content,
+  CSR for interactive parts. SSR is not free: it raises TTFB and server cost.
+followUps: []
+---
+
+CSR builds the page in the browser with JavaScript. SSR builds the HTML on the server for each request. SSG and ISR build it ahead of time and cache it.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Next.js rendering modes (separate files)
+
+```tsx
+// SSG: built once at build time
+export default async function Blog() {
+  const posts = await getPosts();
+  return <PostList posts={posts} />;
+}
+
+// ISR: rebuilt in the background every 60 seconds
+export const revalidate = 60;
+
+// SSR: rendered on every request
+export const dynamic = 'force-dynamic';
+
+// CSR: runs only in the browser
+'use client';
+const { data } = useQuery({ queryKey: ['me'], queryFn: getMe });
+```
+
+## Comparison
+
+|  | CSR | SSR | SSG / ISR |
+| --- | --- | --- | --- |
+| First paint | Slow | Fast | Fastest |
+| SEO | Weak | Good | Good |
+| Server load | Low | High | Very low |
+| Best for | Dashboards behind login | Personalized pages | Blogs, marketing pages |

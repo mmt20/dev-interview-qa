@@ -1,0 +1,65 @@
+---
+title: CSS custom properties and theming
+summary: >-
+  الـ CSS custom properties (variables) بتتعرف بـ -- وتتقرأ بـ var(). بتعمل
+  cascade وinherit وممكن تتحدد لأي عنصر وتتغير وقت التشغيل، فالـ theming والـ
+  dark mode بيبقوا سهلين.
+seniorInsight: >-
+  سمّي الـ tokens بالدور (--color-surface) مش بالقيمة (--white). طبق الـ theme
+  بسكريبت inline صغير قبل أول paint عشان تتجنب الوميض، وسجل المتغيرات اللي
+  بتتحرك بـ @property.
+followUps:
+  - امتى تستخدم Sass variables وامتى custom properties؟
+  - إزاي تتجنب وميض الـ theme عند التحميل؟
+  - إيه اللي بتضيفه @property؟
+translationStatus: complete
+---
+
+الـ CSS custom properties (variables) بتتعرف بـ -- وتتقرأ بـ var(). بتعمل cascade وinherit وممكن تتحدد لأي عنصر وتتغير وقت التشغيل، فالـ theming والـ dark mode بيبقوا سهلين.
+
+## Variables, dark mode and a fallback
+
+```css
+:root {
+  --bg: #fff;
+  --text: #111;
+  --accent: #0070f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #000; --text: #ededed; }
+}
+[data-theme="dark"] { --bg: #000; --text: #ededed; }
+
+body { background: var(--bg); color: var(--text); }
+a { color: var(--accent, blue); }      /* the second value is a fallback */
+.promo { --accent: #8e4ec6; }          /* scoped override: only inside .promo */
+```
+
+## Toggle and change variables from JavaScript
+
+```tsx
+// persist the user choice and apply it
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.dataset.theme = saved;
+
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  localStorage.setItem('theme', name);
+}
+
+// change a variable at runtime
+document.documentElement.style.setProperty('--accent', '#e5484d');
+
+// read a computed value
+const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+```
+
+## مقارنة
+
+|  | Sass variables | CSS custom properties |
+| --- | --- | --- |
+| Resolved | At compile time | In the browser, at runtime |
+| Can change in the browser | No | Yes |
+| Scope | File or mixin | DOM cascade |
+| Dark mode and media queries | Separate builds or duplicated rules | Redefine the variable once |

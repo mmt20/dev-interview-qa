@@ -1,0 +1,62 @@
+---
+title: Finding memory leaks with DevTools
+summary: >-
+  استخدم تبويب Memory عشان تثبت التسريب وتلاقي سببه: خد heap snapshots قبل وبعد
+  تكرار العملية، قارنهم، ودوّر على objects كان مفروض تتمسح خصوصًا عناصر DOM
+  منفصلة (detached) والـ closures اللي ممسكاها.
+seniorInsight: >-
+  انظر للاتجاه مش لرقم واحد: heap بشكل أسنان منشار بترجع للمستوى الأساسي سليم،
+  واللي بشكل سلم مابينزلش تسريب. وراقب Performance Monitor لعدد عناصر DOM والـ
+  listeners.
+followUps:
+  - إيه هو الـ detached DOM node؟
+  - ليه نعمل garbage collection قبل الـ snapshot؟
+  - امتى تستخدم WeakMap أو WeakRef؟
+translationStatus: complete
+---
+
+استخدم تبويب Memory عشان تثبت التسريب وتلاقي سببه: خد heap snapshots قبل وبعد تكرار العملية، قارنهم، ودوّر على objects كان مفروض تتمسح خصوصًا عناصر DOM منفصلة (detached) والـ closures اللي ممسكاها.
+
+## A leak: the listener retains the removed element
+
+```tsx
+// Leak: the resize listener keeps bigData and the removed element alive
+function mountWidget() {
+  const el = document.createElement('div');
+  const bigData = new Array(1e6).fill('x');
+  const onResize = () => console.log(bigData.length, el.id);
+  window.addEventListener('resize', onResize);   // never removed
+  document.body.appendChild(el);
+  return el;
+}
+
+const widget = mountWidget();
+widget.remove();   // gone from the page, but still retained through the listener
+```
+
+## The fix: one cleanup path and a WeakMap
+
+```tsx
+function mountWidget() {
+  const el = document.createElement('div');
+  const bigData = new Array(1e6).fill('x');
+  const ctrl = new AbortController();
+
+  window.addEventListener('resize', () => console.log(bigData.length), { signal: ctrl.signal });
+  document.body.appendChild(el);
+
+  return { el, destroy() { ctrl.abort(); el.remove(); } };   // one place to clean up
+}
+
+// metadata keyed by an object without keeping it alive
+const meta = new WeakMap();
+meta.set(someElement, { clicks: 0 });    // freed together with the element
+```
+
+## خطوات العمل في Chrome DevTools
+
+- افتح Memory واعمل garbage collection وخد snapshot A.
+- كرر العملية حوالي 10 مرات واعمل GC تاني وخد snapshot B.
+- استخدم Comparison ورتب بـ Delta أو Retained Size.
+- فلتر بـ Detached عشان تلاقي عناصر DOM اتشالت ولسه متشار لها.
+- افتح Retainers عشان تشوف إيه اللي ماسك الـ object وصلح الـ reference ده.

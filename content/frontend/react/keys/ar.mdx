@@ -1,0 +1,36 @@
+---
+title: Keys
+summary: >-
+  الـ key بيخلي React يعرف كل عنصر في القائمة بين الـ renders، فيضيف أو ينقل أو
+  يشيل العنصر الصح ويحافظ على الـ state بتاعه.
+seniorInsight: >-
+  الـ key فريد بين الإخوة مش في التطبيق كله. تغيير الـ key طريقة نضيفة لعمل
+  reset لـ component.
+followUps: []
+translationStatus: complete
+---
+
+الـ key بيخلي React يعرف كل عنصر في القائمة بين الـ renders، فيضيف أو ينقل أو يشيل العنصر الصح ويحافظ على الـ state بتاعه.
+
+## Index vs stable id
+
+```tsx
+// Bad: index as key in a list that can be reordered
+{todos.map((t, i) => <TodoItem key={i} todo={t} />)}
+
+// Good: stable, unique id
+{todos.map((t) => <TodoItem key={t.id} todo={t} />)}
+```
+
+## Reset state with a key
+
+```tsx
+// Changing the key on purpose resets the component state
+<Profile key={userId} userId={userId} />
+```
+
+## متى تستخدمه
+
+- مع الـ index الـ state بتنتقل لصف غلط بعد الترتيب أو الحذف.
+- Math.random() بيعمل remount لكل عنصر.
+- الـ index مقبول بس للقوائم الثابتة.

@@ -1,0 +1,81 @@
+---
+title: Basic Jest unit tests
+summary: >-
+  A Jest test arranges inputs, runs the code and asserts the output with
+  matchers. Good unit tests are small, fast, independent, and test behavior
+  rather than implementation details.
+seniorInsight: >-
+  Follow Arrange, Act, Assert, keep one behavior per test, and mock only what is
+  slow or external. Coverage tells you what is untested, not what is well
+  tested, so do not chase 100%.
+followUps:
+  - toBe or toEqual?
+  - When should you mock a dependency and when not?
+  - Is 100 percent test coverage a good goal?
+---
+
+A Jest test arranges inputs, runs the code and asserts the output with matchers. Good unit tests are small, fast, independent, and test behavior rather than implementation details.
+
+## A first test file
+
+```tsx
+// sum.js
+export const sum = (a, b) => a + b;
+
+export function formatPrice(cents, currency = 'USD') {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
+}
+
+// sum.test.js
+import { sum, formatPrice } from './sum';
+
+describe('sum', () => {
+  test('adds two numbers', () => {
+    expect(sum(2, 3)).toBe(5);
+  });
+});
+
+test('formats cents as a price', () => {
+  expect(formatPrice(1999)).toBe('$19.99');
+});
+```
+
+## Mocks, async tests and fake timers
+
+```tsx
+import { getUser } from './api';
+jest.mock('./api');                              // replace the module with an auto-mock
+
+test('returns the user name', async () => {
+  getUser.mockResolvedValue({ id: 1, name: 'Ali' });
+  const name = await loadName(1);
+  expect(name).toBe('Ali');
+  expect(getUser).toHaveBeenCalledWith(1);
+});
+
+test('rejects on server errors', async () => {
+  getUser.mockRejectedValue(new Error('500'));
+  await expect(loadName(1)).rejects.toThrow('500');
+});
+
+test('debounce waits for the delay', () => {
+  jest.useFakeTimers();
+  const fn = jest.fn();
+  const d = debounce(fn, 100);
+  d();
+  d();
+  jest.advanceTimersByTime(100);
+  expect(fn).toHaveBeenCalledTimes(1);
+  jest.useRealTimers();
+});
+```
+
+## Comparison
+
+| Matcher | Checks | Use for |
+| --- | --- | --- |
+| toBe | Strict equality (===) | Numbers, strings, booleans |
+| toEqual | Deep equality | Objects and arrays |
+| toThrow | A function throws | Error cases |
+| toHaveBeenCalledWith | A mock was called with arguments | Callbacks and API calls |
+| resolves / rejects | A promise settles a certain way | Async code |

@@ -1,0 +1,35 @@
+---
+title: React Query
+summary: >-
+  الـ TanStack Query بيدير الـ server state: caching وrefetching وdeduplication
+  وretries وpagination وoptimistic updates.
+seniorInsight: >-
+  بيضيف dependency ومفاهيم زي staleTime وgcTime. لو request أو اتنين بسيطين
+  fetch ممكن يكفي.
+followUps: []
+translationStatus: complete
+---
+
+الـ TanStack Query بيدير الـ server state: caching وrefetching وdeduplication وretries وpagination وoptimistic updates.
+
+## مثال برمجي
+
+```tsx
+const queryClient = useQueryClient();
+
+const { data, isPending, error } = useQuery({
+  queryKey: ['users', page],
+  queryFn: () => getUsers(page),
+  staleTime: 60_000,
+});
+
+const addUser = useMutation({
+  mutationFn: createUser,
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
+});
+```
+
+## متى تستخدمه
+
+- بيحل مكان useEffect وuseState وحالات loading وerror.
+- الـ cache متشارك بين الـ components بنفس الـ key.

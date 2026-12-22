@@ -1,0 +1,37 @@
+---
+title: Promises vs async/await
+summary: >-
+  async/await is syntax built on top of Promises. An async function always
+  returns a Promise, and await pauses only that function until the Promise
+  settles.
+seniorInsight: >-
+  The most common mistake is awaiting independent calls one after another, which
+  doubles the wait time.
+followUps: []
+---
+
+async/await is syntax built on top of Promises. An async function always returns a Promise, and await pauses only that function until the Promise settles.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Code Example
+
+```tsx
+// Sequential: waits twice
+const user = await getUser();
+const posts = await getPosts();
+
+// Parallel: waits once
+const [user2, posts2] = await Promise.all([getUser(), getPosts()]);
+```
+
+## Steps
+
+- The first example waits for request one, then starts request two.
+- The second runs both together with Promise.all.
+
+## When to use
+
+- try/catch gives structured error handling.
+- Promise.all for independent requests.
+- Promise.allSettled when one failure is acceptable.

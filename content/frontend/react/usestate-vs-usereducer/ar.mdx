@@ -1,0 +1,75 @@
+---
+title: useState vs useReducer
+summary: الاتنين Hooks لإدارة الـ state في React.
+seniorInsight: >-
+  ما تستبدلش كل useState بـ useReducer. لازم تبقى التعقيدات مبررة للـ
+  abstraction.
+followUps: []
+translationStatus: complete
+---
+
+الاتنين Hooks لإدارة الـ state في React.
+
+## useState: best for simple and independent state
+
+```tsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {count}
+    </button>
+  );
+}
+```
+
+## useReducer: best for complex state logic with multiple related transitions
+
+```tsx
+const initialState = {
+  count: 0,
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "increment":
+      return { count: state.count + 1 };
+
+    case "decrement":
+      return { count: state.count - 1 };
+
+    case "reset":
+      return initialState;
+
+    default:
+      return state;
+  }
+}
+
+function Counter() {
+  const [state, dispatch] = useReducer(
+    reducer,
+    initialState
+  );
+
+  return (
+    <>
+      <p>{state.count}</p>
+
+      <button onClick={() => dispatch({ type: "increment" })}>
+        Increment
+      </button>
+    </>
+  );
+}
+```
+
+## مقارنة
+
+| useState | useReducer |
+| --- | --- |
+| Simple state | Complex state transitions |
+| Direct state updates | Dispatch actions |
+| Less boilerplate | More structured logic |
+| Good for independent values | Good for related state |

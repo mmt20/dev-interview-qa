@@ -1,0 +1,24 @@
+---
+title: Why JSX needs transpiling
+summary: >-
+  المتصفح مش بيفهم JSX. الـ compiler زي Babel أو SWC بيحوله لاستدعاءات دوال
+  JavaScript عادية.
+seniorInsight: >-
+  بيضيف خطوة build مقابل syntax declarative وtype-checking للـ markup. Next.js
+  بيستخدم SWC فمفيش إعداد.
+followUps: []
+translationStatus: complete
+---
+
+المتصفح مش بيفهم JSX. الـ compiler زي Babel أو SWC بيحوله لاستدعاءات دوال JavaScript عادية.
+
+## مثال برمجي
+
+```tsx
+// You write
+const el = <button className="btn" onClick={save}>Save</button>;
+
+// Compiler output (React 17+ automatic runtime)
+import { jsx as _jsx } from 'react/jsx-runtime';
+const compiled = _jsx('button', { className: 'btn', onClick: save, children: 'Save' });
+```

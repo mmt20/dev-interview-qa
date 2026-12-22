@@ -1,0 +1,62 @@
+---
+title: Finding memory leaks with DevTools
+summary: >-
+  Use the Memory panel to prove a leak and find its cause: take heap snapshots
+  before and after repeating an action, compare them, and look for objects that
+  should have been freed, especially detached DOM nodes and closures that retain
+  them.
+seniorInsight: >-
+  Look at trends, not single numbers: a sawtooth heap that returns to its
+  baseline is healthy, a staircase that never drops is a leak. Also watch the
+  Performance Monitor for growing DOM node and listener counts.
+followUps:
+  - What is a detached DOM node?
+  - Why force garbage collection before a snapshot?
+  - When do you use WeakMap or WeakRef?
+---
+
+Use the Memory panel to prove a leak and find its cause: take heap snapshots before and after repeating an action, compare them, and look for objects that should have been freed, especially detached DOM nodes and closures that retain them.
+
+## A leak: the listener retains the removed element
+
+```tsx
+// Leak: the resize listener keeps bigData and the removed element alive
+function mountWidget() {
+  const el = document.createElement('div');
+  const bigData = new Array(1e6).fill('x');
+  const onResize = () => console.log(bigData.length, el.id);
+  window.addEventListener('resize', onResize);   // never removed
+  document.body.appendChild(el);
+  return el;
+}
+
+const widget = mountWidget();
+widget.remove();   // gone from the page, but still retained through the listener
+```
+
+## The fix: one cleanup path and a WeakMap
+
+```tsx
+function mountWidget() {
+  const el = document.createElement('div');
+  const bigData = new Array(1e6).fill('x');
+  const ctrl = new AbortController();
+
+  window.addEventListener('resize', () => console.log(bigData.length), { signal: ctrl.signal });
+  document.body.appendChild(el);
+
+  return { el, destroy() { ctrl.abort(); el.remove(); } };   // one place to clean up
+}
+
+// metadata keyed by an object without keeping it alive
+const meta = new WeakMap();
+meta.set(someElement, { clicks: 0 });    // freed together with the element
+```
+
+## Workflow in Chrome DevTools
+
+- Open the Memory panel, force garbage collection, and take snapshot A.
+- Repeat the suspicious action about ten times, force GC again, and take snapshot B.
+- Use the Comparison view and sort by Delta or Retained Size.
+- Filter by Detached to find DOM nodes that are removed but still referenced.
+- Open the Retainers panel to see what holds the object, then fix that reference.

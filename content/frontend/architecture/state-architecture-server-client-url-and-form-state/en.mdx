@@ -1,0 +1,61 @@
+---
+title: 'State architecture: server, client, URL and form state'
+summary: >-
+  Treat state by its source: server state (cached remote data), client UI state
+  (open menus, selections), URL state (filters, page, tab) and form state. Each
+  kind has the right tool, and putting everything in one global store is the
+  common mistake.
+seniorInsight: >-
+  Server state is a cache, not a source of truth you own. Colocate state as
+  close as possible to where it is used, derive values instead of storing them,
+  and move state up or into a store only when several distant components need
+  it.
+followUps:
+  - Why not keep fetched data in a Redux store?
+  - When does state belong in the URL?
+  - How do you avoid prop drilling without a global store?
+---
+
+Treat state by its source: server state (cached remote data), client UI state (open menus, selections), URL state (filters, page, tab) and form state. Each kind has the right tool, and putting everything in one global store is the common mistake.
+
+## URL state drives the server-state query
+
+```tsx
+// filters live in the URL: shareable, bookmarkable, survive refresh and the back button
+function ProductList() {
+  const [params, setParams] = useSearchParams();
+  const category = params.get('category') ?? 'all';
+  const page = Number(params.get('page') ?? 1);
+
+  const { data } = useQuery({
+    queryKey: ['products', category, page],           // server state keyed by the URL state
+    queryFn: () => fetchProducts({ category, page }),
+  });
+
+  return <Filters value={category} onChange={(c) => setParams({ category: c, page: 1 })} />;
+}
+```
+
+## Small client store, local form state
+
+```tsx
+// client UI state only: a tiny store, selectors prevent extra renders
+const useUi = create((set) => ({
+  sidebarOpen: false,
+  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+}));
+
+const sidebarOpen = useUi((s) => s.sidebarOpen);
+
+// form state stays local to the form, never in the global store
+const { register, handleSubmit } = useForm();
+```
+
+## Comparison
+
+| Kind | Examples | Tool |
+| --- | --- | --- |
+| Server state | Products, user profile | TanStack Query or SWR |
+| URL state | Filters, page, tab | Router search params |
+| Client UI state | Modal open, theme | useState, Context, Zustand |
+| Form state | Inputs and errors | React Hook Form or local state |

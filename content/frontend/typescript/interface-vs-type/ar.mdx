@@ -1,0 +1,54 @@
+---
+title: Interface vs Type
+summary: >-
+  الاتنين بيوصفوا شكل البيانات في TypeScript. الـ Interface بيدعم declaration
+  merging وأنسب للـ object shapes، والـ Type أمرن: unions وintersections وmapped
+  وconditional types.
+seniorInsight: >-
+  فرق الأداء بسيط جدًا. اتفق على convention واحد في الفريق. الـ merging بالغلط
+  ممكن يغير الشكل بشكل مفاجئ.
+followUps: []
+translationStatus: complete
+---
+
+الاتنين بيوصفوا شكل البيانات في TypeScript. الـ Interface بيدعم declaration merging وأنسب للـ object shapes، والـ Type أمرن: unions وintersections وmapped وconditional types.
+
+## Interface
+
+```tsx
+interface User {
+  id: string;
+  name: string;
+}
+
+interface Admin extends User {
+  permissions: string[];
+}
+
+// declaration merging
+interface User {
+  email: string;
+}
+```
+
+## Type alias
+
+```tsx
+type Status = 'idle' | 'loading' | 'error';
+
+type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
+
+type AdminUser = User & { permissions: string[] };
+```
+
+## مقارنة
+
+| Feature | interface | type |
+| --- | --- | --- |
+| Object shapes | Yes | Yes |
+| Extending | extends | & (intersection) |
+| Declaration merging | Yes | No |
+| Unions, mapped, conditional | No | Yes |
+| Best for | Public object shapes, props | Unions and utility types |

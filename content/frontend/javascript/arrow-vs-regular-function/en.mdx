@@ -1,0 +1,36 @@
+---
+title: Arrow vs Regular Function
+summary: >-
+  Arrow functions have no own this, arguments or prototype and cannot be used
+  with new. Regular functions get this from how they are called.
+seniorInsight: >-
+  Do not use an arrow function as an object method or when you need a dynamic
+  this.
+followUps: []
+---
+
+Arrow functions have no own this, arguments or prototype and cannot be used with new. Regular functions get this from how they are called.
+
+## Code Example
+
+```tsx
+const user = {
+  name: 'Ali',
+  regular() { return this.name; },  // 'Ali'
+  arrow: () => this.name,           // undefined
+};
+
+function Timer() {
+  this.seconds = 0;
+  setInterval(() => this.seconds++, 1000); // arrow keeps this
+}
+```
+
+## Comparison
+
+| Feature | Regular | Arrow |
+| --- | --- | --- |
+| this | Depends on the call | Lexical (from outer scope) |
+| arguments | Yes | No |
+| new | Yes | No |
+| Best for | Methods, constructors | Callbacks, short functions |

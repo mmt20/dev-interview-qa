@@ -1,0 +1,50 @@
+---
+title: ReactJs vs NextJs
+summary: >-
+  React is a UI library. Next.js is a full framework built on React that adds
+  routing, server rendering (SSR, SSG, ISR), Server Components, route handlers
+  and image and font optimization.
+seniorInsight: >-
+  Next.js ties you to its conventions (caching, deployment, the server/client
+  boundary). A simple SPA behind a login may not need it.
+followUps: []
+---
+
+React is a UI library. Next.js is a full framework built on React that adds routing, server rendering (SSR, SSG, ISR), Server Components, route handlers and image and font optimization.
+
+## React (Vite): everything runs in the browser
+
+```tsx
+function Posts() {
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/posts').then((r) => r.json()).then(setPosts);
+  }, []);
+
+  return <PostList posts={posts} />;
+}
+```
+
+## Next.js App Router: Server Component with SEO metadata
+
+```tsx
+// app/posts/page.tsx
+export const metadata = { title: 'Posts' };
+
+export default async function Posts() {
+  const posts = await getPosts();   // runs on the server, no client fetch code
+  return <PostList posts={posts} />;
+}
+```
+
+## Comparison
+
+|  | React (Vite) | Next.js |
+| --- | --- | --- |
+| Routing | Add React Router | File-based |
+| Rendering | Client only (CSR) | SSR, SSG, ISR, CSR |
+| SEO | Weak without extra work | Strong by default |
+| Data fetching | useEffect or a library | Server Components, fetch |
+| Backend code | Separate server | Route handlers, Server Actions |
+| Best for | Internal dashboards | Public, SEO-sensitive sites |

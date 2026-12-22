@@ -1,0 +1,74 @@
+---
+title: Stack and queue
+summary: >-
+  الـ stack آخر داخل أول خارج (LIFO): push وpop من طرف واحد. الـ queue أول داخل
+  أول خارج (FIFO): الإضافة من الخلف والإزالة من القدام. وهم ورا الـ call stack
+  وتاريخ الـ undo وجدولة المهام.
+seniorInsight: >-
+  Array.shift هي O(n) لأن كل العناصر بتتحرك. للـ queues الكبيرة احتفظ بـ head
+  index أو استخدم linked list. والـ event loop نفسه هو queues من المهام بتتنفذ
+  بالترتيب.
+followUps:
+  - الـ stacks والـ queues بتظهر فين في المتصفح؟
+  - إزاي تبني queue من stackين؟
+  - إيه تعقيد Array.shift؟
+translationStatus: complete
+---
+
+الـ stack آخر داخل أول خارج (LIFO): push وpop من طرف واحد. الـ queue أول داخل أول خارج (FIFO): الإضافة من الخلف والإزالة من القدام. وهم ورا الـ call stack وتاريخ الـ undo وجدولة المهام.
+
+## Stack: balanced brackets
+
+```tsx
+function isBalanced(str) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const ch of str) {
+    if ('([{'.includes(ch)) stack.push(ch);
+    else if (pairs[ch]) {
+      if (stack.pop() !== pairs[ch]) return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+isBalanced('{[()]}');   // true
+isBalanced('{[(])}');   // false
+```
+
+## Undo and redo (stacks) and a task queue
+
+```tsx
+// Undo and redo with two stacks
+class History {
+  undoStack = [];
+  redoStack = [];
+  do(state) { this.undoStack.push(state); this.redoStack = []; }
+  undo() { const s = this.undoStack.pop(); if (s !== undefined) this.redoStack.push(s); return s; }
+  redo() { const s = this.redoStack.pop(); if (s !== undefined) this.undoStack.push(s); return s; }
+}
+
+// Queue: run async tasks one at a time
+class TaskQueue {
+  queue = [];
+  running = false;
+  add(task) { this.queue.push(task); this.run(); }
+  async run() {
+    if (this.running) return;
+    this.running = true;
+    while (this.queue.length) {
+      const task = this.queue.shift();   // O(n) on arrays, fine for small queues
+      await task();
+    }
+    this.running = false;
+  }
+}
+```
+
+## مقارنة
+
+|  | Stack | Queue |
+| --- | --- | --- |
+| Order | Last in, first out | First in, first out |
+| Operations | push, pop | enqueue (push), dequeue (shift) |
+| Frontend uses | Call stack, undo and redo, DFS | Task scheduling, BFS, event queues |

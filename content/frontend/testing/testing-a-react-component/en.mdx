@@ -1,0 +1,55 @@
+---
+title: Testing a React component
+summary: >-
+  Test components the way users use them: render, interact through accessible
+  queries, and assert on visible output rather than on implementation details.
+seniorInsight: >-
+  Query by role and accessible name: it tests behavior and keeps your markup
+  accessible. Avoid testing state or internal methods.
+followUps:
+  - getBy vs findBy vs queryBy?
+  - Why mock the network instead of fetch?
+  - What belongs in E2E and not in unit tests?
+---
+
+Test components the way users use them: render, interact through accessible queries, and assert on visible output rather than on implementation details.
+
+## React Testing Library
+
+```tsx
+function Counter() {
+  const [n, setN] = useState(0);
+  return <button onClick={() => setN(n + 1)}>Count: {n}</button>;
+}
+
+test('increments when clicked', async () => {
+  const user = userEvent.setup();
+  render(<Counter />);
+
+  await user.click(screen.getByRole('button', { name: /count: 0/i }));
+
+  expect(screen.getByRole('button', { name: /count: 1/i })).toBeInTheDocument();
+});
+```
+
+## Async data with a mocked API (MSW)
+
+```tsx
+test('shows users from the API', async () => {
+  server.use(
+    http.get('/api/users', () => HttpResponse.json([{ id: 1, name: 'Ali' }]))
+  );
+  render(<Users />);
+
+  expect(screen.getByText(/loading/i)).toBeInTheDocument();
+  expect(await screen.findByText('Ali')).toBeInTheDocument(); // waits for the UI
+});
+```
+
+## Comparison
+
+| Level | Typical tool | Tests |
+| --- | --- | --- |
+| Unit | Jest or Vitest | Pure functions, hooks |
+| Integration | RTL + MSW | Component with its API calls |
+| E2E | Playwright | Full user flows in a real browser |

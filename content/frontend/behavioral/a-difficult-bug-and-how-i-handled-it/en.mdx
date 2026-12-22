@@ -1,0 +1,62 @@
+---
+title: A difficult bug and how I handled it
+summary: >-
+  Answer with the STAR structure: Situation, Task, Action, Result, then the
+  Lesson. A senior answer focuses on how you diagnosed the problem, not only on
+  the fix.
+seniorInsight: >-
+  Pick a real bug from your own work. Interviewers evaluate your diagnosis
+  process (reproduce, isolate, measure, fix, prevent) and what you changed
+  afterwards, not just the fix.
+followUps: []
+---
+
+Answer with the STAR structure: Situation, Task, Action, Result, then the Lesson. A senior answer focuses on how you diagnosed the problem, not only on the fix.
+
+## The bug: duplicate real-time notifications
+
+```tsx
+// Before: a new handler on every mount, never removed
+useEffect(() => {
+  connection.on('notification', (n) => setItems((prev) => [n, ...prev]));
+}, []);
+
+// Symptom: after navigating between screens 3 times,
+// every notification appeared 3 times and the page got slower.
+```
+
+## The fix and a regression test
+
+```tsx
+useEffect(() => {
+  const handler = (n) => setItems((prev) => [n, ...prev]);
+  connection.on('notification', handler);
+  return () => connection.off('notification', handler); // cleanup
+}, []);
+
+// A test that locks the behavior
+it('registers the handler once and removes it on unmount', () => {
+  const { unmount } = render(<Notifications />);
+  expect(connection.on).toHaveBeenCalledTimes(1);
+  unmount();
+  expect(connection.off).toHaveBeenCalledTimes(1);
+});
+```
+
+## Comparison
+
+| Diagnosis step | What I did |
+| --- | --- |
+| Reproduce | Navigated back and forth and counted received notifications |
+| Isolate | Logged handler registrations and checked connection listeners |
+| Measure | Chrome DevTools Performance and Memory showed growing listeners |
+| Fix | Added effect cleanup and one shared provider |
+| Prevent | Added a test and a code review checklist item |
+
+## STAR answer
+
+- Situation: real-time notifications arrived more than once and the page slowed down after navigating.
+- Task: find the root cause and fix it without losing messages.
+- Action: reproduced it, saw listeners growing in DevTools, found the missing cleanup, moved the connection into one provider, added a test.
+- Result: duplicates disappeared, memory stayed flat, and the test prevents a regression.
+- Lesson: review cleanup on every subscription in code reviews.

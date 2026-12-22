@@ -1,0 +1,51 @@
+---
+title: Memory Leak
+summary: >-
+  الـ memory leak هي ذاكرة مبقتش مطلوبة لكن الـ garbage collector مش قادر يمسحها
+  لأن حاجة لسه ماسكة reference ليها.
+seniorInsight: >-
+  التسريب في الـ SPA بيظهر بعد استخدام طويل فبيفوت في الاختبار السريع. راجع الـ
+  cleanup في أي subscription.
+followUps: []
+translationStatus: complete
+---
+
+الـ memory leak هي ذاكرة مبقتش مطلوبة لكن الـ garbage collector مش قادر يمسحها لأن حاجة لسه ماسكة reference ليها.
+
+## Leaking component
+
+```tsx
+useEffect(() => {
+  window.addEventListener('resize', onResize);
+  const id = setInterval(poll, 1000);
+}, []); // no cleanup: listener and interval survive unmount
+```
+
+## Fixed with cleanup
+
+```tsx
+useEffect(() => {
+  window.addEventListener('resize', onResize);
+  const id = setInterval(poll, 1000);
+  const ctrl = new AbortController();
+  fetch('/api/data', { signal: ctrl.signal });
+
+  return () => {
+    window.removeEventListener('resize', onResize);
+    clearInterval(id);
+    ctrl.abort();
+  };
+}, []);
+```
+
+## الأسباب الشائعة
+
+- listeners وintervals وsockets من غير cleanup.
+- closures ماسكة objects كبيرة.
+- references لعناصر DOM اتشالت.
+- caches من غير حد أقصى.
+
+## متى تستخدمه
+
+- Chrome DevTools تبويب Memory: heap snapshots وقارنها.
+- راقب الذاكرة وانت بتتنقل بين الشاشات.

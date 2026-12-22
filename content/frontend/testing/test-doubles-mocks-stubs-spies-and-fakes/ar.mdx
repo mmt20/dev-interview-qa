@@ -1,0 +1,75 @@
+---
+title: 'Test doubles: mocks, stubs, spies and fakes'
+summary: >-
+  الـ test doubles بتستبدل الـ dependencies الحقيقية في الاختبارات. الـ stub
+  بيرجع بيانات جاهزة، الـ spy بيسجل الاستدعاءات، الـ mock هو spy مع
+  expectations، والـ fake تنفيذ خفيف شغال زي repository في الذاكرة. اعمل mock
+  عند الحد اللي مش ملكك، غالبًا الشبكة.
+seniorInsight: >-
+  الـ mocking الزايد بيربط الاختبارات بالتنفيذ فبتكسر مع كل refactor ومبتكشفش
+  bugs حقيقية. اعمل mock عند الحدود (الشبكة والوقت والعشوائية)، فضّل MSW على
+  stub لـ fetch، واعمل reset بين الاختبارات.
+followUps:
+  - إيه الفرق بين mock وstub وspy؟
+  - ليه نعمل mock للشبكة بدل fetch؟
+  - إيه مخاطر الـ over-mocking؟
+translationStatus: complete
+---
+
+الـ test doubles بتستبدل الـ dependencies الحقيقية في الاختبارات. الـ stub بيرجع بيانات جاهزة، الـ spy بيسجل الاستدعاءات، الـ mock هو spy مع expectations، والـ fake تنفيذ خفيف شغال زي repository في الذاكرة. اعمل mock عند الحد اللي مش ملكك، غالبًا الشبكة.
+
+## Stub, spy and mock with Jest
+
+```tsx
+// stub: a canned answer
+const getUser = jest.fn().mockResolvedValue({ id: 1, name: 'Ali' });
+
+// spy: watch a real method
+const spy = jest.spyOn(console, 'error').mockImplementation(() => {});   // silence and record
+render(<BrokenWidget />);
+expect(spy).toHaveBeenCalledTimes(1);
+spy.mockRestore();                                                       // always restore
+
+// mock with expectations
+const onSave = jest.fn();
+render(<Form onSave={onSave} />);
+await user.click(screen.getByRole('button', { name: /save/i }));
+expect(onSave).toHaveBeenCalledWith({ name: 'Ali' });
+```
+
+## MSW for the network and a fake repository
+
+```tsx
+// MSW: mock the network, not your own modules
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+
+const server = setupServer(
+  http.get('/api/users', () => HttpResponse.json([{ id: 1, name: 'Ali' }]))
+);
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+test('shows an error banner when the API fails', async () => {
+  server.use(http.get('/api/users', () => new HttpResponse(null, { status: 500 })));
+  render(<Users />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/failed/i);
+});
+
+// fake: a small in-memory implementation instead of a real database
+class FakeUserRepo {
+  users = new Map();
+  async save(u) { this.users.set(u.id, u); }
+  async find(id) { return this.users.get(id) ?? null; }
+}
+```
+
+## مقارنة
+
+| Double | What it does | Example |
+| --- | --- | --- |
+| Stub | Returns canned data | jest.fn().mockResolvedValue(data) |
+| Spy | Records calls, keeps real behavior | jest.spyOn(obj, method) |
+| Mock | A spy with expectations | toHaveBeenCalledWith(args) |
+| Fake | A light but working implementation | In-memory repository |

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-js-map-filter-and-reduce",
+  "level": "junior",
+  "tags": ["javascript", "junior", "map", "filter", "and", "reduce"],
+  "order": 18,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

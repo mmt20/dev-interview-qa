@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "id": "bubbling-vs-capturing",
+  "title": {
+    "en": "Bubbling vs Capturing",
+    "ar": "Bubbling vs Capturing"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Bubbling vs Capturing",
+    "ar": "مخطط تفاعلي لـ Bubbling vs Capturing"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "label": {
+        "en": "A click on the button",
+        "ar": "ضغطة على الزرار"
+      },
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Capturing",
+            "ar": "Capturing"
+          },
+          "explanation": {
+            "en": "window, document, parent, then child: capture listeners run on the way down.",
+            "ar": "من window للـ child: الـ capture listeners بتشتغل في النزول."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "Target",
+            "ar": "الهدف"
+          },
+          "explanation": {
+            "en": "The listener on the clicked element runs.",
+            "ar": "الـ listener اللي على العنصر المضغوط بيشتغل."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Bubbling",
+            "ar": "Bubbling"
+          },
+          "explanation": {
+            "en": "The event travels back up: child, parent, document, window.",
+            "ar": "الحدث بيطلع لأعلى: child ثم parent ثم document."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "stopPropagation",
+            "ar": "stopPropagation"
+          },
+          "explanation": {
+            "en": "Calling it stops the event from reaching the next element in the path.",
+            "ar": "استدعاؤها بيوقف وصول الحدث للعنصر التالي."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 200
+    },
+    "elements": [
+      {
+        "kind": "connector",
+        "id": "conn-1",
+        "d": "M220 38 V56 M220 86 V104 M220 134 V152"
+      },
+      {
+        "kind": "node",
+        "id": "node-2",
+        "x": 160,
+        "y": 8,
+        "w": 120,
+        "h": 30,
+        "rx": 8,
+        "label": "window",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0, 2]
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 160,
+        "y": 56,
+        "w": 120,
+        "h": 30,
+        "rx": 8,
+        "label": "div#parent",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [0, 2]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 160,
+        "y": 104,
+        "w": 120,
+        "h": 30,
+        "rx": 8,
+        "label": "div#child",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [0, 2]
+      },
+      {
+        "kind": "node",
+        "id": "node-5",
+        "x": 160,
+        "y": 152,
+        "w": 120,
+        "h": 34,
+        "rx": 8,
+        "label": "button",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-6",
+        "d": "M126 22 V168",
+        "animateDot": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "label",
+        "id": "label-7",
+        "x": 118,
+        "y": 100,
+        "text": "capture",
+        "anchor": "end"
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-8",
+        "d": "M314 168 V22",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "label-9",
+        "x": 322,
+        "y": 100,
+        "text": "bubble",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "node-10",
+        "x": 326,
+        "y": 40,
+        "w": 106,
+        "h": 26,
+        "rx": 8,
+        "label": "stopPropagation",
+        "tone": "neutral",
+        "mono": true,
+        "activeSteps": [3]
+      }
+    ]
+  }
+}

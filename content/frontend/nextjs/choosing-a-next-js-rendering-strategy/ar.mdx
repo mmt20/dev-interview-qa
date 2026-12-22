@@ -1,0 +1,70 @@
+---
+title: Choosing a Next.js rendering strategy
+summary: >-
+  اختار الـ rendering لكل route حسب مدى حداثة البيانات ومدى تخصيصها: static
+  (SSG) أو تحديث بمدة (ISR) أو dynamic (SSR) أو streaming مع Suspense أو partial
+  prerendering حيث الـ shell الثابت بيتبعت أول والأجزاء الديناميكية بتتبث بعدين.
+seniorInsight: >-
+  دمج الاستراتيجيات جوه تطبيق واحد وحتى جوه صفحة واحدة. اذكر معايير القرار
+  (الحداثة والتخصيص والـ SEO والتكلفة) وإيه اللي بيخلي الـ route dynamic زي
+  قراءة cookies أو headers. الـ defaults اتغيرت بين الإصدارات فتأكد من إصدارك.
+followUps:
+  - إيه اللي بيخلي route dynamic في الـ App Router؟
+  - ISR ولا on-demand revalidation؟
+  - partial prerendering بيحل مشكلة إيه؟
+translationStatus: complete
+---
+
+اختار الـ rendering لكل route حسب مدى حداثة البيانات ومدى تخصيصها: static (SSG) أو تحديث بمدة (ISR) أو dynamic (SSR) أو streaming مع Suspense أو partial prerendering حيث الـ shell الثابت بيتبعت أول والأجزاء الديناميكية بتتبث بعدين.
+
+## Per-route decisions
+
+```tsx
+// app/blog/[slug]/page.tsx: static, refreshed hourly (ISR)
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const posts = await getPosts();
+  return posts.map((p) => ({ slug: p.slug }));
+}
+
+// app/dashboard/page.tsx: per user, always dynamic
+import { cookies } from 'next/headers';
+
+export default async function Dashboard() {
+  const session = (await cookies()).get('session');   // reading cookies makes the route dynamic
+  const data = await getUserData(session?.value);
+  return <DashboardView data={data} />;
+}
+```
+
+## Streaming: send the shell now, slow parts later
+
+```tsx
+import { Suspense } from 'react';
+
+export default async function ProductPage({ params }) {
+  const { id } = await params;
+  return (
+    <>
+      <ProductHeader id={id} />                    {/* fast and cacheable */}
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <Reviews id={id} />                        {/* slow: streamed when ready */}
+      </Suspense>
+      <Suspense fallback={<RecommendationsSkeleton />}>
+        <Recommendations />                        {/* personalized: dynamic */}
+      </Suspense>
+    </>
+  );
+}
+```
+
+## مقارنة
+
+| Page type | Strategy | Why |
+| --- | --- | --- |
+| Marketing, docs | SSG | No per-user data, fastest and cheapest |
+| Blog, catalog | ISR | Changes occasionally, refresh in the background |
+| Dashboard | SSR, or CSR with an API | Personalized, must be fresh |
+| Product page | Static shell plus streamed dynamic parts | Fast first paint with fresh stock and reviews |
+| Search results | SSR or client fetch | Depends on the query |

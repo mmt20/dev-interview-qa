@@ -1,0 +1,46 @@
+---
+title: Code Splitting
+summary: >-
+  Code splitting breaks the bundle into chunks that load on demand, so the first
+  page load ships less JavaScript.
+seniorInsight: >-
+  Too many tiny chunks create request waterfalls and flickering fallbacks.
+  Design the loading state and measure the bundle with an analyzer.
+followUps: []
+---
+
+Code splitting breaks the bundle into chunks that load on demand, so the first page load ships less JavaScript.
+
+## Route-level split in React
+
+```tsx
+import { lazy, Suspense } from 'react';
+
+const Dashboard = lazy(() => import('./Dashboard'));
+
+function App() {
+  return (
+    <Suspense fallback={<Spinner />}>
+      <Dashboard />
+    </Suspense>
+  );
+}
+```
+
+## Next.js dynamic import
+
+```tsx
+import dynamic from 'next/dynamic';
+
+// ssr: false is only allowed inside a Client Component ('use client')
+const Editor = dynamic(() => import('./Editor'), {
+  ssr: false,
+  loading: () => <p>Loading editor...</p>,
+});
+```
+
+## Where to split
+
+- By route first.
+- Then heavy components: charts, editors, maps.
+- Prefetch chunks the user will likely need next.

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-ts-partial-make-all-keys-optional",
+  "level": "mid",
+  "tags": ["typescript", "mid", "partial", "make", "all", "keys"],
+  "order": 4,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

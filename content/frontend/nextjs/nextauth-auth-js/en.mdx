@@ -1,0 +1,56 @@
+---
+title: NextAuth (Auth.js)
+summary: >-
+  Auth.js (NextAuth) is a ready authentication library for Next.js: OAuth
+  providers, credentials, JWT or database sessions, and callbacks to shape the
+  session and token.
+seniorInsight: >-
+  With a separate backend (for example .NET) you must map its tokens in
+  callbacks, which complicates refresh. Hiding UI is not protection: always
+  verify the session on the server.
+followUps: []
+---
+
+Auth.js (NextAuth) is a ready authentication library for Next.js: OAuth providers, credentials, JWT or database sessions, and callbacks to shape the session and token.
+
+## auth.ts (Auth.js v5 style)
+
+```tsx
+import NextAuth from 'next-auth';
+import GitHub from 'next-auth/providers/github';
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers: [GitHub],
+  session: { strategy: 'jwt' },
+  callbacks: {
+    jwt({ token, user }) {
+      if (user) token.role = user.role;
+      return token;
+    },
+    session({ session, token }) {
+      session.user.role = token.role;
+      return session;
+    },
+  },
+});
+```
+
+## Protect a page on the server
+
+```tsx
+// app/dashboard/page.tsx
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function Dashboard() {
+  const session = await auth();           // verified on the server
+  if (!session) redirect('/login');
+  return <h1>Hello {session.user.name}</h1>;
+}
+```
+
+## When to use
+
+- Social login with OAuth providers.
+- Role-based access using callbacks.
+- Route protection with middleware plus server checks.

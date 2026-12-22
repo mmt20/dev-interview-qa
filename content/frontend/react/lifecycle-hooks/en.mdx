@@ -1,0 +1,42 @@
+---
+title: Lifecycle Hooks
+summary: >-
+  Lifecycle hooks are the moments when a component mounts, updates and unmounts.
+  Function components handle all three with useEffect.
+seniorInsight: >-
+  Effects are synchronization with state, not lifecycle events. Thinking in
+  lifecycle terms causes stale dependencies. Strict Mode runs effects twice in
+  development to expose missing cleanup.
+followUps: []
+---
+
+Lifecycle hooks are the moments when a component mounts, updates and unmounts. Function components handle all three with useEffect.
+
+## Class lifecycle
+
+```tsx
+class Timer extends React.Component {
+  componentDidMount() { this.id = setInterval(this.tick, 1000); }
+  componentDidUpdate(prev) {
+    if (prev.step !== this.props.step) this.reset();
+  }
+  componentWillUnmount() { clearInterval(this.id); }
+}
+```
+
+## The same with useEffect
+
+```tsx
+function Timer({ step }) {
+  useEffect(() => {
+    const id = setInterval(tick, 1000);   // mount
+    return () => clearInterval(id);       // unmount / before re-run
+  }, [step]);                             // update when step changes
+}
+```
+
+## Mapping
+
+- componentDidMount equals useEffect with [].
+- componentDidUpdate equals useEffect with dependencies.
+- componentWillUnmount equals the cleanup function.

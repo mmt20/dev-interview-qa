@@ -1,0 +1,33 @@
+---
+title: Promises vs async/await
+summary: async/await هي طريقة كتابة أنظف للـ Promises، ومش بتبلوك الـ thread.
+seniorInsight: أكتر غلطة هي await متتالي لطلبات مستقلة، وده بيضاعف زمن الانتظار في الـ UI.
+followUps: []
+translationStatus: complete
+---
+
+async/await هي طريقة كتابة أنظف للـ Promises، ومش بتبلوك الـ thread.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## مثال برمجي
+
+```tsx
+// Sequential: waits twice
+const user = await getUser();
+const posts = await getPosts();
+
+// Parallel: waits once
+const [user2, posts2] = await Promise.all([getUser(), getPosts()]);
+```
+
+## الخطوات
+
+- المثال الأول بيستنى الطلب الأول ثم يبدأ الثاني.
+- الثاني بيشغل الاتنين مع بعض بـ Promise.all.
+
+## متى تستخدمه
+
+- try/catch منظم للـ error handling.
+- Promise.all للطلبات المستقلة.
+- Promise.allSettled لما فشل واحد مش مشكلة.

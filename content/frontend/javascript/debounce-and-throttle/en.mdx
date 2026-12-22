@@ -1,0 +1,57 @@
+---
+title: Debounce and throttle
+summary: >-
+  Debounce delays running a function until calls stop for a while (search as you
+  type). Throttle runs it at most once per interval (scroll and resize
+  handlers).
+seniorInsight: >-
+  Add cancel and flush, and consider leading and trailing options. For visual
+  updates prefer requestAnimationFrame. Debouncing reduces requests but does not
+  fix race conditions: still cancel stale requests.
+followUps:
+  - How would you add a leading-edge option?
+  - 'Debounce, throttle or requestAnimationFrame for scroll animations?'
+  - How do you test debounce with fake timers?
+---
+
+Debounce delays running a function until calls stop for a while (search as you type). Throttle runs it at most once per interval (scroll and resize handlers).
+
+## debounce
+
+```tsx
+function debounce(fn, delay = 300) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+const onSearch = debounce((q) => fetchResults(q), 400);
+input.addEventListener('input', (e) => onSearch(e.target.value));
+```
+
+## throttle
+
+```tsx
+function throttle(fn, interval = 200) {
+  let last = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last >= interval) {
+      last = now;
+      fn.apply(this, args);
+    }
+  };
+}
+
+window.addEventListener('scroll', throttle(() => updateProgressBar(), 100));
+```
+
+## Comparison
+
+|  | Debounce | Throttle |
+| --- | --- | --- |
+| Runs | After calls stop for the delay | At most once per interval |
+| Use for | Search input, autosave, resize end | Scroll, mousemove, drag |
+| Risk | Never fires during a continuous stream | May drop the last event unless you add a trailing call |

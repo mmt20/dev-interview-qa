@@ -1,0 +1,35 @@
+---
+title: Pick vs Omit
+summary: >-
+  Pick builds a type from selected keys of another type. Omit builds a type from
+  every key except the ones you exclude.
+seniorInsight: >-
+  Pick is safer over time: a new field added to User never leaks in. Omit
+  includes new fields automatically, which can expose data by mistake.
+followUps: []
+---
+
+Pick builds a type from selected keys of another type. Omit builds a type from every key except the ones you exclude.
+
+## Code Example
+
+```tsx
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: Date;
+}
+
+type UserCard = Pick<User, 'id' | 'name'>;
+// { id: string; name: string }
+
+type CreateUser = Omit<User, 'id' | 'createdAt'>;
+// { name: string; email: string }
+```
+
+## When to use
+
+- Omit for create payloads (no id or timestamps).
+- Pick for small components that need a few fields.
+- Both keep types in sync with the source type.

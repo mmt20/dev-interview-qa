@@ -1,0 +1,57 @@
+---
+title: Performance budgets in CI
+summary: >-
+  الـ performance budget بيحط حدود صارمة (حجم الـ bundle وLCP وعدد الطلبات) الـ
+  build لازم يلتزم بيها. فحصها في الـ CI بيحول الأداء من مراجعة مرة واحدة لقاعدة
+  بتمنع التدهور قبل النشر.
+seniorInsight: >-
+  مقاييس الـ lab فيها noise فشغّلها كام مرة وقارن الـ median. اختار أرقام الـ
+  budget من بيانات مستخدمين حقيقيين، وخلي الفشل قابل للتنفيذ بـ bundle analyzer
+  diff، وإلا الناس هتتجاهل الفحص.
+followUps:
+  - إزاي تقلل الـ noise في نتائج Lighthouse؟
+  - مين المسؤول عن تجاوز الـ budget؟
+  - إزاي تختار أرقام الـ budget؟
+translationStatus: complete
+---
+
+الـ performance budget بيحط حدود صارمة (حجم الـ bundle وLCP وعدد الطلبات) الـ build لازم يلتزم بيها. فحصها في الـ CI بيحول الأداء من مراجعة مرة واحدة لقاعدة بتمنع التدهور قبل النشر.
+
+## Bundle size limits (size-limit)
+
+```tsx
+// .size-limit.cjs
+module.exports = [
+  { path: 'dist/assets/index-*.js', limit: '170 kB', gzip: true },
+  { path: 'dist/assets/vendor-*.js', limit: '120 kB', gzip: true },
+];
+```
+
+## Lighthouse CI assertions
+
+```tsx
+// lighthouserc.js
+module.exports = {
+  ci: {
+    collect: {
+      url: ['http://localhost:3000/', 'http://localhost:3000/products'],
+      numberOfRuns: 3,                      // median of 3 runs reduces noise
+    },
+    assert: {
+      assertions: {
+        'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
+        'total-byte-weight': ['warn', { maxNumericValue: 500000 }],
+      },
+    },
+  },
+};
+```
+
+## كيف تنفذه تدريجيًا
+
+- قِس الوضع الحالي أولاً.
+- حط budgets أحسن شوية من الحالي، مش أرقام طموحة.
+- افشل الـ PR على الـ budgets الصارمة وحذر على اللينة.
+- اعرض فرق الحجم في الـ PR عشان السبب يبقى واضح.
+- راجع الـ budgets دوريًا مقابل بيانات الـ field وحدد مسؤول.

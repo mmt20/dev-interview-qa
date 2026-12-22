@@ -1,0 +1,50 @@
+---
+title: Recursion
+summary: أي function بتستدعي نفسها لحد ما توصل لحالة توقف اسمها Base Case.
+seniorInsight: >-
+  Recursion مش دايمًا أفضل اختيار. لو الـ depth كبير ممكن يحصل Maximum call
+  stack size exceeded. أحيانًا استخدام iteration أو explicit stack يكون أفضل.
+followUps: []
+translationStatus: complete
+---
+
+أي function بتستدعي نفسها لحد ما توصل لحالة توقف اسمها Base Case.
+
+## مثال برمجي
+
+```tsx
+function factorial(n) {
+  if (n <= 1) {
+    return 1;
+  }
+
+  return n * factorial(n - 1);
+}
+
+console.log(factorial(5)); // 120
+```
+
+## Execution
+
+```tsx
+factorial(5)
+  5 * factorial(4)
+      4 * factorial(3)
+          3 * factorial(2)
+              2 * factorial(1)
+                  1
+```
+
+## الخطوات
+
+- Base Case: الشرط اللي بيوقف الـ recursion.
+- Recursive Case: الجزء اللي بيستدعي الـ function تاني.
+- Call Stack: كل استدعاء بيتخزن في الـ stack لحد ما يرجع.
+
+## متى تستخدمه
+
+- المرور على شجرة الـ DOM.
+- هياكل الـ tree.
+- التعليقات المتداخلة.
+- نظام الملفات.
+- استجابات API متداخلة.

@@ -1,0 +1,30 @@
+---
+title: Bubbling vs Capturing
+summary: >-
+  الحدث بيمر بـ 3 مراحل: capturing من الـ window للهدف، target، ثم bubbling من
+  الهدف للأعلى. الـ listeners بتشتغل في الـ bubbling افتراضيًا.
+seniorInsight: >-
+  stopPropagation بتكسر مكتبات بتسمع فوق. preventDefault مختلفة: بتلغي الـ
+  default action بس.
+followUps: []
+translationStatus: complete
+---
+
+الحدث بيمر بـ 3 مراحل: capturing من الـ window للهدف، target، ثم bubbling من الهدف للأعلى. الـ listeners بتشتغل في الـ bubbling افتراضيًا.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## مثال برمجي
+
+```tsx
+parent.addEventListener('click', () => console.log('parent bubble'));
+parent.addEventListener('click', () => console.log('parent capture'), { capture: true });
+child.addEventListener('click', () => console.log('child'));
+
+// click on child: parent capture, child, parent bubble
+```
+
+## متى تستخدمه
+
+- الـ capturing بيعترض الحدث قبل ما يوصل للابن.
+- analytics أو shortcuts على الـ document.

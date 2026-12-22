@@ -1,0 +1,36 @@
+---
+title: Lazy Loading
+summary: >-
+  Lazy loading delays loading a resource until it is needed, which reduces the
+  initial page weight.
+seniorInsight: >-
+  Never lazy load the main above-the-fold image: it hurts LCP. Always set width
+  and height to avoid layout shift (CLS).
+followUps: []
+---
+
+Lazy loading delays loading a resource until it is needed, which reduces the initial page weight.
+
+## Images, components and IntersectionObserver
+
+```tsx
+<img src="photo.jpg" loading="lazy" width="400" height="300" alt="" />
+
+const Map = lazy(() => import('./Map'));
+
+function LazySection({ children }) {
+  const ref = useRef(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShow(true));
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref}>{show ? children : null}</div>;
+}
+```
+
+## When to use
+
+- Below-the-fold images and iframes.
+- Heavy libraries via dynamic import().

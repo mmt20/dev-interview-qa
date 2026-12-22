@@ -1,0 +1,40 @@
+---
+title: Portals
+summary: >-
+  createPortal بتعرض الـ children في DOM node تانية مع إنها في نفس شجرة React،
+  فالـ events والـ context بتفضل شغالة.
+seniorInsight: >-
+  لازم تهتم بالـ accessibility: focus trap وaria-modal وEscape. في الـ SSR تأكد
+  إن document موجود قبل الـ portal.
+followUps: []
+translationStatus: complete
+---
+
+createPortal بتعرض الـ children في DOM node تانية مع إنها في نفس شجرة React، فالـ events والـ context بتفضل شغالة.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## مثال برمجي
+
+```tsx
+import { createPortal } from 'react-dom';
+
+function Modal({ open, onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" className="overlay">{children}</div>,
+    document.body
+  );
+}
+```
+
+## متى تستخدمه
+
+- modals وtooltips وdropdowns وtoasts.
+- تجنب مشاكل overflow وz-index.

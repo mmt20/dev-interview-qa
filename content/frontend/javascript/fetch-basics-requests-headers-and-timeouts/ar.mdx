@@ -1,0 +1,71 @@
+---
+title: 'fetch basics: requests, headers and timeouts'
+summary: >-
+  الـ fetch بيبعت طلبات HTTP وبيرجع promise للـ Response. إنت بتختار الـ method
+  والـ headers والـ body، وبتقرأ الـ body بـ json() أو text()، وبتلغي الطلب أو
+  بتعمله timeout بـ signal من AbortController.
+seniorInsight: >-
+  غلّف fetch في helper صغيرة واحدة بتضبط الـ headers وتفحص res.ok وتعالج الأخطاء
+  وتدعم signal، عشان كل استدعاء يتعامل مع الفشل بنفس الطريقة.
+followUps:
+  - ليه ممكن تقرأ الـ body مرة واحدة بس؟
+  - إيه الفرق بين credentials same-origin وinclude؟
+  - 'fetch ولا axios: إزاي تختار؟'
+translationStatus: complete
+---
+
+الـ fetch بيبعت طلبات HTTP وبيرجع promise للـ Response. إنت بتختار الـ method والـ headers والـ body، وبتقرأ الـ body بـ json() أو text()، وبتلغي الطلب أو بتعمله timeout بـ signal من AbortController.
+
+## GET with parameters and POST with JSON
+
+```tsx
+// GET with query parameters
+const params = new URLSearchParams({ q: 'react', page: 2 });
+const res = await fetch('/api/search?' + params);
+if (!res.ok) throw new Error('HTTP ' + res.status);
+const data = await res.json();
+
+// POST JSON
+await fetch('/api/todos', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ title: 'Write tests' }),
+});
+```
+
+## Timeouts and cancellation
+
+```tsx
+// time out after 5 seconds
+const res = await fetch('/api/report', { signal: AbortSignal.timeout(5000) });
+
+// cancel on demand
+const controller = new AbortController();
+const promise = fetch('/api/big-file', { signal: controller.signal });
+cancelButton.onclick = () => controller.abort();
+
+try {
+  await promise;
+} catch (err) {
+  if (err.name === 'AbortError') console.log('cancelled');
+  else if (err.name === 'TimeoutError') console.log('timed out');
+  else throw err;
+}
+```
+
+## مقارنة
+
+| Response member | Gives you |
+| --- | --- |
+| res.ok and res.status | Success flag and the HTTP status code |
+| res.json() | The body parsed as JSON |
+| res.text() | The body as a string |
+| res.blob() | Binary data such as a file or image |
+| res.headers.get(name) | A response header |
+
+## مشاكل يجب تجنبها
+
+- الـ 4xx والـ 5xx مش بيعملوا reject: افحص res.ok بنفسك.
+- الـ body بتتقرأ مرة واحدة بس: اعمل clone لو محتاجها مرتين.
+- الـ cookies مش بتتبعت لـ origin تاني إلا بـ credentials: include.
+- مفيش timeout جاهز: ضيف AbortSignal.timeout.

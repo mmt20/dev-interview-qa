@@ -1,0 +1,64 @@
+---
+title: Event handling in React
+summary: >-
+  React attaches listeners at the root and passes your handlers a SyntheticEvent
+  that wraps the native event with a consistent API. Pass a function reference,
+  not the result of calling it, and use preventDefault and stopPropagation
+  deliberately.
+seniorInsight: >-
+  Do not create a new inline function for every item in a very large list if the
+  child is memoized. Prefer passing an id and reading it in one stable handler,
+  and use native form semantics (a real button inside a form) before custom
+  click handlers.
+followUps:
+  - What is the difference between e.target and e.currentTarget?
+  - 'Why does onClick={fn()} run immediately?'
+  - How does React event delegation work?
+---
+
+React attaches listeners at the root and passes your handlers a SyntheticEvent that wraps the native event with a consistent API. Pass a function reference, not the result of calling it, and use preventDefault and stopPropagation deliberately.
+
+## A controlled form submit
+
+```tsx
+function Form() {
+  const [name, setName] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();                  // stop the browser from reloading the page
+    console.log('submitted', name);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input value={name} onChange={(e) => setName(e.target.value)} />
+      <button type="submit">Save</button>
+    </form>
+  );
+}
+```
+
+## Common mistakes
+
+```tsx
+// Bug: calls the function during render
+<button onClick={handleClick(id)}>Delete</button>
+
+// Correct: pass a function that calls it later
+<button onClick={() => handleClick(id)}>Delete</button>
+
+// Passing the reference directly works when no arguments are needed
+<button onClick={handleClick}>Delete</button>
+
+// stopPropagation: a click on the inner button should not open the card
+<div onClick={openCard}>
+  <button onClick={(e) => { e.stopPropagation(); remove(); }}>Remove</button>
+</div>
+```
+
+## Key points
+
+- Event names are camelCase: onClick, onChange, onSubmit.
+- e.target is the element that fired the event; e.currentTarget is the element the handler is attached to.
+- State updates inside handlers are batched into one render.
+- Handlers can be async, but errors inside them are not caught by error boundaries.

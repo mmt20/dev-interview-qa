@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-sec-xss-csrf-and-csp",
+  "level": "senior",
+  "tags": ["security", "senior", "xss", "csrf", "and", "csp"],
+  "order": 4,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

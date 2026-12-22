@@ -1,0 +1,54 @@
+---
+title: 'Git branching, merge and rebase'
+summary: >-
+  الـ branches بتخليك تشتغل بمعزل. الـ merge بيدمج تاريخين بـ merge commit
+  وبيحافظ على التاريخ زي ما حصل. الـ rebase بيعيد تشغيل commits بتاعتك فوق
+  branch تانية عشان تاريخ خطي، وبيعيد كتابة الـ commits دي.
+seniorInsight: >-
+  اتفق على convention واحد للفريق (merge أو squash أو rebase) وطبقه في إعدادات
+  الـ repository. اعرف git reflog: تقريبًا مفيش commit بيضيع فعلًا.
+followUps:
+  - امتى تستخدم merge أو squash أو rebase؟
+  - إيه اللي بيعمله cherry-pick؟
+  - إزاي تسترجع بعد git reset غلط؟
+translationStatus: complete
+---
+
+الـ branches بتخليك تشتغل بمعزل. الـ merge بيدمج تاريخين بـ merge commit وبيحافظ على التاريخ زي ما حصل. الـ rebase بيعيد تشغيل commits بتاعتك فوق branch تانية عشان تاريخ خطي، وبيعيد كتابة الـ commits دي.
+
+## Merge or rebase main into your branch
+
+```tsx
+git switch -c feature/login        # create and switch to a branch
+git add -A && git commit -m "Add login form"
+
+# Option 1: merge main (keeps history, adds a merge commit)
+git switch feature/login
+git merge main
+
+# Option 2: rebase onto main (linear history, rewrites your commits)
+git fetch origin
+git rebase origin/main
+git push --force-with-lease        # needed after a rebase of a pushed branch
+```
+
+## Resolve conflicts and undo safely
+
+```tsx
+# during a conflict: edit the files, then
+git add <file>
+git rebase --continue        # or: git merge --continue
+
+# undoing safely
+git restore <file>           # discard local changes in a file
+git revert <commit>          # new commit that undoes one (safe on shared branches)
+git reset --soft HEAD~1      # undo the last commit, keep the changes staged
+git reflog                   # find commits you thought were lost
+```
+
+## قواعد عملية
+
+- متعملش rebase لـ branch حد تاني شغال عليها.
+- استخدم --force-with-lease مش --force بعد الـ rebase.
+- الـ squash merge بيحافظ على تاريخ main نضيف.
+- commits صغيرة برسائل واضحة بتسهل المراجعة والـ revert.

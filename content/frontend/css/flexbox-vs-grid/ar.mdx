@@ -1,0 +1,44 @@
+---
+title: Flexbox vs Grid
+summary: >-
+  الـ Flexbox بيرتب العناصر في بُعد واحد (صف أو عمود). الـ Grid بيرتب في بُعدين
+  (صفوف وأعمدة مع بعض).
+seniorInsight: 'مش منافسين: استخدم Grid لتخطيط الصفحة وFlexbox جوه الـ components.'
+followUps:
+  - إزاي تعمل center لـ div أفقي ورأسي؟
+  - 'إيه اللي بتعمله minmax(240px, 1fr)؟'
+  - امتى تستخدم subgrid؟
+translationStatus: complete
+---
+
+الـ Flexbox بيرتب العناصر في بُعد واحد (صف أو عمود). الـ Grid بيرتب في بُعدين (صفوف وأعمدة مع بعض).
+
+## Flexbox: a navbar
+
+```css
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+```
+
+## Grid: a responsive card layout without media queries
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+```
+
+## مقارنة
+
+|  | Flexbox | Grid |
+| --- | --- | --- |
+| Dimensions | One (row or column) | Two (rows and columns) |
+| Driven by | Content size | Layout you define |
+| Best for | Navbars, toolbars, centering, small components | Page layouts, card grids, dashboards |
+| Alignment | justify-content, align-items | Same, plus grid areas and tracks |

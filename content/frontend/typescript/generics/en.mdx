@@ -1,0 +1,42 @@
+---
+title: Generics
+summary: >-
+  Generics let you write reusable code that works with many types while keeping
+  type safety, by using type parameters such as T.
+seniorInsight: >-
+  as Promise<T> is only a promise to the compiler; it does not validate the
+  response. Validate with Zod at the boundary. Avoid deeply nested conditional
+  generics that nobody can read.
+followUps: []
+---
+
+Generics let you write reusable code that works with many types while keeping type safety, by using type parameters such as T.
+
+## Generic function
+
+```tsx
+async function api<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  return res.json() as Promise<T>;
+}
+
+const users = await api<User[]>('/users');
+```
+
+## Constraints and generic components
+
+```tsx
+function getId<T extends { id: string }>(item: T): string {
+  return item.id;
+}
+
+function Table<T>({ rows }: { rows: T[] }) {
+  return <ul>{rows.map((r) => <li key={String(r)}>{String(r)}</li>)}</ul>;
+}
+```
+
+## When to use
+
+- API clients and data hooks (useFetch&lt;T&gt;).
+- Reusable components (Table&lt;T&gt;, Select&lt;T&gt;).
+- Utility types like Partial&lt;T&gt; are generics.

@@ -1,0 +1,57 @@
+---
+title: Debounce and throttle
+summary: >-
+  الـ debounce بيأجل تنفيذ الدالة لحد ما الاستدعاءات تقف فترة (البحث أثناء
+  الكتابة). الـ throttle بينفذها مرة واحدة كحد أقصى كل فترة (scroll وresize).
+seniorInsight: >-
+  ضيف cancel وflush وفكر في leading وtrailing. للتحديثات البصرية فضّل
+  requestAnimationFrame. الـ debounce بيقلل الطلبات لكن مش بيحل الـ race
+  conditions فاستمر في إلغاء الطلبات القديمة.
+followUps:
+  - إزاي تضيف خيار leading-edge؟
+  - debounce ولا throttle ولا requestAnimationFrame لأنيميشن الـ scroll؟
+  - إزاي تختبر debounce بـ fake timers؟
+translationStatus: complete
+---
+
+الـ debounce بيأجل تنفيذ الدالة لحد ما الاستدعاءات تقف فترة (البحث أثناء الكتابة). الـ throttle بينفذها مرة واحدة كحد أقصى كل فترة (scroll وresize).
+
+## debounce
+
+```tsx
+function debounce(fn, delay = 300) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+const onSearch = debounce((q) => fetchResults(q), 400);
+input.addEventListener('input', (e) => onSearch(e.target.value));
+```
+
+## throttle
+
+```tsx
+function throttle(fn, interval = 200) {
+  let last = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last >= interval) {
+      last = now;
+      fn.apply(this, args);
+    }
+  };
+}
+
+window.addEventListener('scroll', throttle(() => updateProgressBar(), 100));
+```
+
+## مقارنة
+
+|  | Debounce | Throttle |
+| --- | --- | --- |
+| Runs | After calls stop for the delay | At most once per interval |
+| Use for | Search input, autosave, resize end | Scroll, mousemove, drag |
+| Risk | Never fires during a continuous stream | May drop the last event unless you add a trailing call |

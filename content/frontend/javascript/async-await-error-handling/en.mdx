@@ -1,0 +1,59 @@
+---
+title: async/await error handling
+summary: >-
+  Use try/catch around await to handle rejected promises. fetch only rejects on
+  network failure, so check response.ok yourself. Handle each error at a level
+  where you can do something useful.
+seniorInsight: >-
+  Handle errors where you can show something useful: a retry button, a fallback
+  or a message. In React, combine this with error boundaries for rendering
+  errors and your data library for request errors.
+followUps:
+  - Why does fetch not reject on a 404?
+  - Promise.all or Promise.allSettled for independent requests?
+  - Where should errors be handled in a React app?
+---
+
+Use try/catch around await to handle rejected promises. fetch only rejects on network failure, so check response.ok yourself. Handle each error at a level where you can do something useful.
+
+## try, catch, finally with fetch
+
+```tsx
+async function getUser(id) {
+  try {
+    const res = await fetch('/api/users/' + id);
+    if (!res.ok) throw new Error('Request failed with status ' + res.status);  // fetch does not reject on 404 or 500
+    return await res.json();
+  } catch (err) {
+    console.error('getUser failed', err);
+    throw err;                       // rethrow so the caller can react
+  } finally {
+    hideSpinner();                   // always runs
+  }
+}
+```
+
+## allSettled and unhandled rejections
+
+```tsx
+const results = await Promise.allSettled([getUser(1), getPosts(1), getComments(1)]);
+results.forEach((r) => {
+  if (r.status === 'fulfilled') render(r.value);
+  else showError(r.reason);          // one failure does not break the others
+});
+
+// A missing await creates an unhandled rejection
+async function save() {
+  saveToServer();                    // bug: not awaited, errors escape the try/catch
+  await saveToServer();              // correct
+}
+
+window.addEventListener('unhandledrejection', (e) => report(e.reason));
+```
+
+## Common mistakes
+
+- Forgetting await, so errors escape the try/catch.
+- Assuming fetch rejects on HTTP errors like 404 or 500.
+- An empty catch that swallows the error.
+- Catching everywhere instead of where you can recover.

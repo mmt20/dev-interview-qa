@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-html-accessible-forms-and-error-messages",
+  "level": "mid",
+  "tags": ["html-a11y", "mid", "accessible", "forms", "and", "error"],
+  "order": 4,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-js-bind-vs-call-vs-apply",
+  "level": "mid",
+  "tags": ["javascript", "mid", "bind", "vs", "call", "apply"],
+  "order": 14,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

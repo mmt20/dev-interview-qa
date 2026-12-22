@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-next-image-performance",
+  "level": "mid",
+  "tags": ["nextjs", "mid", "image", "performance"],
+  "order": 9,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

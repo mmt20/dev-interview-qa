@@ -1,0 +1,67 @@
+---
+title: OAuth 2.0 and PKCE for SPAs
+summary: >-
+  الـ SPA لازم تستخدم Authorization Code flow مع PKCE: بتعمل redirect للـ
+  identity provider وتستلم code لمرة واحدة وتبدله بـ tokens باستخدام
+  code_verifier سري معروف للتطبيق بس. الـ implicit flow مش موصى بيه خلاص.
+seniorInsight: >-
+  في المتصفح الـ tokens معرضة لـ XSS. أقوى إعداد BFF بينفذ تبديل الـ code على
+  السيرفر ويعطي المتصفح session cookie بس. متشحنش client secret في SPA.
+followUps:
+  - ليه الـ implicit flow مش موصى بيه؟
+  - بتخزن الـ refresh token فين في SPA خالص؟
+  - إيه اللي بيغيره الـ BFF في الفلو؟
+translationStatus: complete
+---
+
+الـ SPA لازم تستخدم Authorization Code flow مع PKCE: بتعمل redirect للـ identity provider وتستلم code لمرة واحدة وتبدله بـ tokens باستخدام code_verifier سري معروف للتطبيق بس. الـ implicit flow مش موصى بيه خلاص.
+
+## Start the login: state and PKCE challenge
+
+```tsx
+const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+const challenge = base64url(new Uint8Array(digest));
+const state = crypto.randomUUID();
+
+sessionStorage.setItem('pkce_verifier', verifier);
+sessionStorage.setItem('oauth_state', state);
+
+const url = new URL('https://idp.example.com/authorize');
+url.search = new URLSearchParams({
+  response_type: 'code', client_id: CLIENT_ID, redirect_uri: REDIRECT,
+  scope: 'openid profile', state,
+  code_challenge: challenge, code_challenge_method: 'S256',
+}).toString();
+location.assign(url);
+```
+
+## Handle the callback: verify state, exchange the code
+
+```tsx
+// on /callback
+const params = new URLSearchParams(location.search);
+if (params.get('state') !== sessionStorage.getItem('oauth_state')) {
+  throw new Error('Invalid state');
+}
+
+const res = await fetch('https://idp.example.com/token', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  body: new URLSearchParams({
+    grant_type: 'authorization_code',
+    code: params.get('code'),
+    redirect_uri: REDIRECT,
+    client_id: CLIENT_ID,
+    code_verifier: sessionStorage.getItem('pkce_verifier'),
+  }),
+});
+const { access_token, refresh_token } = await res.json();
+```
+
+## لماذا يوجد كل جزء
+
+- PKCE بيمنع مهاجم اعترض الـ code من استخدامه.
+- قيمة state بتربط الرد بطلبك وبتمنع CSRF على الـ callback.
+- خلي الـ access token قصير العمر وعمل rotation للـ refresh token في كل استخدام.
+- الـ BFF ممكن يحط الـ tokens في HttpOnly cookies فالـ JavaScript ما يشوفهاش.

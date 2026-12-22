@@ -1,0 +1,66 @@
+---
+title: Web font loading strategy
+summary: >-
+  الخطوط ممكن تمنع ظهور النص وتسبب layout shift لو اتحملت بإهمال. قلل المجموعة
+  (subset) وضغطها woff2 وعمل preload للملف الحرج واختار قيمة font-display وضبط
+  مقاييس الخط البديل عشان تتجنب الـ layout shift.
+seniorInsight: >-
+  الخطوط بتأثر على LCP وCLS. استضف woff2 بنفسك وقلل الـ subset لللغات المطلوبة
+  وقلل الأوزان وضبط مقاييس الـ fallback عشان التبديل مايحركش التخطيط. في العربي
+  تأكد إن الـ subset فيه كل الحروف وأشكال الوصل.
+followUps:
+  - إيه الفرق بين FOIT وFOUT؟
+  - ليه preload محتاج crossorigin؟
+  - إزاي الـ variable fonts بتقلل الطلبات؟
+translationStatus: complete
+---
+
+الخطوط ممكن تمنع ظهور النص وتسبب layout shift لو اتحملت بإهمال. قلل المجموعة (subset) وضغطها woff2 وعمل preload للملف الحرج واختار قيمة font-display وضبط مقاييس الخط البديل عشان تتجنب الـ layout shift.
+
+## font-face with a tuned fallback
+
+```css
+@font-face {
+  font-family: 'Brand';
+  src: url('/fonts/brand-latin.woff2') format('woff2');
+  font-weight: 400 700;               /* one variable font file */
+  font-display: swap;                 /* show fallback text immediately */
+  unicode-range: U+0000-00FF;         /* latin subset only */
+}
+
+/* fallback tuned to match Brand and reduce layout shift */
+@font-face {
+  font-family: 'Brand Fallback';
+  src: local('Arial');
+  size-adjust: 104%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}
+
+body { font-family: 'Brand', 'Brand Fallback', sans-serif; }
+```
+
+## Preload and next/font
+
+```tsx
+// plain HTML: preload the critical font (crossorigin is required, even for same-origin fonts)
+// <link rel="preload" href="/fonts/brand-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+// Next.js: self-hosted, subsetted, with an automatic size-adjusted fallback
+import { Inter } from 'next/font/google';
+
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
+
+export default function RootLayout({ children }) {
+  return <html className={inter.className}><body>{children}</body></html>;
+}
+```
+
+## مقارنة
+
+| font-display | Behavior | Trade-off |
+| --- | --- | --- |
+| swap | Fallback text first, swap when loaded | Possible layout shift |
+| optional | Use the font only if it loads very quickly | No shift, font may not show on first visit |
+| block | Invisible text for up to about 3 seconds | Avoid: delays reading |
+| fallback | Short block, short swap window | A middle ground |

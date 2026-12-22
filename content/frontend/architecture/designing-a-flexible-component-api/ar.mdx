@@ -1,0 +1,75 @@
+---
+title: Designing a flexible component API
+summary: >-
+  الـ API الكويس للـ component صغير وقابل للتركيب ومتوقع. فضّل التركيب
+  (composition) على props كتير من نوع boolean، وادعم الاستخدام controlled
+  وuncontrolled، ومرر الـ refs والـ props الإضافية، وابني الـ accessibility
+  جوهه.
+seniorInsight: >-
+  الـ API بتاع الـ component عقد، فصممه عشان تقدر تشيل حاجات بعدين. لما تحس إنك
+  محتاج prop boolean تاسع، غالبًا الـ component محتاج تتقسم أو تتركب.
+followUps:
+  - 'controlled ولا uncontrolled: إزاي تدعم الاتنين؟'
+  - ليه compound components أفضل من props كتير؟
+  - إزاي تعمل deprecate لـ prop من غير ما تكسر التطبيقات؟
+translationStatus: complete
+---
+
+الـ API الكويس للـ component صغير وقابل للتركيب ومتوقع. فضّل التركيب (composition) على props كتير من نوع boolean، وادعم الاستخدام controlled وuncontrolled، ومرر الـ refs والـ props الإضافية، وابني الـ accessibility جوهه.
+
+## Supporting controlled and uncontrolled use
+
+```tsx
+function useControllable({ value, defaultValue, onChange }) {
+  const [inner, setInner] = useState(defaultValue);
+  const isControlled = value !== undefined;
+  const current = isControlled ? value : inner;
+
+  const set = (next) => {
+    if (!isControlled) setInner(next);
+    onChange?.(next);
+  };
+  return [current, set];
+}
+
+function Toggle({ pressed, defaultPressed = false, onPressedChange, children }) {
+  const [on, setOn] = useControllable({
+    value: pressed,
+    defaultValue: defaultPressed,
+    onChange: onPressedChange,
+  });
+  return <button aria-pressed={on} onClick={() => setOn(!on)}>{children}</button>;
+}
+
+<Toggle>Uncontrolled</Toggle>;
+<Toggle pressed={state} onPressedChange={setState}>Controlled</Toggle>;
+```
+
+## Composition instead of prop explosion
+
+```tsx
+// Prop explosion: every new case adds another prop
+<Card title="Plan" subtitle="Pro" showFooter footerText="Cancel anytime" footerLink="/cancel" icon="star" />;
+
+// Composition: flexible and readable
+<Card>
+  <Card.Header>
+    <Card.Title>Plan</Card.Title>
+    <Card.Subtitle>Pro</Card.Subtitle>
+  </Card.Header>
+  <Card.Footer><a href="/cancel">Cancel anytime</a></Card.Footer>
+</Card>;
+
+// Forward the ref and any extra props; allow changing the element
+const Button = React.forwardRef(({ as: Tag = 'button', ...rest }, ref) => (
+  <Tag ref={ref} {...rest} />
+));
+```
+
+## المبادئ
+
+- خلي الـ API العام صغير: كل prop وعد طويل المدى.
+- فضّل التركيب على props الإعداد.
+- ادعم controlled وuncontrolled بـ defaults مناسبة.
+- مرر الـ refs وانشر باقي الـ props على العنصر الأساسي.
+- خلي الـ accessibility هو الافتراضي، ووثّق الـ deprecations مع طريق الترحيل.

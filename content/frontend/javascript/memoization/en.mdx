@@ -1,0 +1,41 @@
+---
+title: Memoization
+summary: >-
+  Memoization caches a function's result for given inputs so repeated calls skip
+  the computation.
+seniorInsight: >-
+  It trades memory for CPU. The function must be pure; bound the cache size or
+  use WeakMap.
+followUps: []
+---
+
+Memoization caches a function's result for given inputs so repeated calls skip the computation.
+
+## Code Example
+
+```tsx
+function memoize(fn) {
+  const cache = new Map();
+  return function (arg) {
+    if (cache.has(arg)) return cache.get(arg);
+    const result = fn(arg);
+    cache.set(arg, result);
+    return result;
+  };
+}
+
+const square = memoize((n) => n * n);
+square(4); // computed
+square(4); // from cache
+```
+
+## Steps
+
+- The cache lives in a closure.
+- The same input returns the stored result without recomputing.
+
+## When to use
+
+- Expensive calculations.
+- Fibonacci and dynamic programming.
+- Selectors (Reselect).

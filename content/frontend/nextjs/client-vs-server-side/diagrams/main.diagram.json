@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "id": "client-vs-server-side",
+  "title": {
+    "en": "Client vs Server Side",
+    "ar": "Client vs Server Side"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Client vs Server Side",
+    "ar": "مخطط تفاعلي لـ Client vs Server Side"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "label": {
+        "en": "CSR",
+        "ar": "CSR"
+      },
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Empty HTML",
+            "ar": "HTML فاضي"
+          },
+          "explanation": {
+            "en": "The server sends a nearly empty HTML shell.",
+            "ar": "السيرفر بيبعت HTML شبه فاضي."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "Download JS",
+            "ar": "تحميل الـ JS"
+          },
+          "explanation": {
+            "en": "The browser downloads and runs the JavaScript bundle.",
+            "ar": "المتصفح بيحمل ويشغل الـ bundle."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Fetch data",
+            "ar": "جلب البيانات"
+          },
+          "explanation": {
+            "en": "The app requests data from the API.",
+            "ar": "التطبيق بيطلب البيانات من الـ API."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "Content visible",
+            "ar": "ظهور المحتوى"
+          },
+          "explanation": {
+            "en": "Only now does the user see content.",
+            "ar": "المستخدم بيشوف المحتوى من هنا فقط."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lane-2",
+      "label": {
+        "en": "SSR",
+        "ar": "SSR"
+      },
+      "steps": [
+        {
+          "id": "step-4",
+          "title": {
+            "en": "Server renders",
+            "ar": "السيرفر يرندر"
+          },
+          "explanation": {
+            "en": "The server builds the full HTML for this request.",
+            "ar": "السيرفر بيبني الـ HTML كامل للـ request."
+          }
+        },
+        {
+          "id": "step-5",
+          "title": {
+            "en": "Content visible",
+            "ar": "ظهور المحتوى"
+          },
+          "explanation": {
+            "en": "The user sees content immediately (fast first paint, good SEO).",
+            "ar": "المستخدم بيشوف المحتوى فورًا."
+          }
+        },
+        {
+          "id": "step-6",
+          "title": {
+            "en": "Download JS",
+            "ar": "تحميل الـ JS"
+          },
+          "explanation": {
+            "en": "The JavaScript bundle downloads in the background.",
+            "ar": "الـ JS بيتحمل في الخلفية."
+          }
+        },
+        {
+          "id": "step-7",
+          "title": {
+            "en": "Hydrate",
+            "ar": "Hydrate"
+          },
+          "explanation": {
+            "en": "React attaches handlers; the page becomes interactive.",
+            "ar": "React بيربط الـ handlers وتبقى الصفحة تفاعلية."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 190
+    },
+    "elements": [
+      {
+        "kind": "frame",
+        "id": "browser-1",
+        "variant": "browser",
+        "x": 8,
+        "y": 10,
+        "w": 190,
+        "h": 170,
+        "title": "Browser",
+        "activeSteps": [3, 5, 7]
+      },
+      {
+        "kind": "frame",
+        "id": "server-2",
+        "variant": "server-rack",
+        "x": 300,
+        "y": 10,
+        "w": 132,
+        "h": 86,
+        "title": "Server",
+        "activeSteps": [0, 4]
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 300,
+        "y": 118,
+        "w": 132,
+        "h": 50,
+        "rx": 8,
+        "label": "API / DB",
+        "tone": "c3",
+        "mono": false,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-4",
+        "d": "M300 40 H198",
+        "animateDot": true,
+        "activeSteps": [0, 1, 6]
+      },
+      {
+        "kind": "label",
+        "id": "label-5",
+        "x": 249,
+        "y": 34,
+        "text": "HTML + JS",
+        "anchor": "middle"
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-6",
+        "d": "M198 143 H300",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "label-7",
+        "x": 249,
+        "y": 137,
+        "text": "data",
+        "anchor": "middle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+---
+title: Scopes
+summary: >-
+  الـ Scope بيحدد فين تقدر توصل لمتغير. JavaScript بتستخدم lexical scoping: مكان
+  كتابة الكود هو اللي بيحدد الـ scope مش مكان الاستدعاء.
+seniorInsight: >-
+  استخدم const ثم let وتجنب var. خلي الـ scopes صغيرة عشان تتجنب تعارض الأسماء
+  والـ globals بالغلط.
+followUps: []
+translationStatus: complete
+---
+
+الـ Scope بيحدد فين تقدر توصل لمتغير. JavaScript بتستخدم lexical scoping: مكان كتابة الكود هو اللي بيحدد الـ scope مش مكان الاستدعاء.
+
+## مثال برمجي
+
+```tsx
+const global = 'global';
+
+function outer() {
+  const a = 'outer';
+
+  function inner() {
+    const b = 'inner';
+    console.log(global, a, b); // all reachable
+  }
+
+  inner();
+  // console.log(b); // ReferenceError
+}
+```
+
+## var vs let in loops
+
+```tsx
+for (var i = 0; i < 3; i++) setTimeout(() => console.log(i)); // 3 3 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j)); // 0 1 2
+```
+
+## أنواع النطاقات
+
+- متاح في كل مكان.
+- المتغيرات جوه الدالة.
+- let وconst جوه الأقواس.
+- كل ملف module له scope خاص.

@@ -1,0 +1,47 @@
+---
+title: Box model and responsive design
+summary: >-
+  كل عنصر هو صندوق من content وpadding وborder وmargin. الـ Responsive design
+  بيخلي التخطيط يتكيف مع الشاشة بوحدات مرنة وmedia queries ونهج mobile-first.
+seniorInsight: >-
+  استخدم border-box على مستوى المشروع وصمم mobile-first. نقاط الكسر تبع المحتوى
+  مش أحجام أجهزة معينة.
+followUps:
+  - إيه الفرق بين content-box وborder-box؟
+  - إيه اللي بتعمله viewport meta tag؟
+  - إيه الفرق بين rem وem؟
+translationStatus: complete
+---
+
+كل عنصر هو صندوق من content وpadding وborder وmargin. الـ Responsive design بيخلي التخطيط يتكيف مع الشاشة بوحدات مرنة وmedia queries ونهج mobile-first.
+
+## box-sizing and the box model
+
+```css
+*, *::before, *::after { box-sizing: border-box; }  /* width includes padding and border */
+
+.card {
+  width: 300px;      /* total width stays 300px */
+  padding: 16px;
+  border: 1px solid #ddd;
+  margin: 0 auto;
+}
+```
+
+## Mobile-first responsive layout
+
+```css
+.layout { display: grid; gap: 16px; }          /* 1 column on phones */
+
+@media (min-width: 768px)  { .layout { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .layout { grid-template-columns: repeat(3, 1fr); } }
+
+img { max-width: 100%; height: auto; }
+```
+
+## قائمة التجاوب
+
+- ضيف viewport meta tag.
+- اكتب الـ styles الأساسية للموبايل وبعدين تحسّن بـ min-width.
+- فضّل rem و% وfr وclamp() على البكسل الثابت.
+- خلي الصور fluid وجرب على أجهزة حقيقية.

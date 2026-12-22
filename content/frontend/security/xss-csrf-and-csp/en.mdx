@@ -1,0 +1,47 @@
+---
+title: 'XSS, CSRF and CSP'
+summary: >-
+  XSS runs an attacker script inside your page. CSRF makes a victim browser send
+  an authenticated request from another site. CSP is a browser policy that
+  limits where scripts can load from.
+seniorInsight: >-
+  Defense in depth: no single control is enough. A strict CSP limits damage when
+  an XSS bug slips through, and HttpOnly cookies protect the session token.
+followUps:
+  - Does React protect you from XSS completely?
+  - Why does SameSite=Lax not fully replace a CSRF token?
+  - How do you roll out a CSP without breaking the site?
+---
+
+XSS runs an attacker script inside your page. CSRF makes a victim browser send an authenticated request from another site. CSP is a browser policy that limits where scripts can load from.
+
+## XSS: unsafe vs safe rendering
+
+```tsx
+// Unsafe: injects raw HTML from a user
+el.innerHTML = comment.text;
+<div dangerouslySetInnerHTML={{ __html: comment.text }} />
+
+// Safe: text is escaped by default
+el.textContent = comment.text;
+<div>{comment.text}</div>
+
+// If HTML is required, sanitize first
+import DOMPurify from 'dompurify';
+<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.html) }} />
+```
+
+## CSP header and a hardened cookie
+
+```tsx
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-r4nd0m'; object-src 'none'; base-uri 'self'
+Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax
+```
+
+## Comparison
+
+| Attack | What happens | Main defenses |
+| --- | --- | --- |
+| XSS | Attacker script runs in your origin | Escape output, sanitize HTML, CSP, HttpOnly cookies |
+| CSRF | Another site triggers an authenticated request | SameSite cookies, CSRF token, check Origin |
+| CSP | Policy limiting script sources | Nonces or hashes, no unsafe-inline |

@@ -1,0 +1,34 @@
+---
+title: Higher Order Components
+summary: الـ HOC دالة بتاخد component وترجع component جديد بسلوك إضافي.
+seniorInsight: >-
+  الـ HOCs بتعمل wrapper hell وبتخفي مصدر الـ props وممكن تعمل تعارض أسماء. الـ
+  custom hooks أنضف غالبًا.
+followUps: []
+translationStatus: complete
+---
+
+الـ HOC دالة بتاخد component وترجع component جديد بسلوك إضافي.
+
+## HOC
+
+```tsx
+const withAuth = (Component) => function Guarded(props) {
+  const { user } = useAuth();
+  return user ? <Component {...props} user={user} /> : <Login />;
+};
+
+const Dashboard = withAuth(function Dashboard({ user }) {
+  return <h1>Welcome {user.name}</h1>;
+});
+```
+
+## The same with a custom hook
+
+```tsx
+function Dashboard() {
+  const { user } = useAuth();
+  if (!user) return <Login />;
+  return <h1>Welcome {user.name}</h1>;
+}
+```

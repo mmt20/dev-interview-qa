@@ -1,0 +1,76 @@
+---
+title: Web Workers and the main thread
+summary: >-
+  A Web Worker runs JavaScript on a separate thread, so heavy work such as
+  parsing, image processing or large sorts does not block rendering and input.
+  Workers cannot touch the DOM and talk to the page through messages.
+seniorInsight: >-
+  Measure first: find long tasks in the Performance panel. A worker adds
+  message-passing complexity, so wrap it with a promise API or a library like
+  Comlink, and keep the main thread for input and rendering.
+followUps:
+  - What is a long task?
+  - Why can a worker not access the DOM?
+  - 'Structured clone or transferable objects: when each?'
+---
+
+A Web Worker runs JavaScript on a separate thread, so heavy work such as parsing, image processing or large sorts does not block rendering and input. Workers cannot touch the DOM and talk to the page through messages.
+
+## Offload a heavy sort to a worker
+
+```tsx
+// worker.js
+self.onmessage = (e) => {
+  const { id, numbers } = e.data;
+  const sorted = [...numbers].sort((a, b) => a - b);     // heavy work off the main thread
+  self.postMessage({ id, sorted });
+};
+
+// main thread
+const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+
+function sortInWorker(numbers) {
+  return new Promise((resolve) => {
+    const id = crypto.randomUUID();
+    const handler = (e) => {
+      if (e.data.id !== id) return;
+      worker.removeEventListener('message', handler);
+      resolve(e.data.sorted);
+    };
+    worker.addEventListener('message', handler);
+    worker.postMessage({ id, numbers });
+  });
+}
+
+const sorted = await sortInWorker(bigArray);
+```
+
+## Transferable objects and cleanup
+
+```tsx
+// transfer a large buffer without copying it
+const buffer = new ArrayBuffer(50 * 1024 * 1024);
+worker.postMessage({ buffer }, [buffer]);        // ownership moves, the buffer is unusable here now
+
+// clean up in React so threads do not leak
+useEffect(() => {
+  const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => setResult(e.data);
+  return () => w.terminate();
+}, []);
+```
+
+## Comparison
+
+| Worker type | Purpose |
+| --- | --- |
+| Dedicated worker | One page, one background thread |
+| Shared worker | Shared by several tabs of the same origin |
+| Service worker | Network proxy, offline cache and push notifications |
+
+## When to use a worker
+
+- Tasks that take more than about 50 ms (long tasks that hurt INP).
+- Parsing large JSON or CSV, image or video processing, search indexing.
+- Not for DOM work, and not for tiny tasks: messaging copies data (structured clone).
+- Use transferable objects for big buffers, and terminate workers you no longer need.

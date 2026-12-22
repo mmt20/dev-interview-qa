@@ -1,0 +1,75 @@
+---
+title: Accessible modal dialog
+summary: >-
+  الـ modal الـ accessible بينقل الـ focus جوه الـ dialog ويحبسه هناك، وبيقفل بـ
+  Escape، وبيخفي الصفحة اللي وراه من الـ assistive technology، وبيرجع الـ focus
+  للزرار اللي فتحه لما يقفل.
+seniorInsight: >-
+  فضّل عنصر dialog الأصلي: بيحل الـ focus trap والخلفية الـ inert لوحده. الـ
+  modal المخصص لازم يعالج الخمس نقاط، وكل نقطة ناقصة هي bug حقيقي.
+followUps:
+  - إزاي تحبس الـ focus من غير مكتبة؟
+  - إيه اللي بتعمله inert؟
+  - إزاي تختبر إن الـ focus بيرجع للزرار؟
+translationStatus: complete
+---
+
+الـ modal الـ accessible بينقل الـ focus جوه الـ dialog ويحبسه هناك، وبيقفل بـ Escape، وبيخفي الصفحة اللي وراه من الـ assistive technology، وبيرجع الـ focus للزرار اللي فتحه لما يقفل.
+
+## Native dialog element
+
+```tsx
+<button id="open">Delete account</button>
+
+<dialog id="confirm" aria-labelledby="title">
+  <h2 id="title">Delete account?</h2>
+  <p>This cannot be undone.</p>
+  <button id="cancel">Cancel</button>
+  <button id="ok">Delete</button>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('confirm');
+  // showModal() gives focus trapping, Escape to close and an inert background
+  document.getElementById('open').onclick = () => dlg.showModal();
+  document.getElementById('cancel').onclick = () => dlg.close();
+</script>
+```
+
+## React modal with focus management
+
+```tsx
+function Modal({ open, onClose, title, children }) {
+  const ref = useRef(null);
+  const opener = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    opener.current = document.activeElement;      // remember the trigger
+    ref.current.focus();                          // move focus inside
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      opener.current?.focus();                    // return focus
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1} ref={ref}>
+      <h2 id="modal-title">{title}</h2>
+      {children}
+    </div>,
+    document.body
+  );
+}
+```
+
+## قائمة التحقق
+
+- انقل الـ focus جوه الـ dialog لما يفتح.
+- احبس الـ Tab جوهه واقفل بـ Escape.
+- ضيف role dialog وaria-modal واسم accessible.
+- خلي الخلفية inert أو aria-hidden.
+- رجّع الـ focus للزرار عند الإغلاق.

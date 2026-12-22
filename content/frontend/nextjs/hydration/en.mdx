@@ -1,0 +1,44 @@
+---
+title: Hydration
+summary: >-
+  Hydration is the process where React attaches event handlers and state to HTML
+  that was already rendered on the server, making the page interactive without
+  rebuilding the DOM.
+seniorInsight: >-
+  Hydration cost grows with the JavaScript sent to the client. Keep client
+  components small and push logic to the server.
+followUps: []
+---
+
+Hydration is the process where React attaches event handlers and state to HTML that was already rendered on the server, making the page interactive without rebuilding the DOM.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Hydration mismatch (the common bug)
+
+```tsx
+// Bad: server and client render different output
+function BadClock() {
+  return <p>{new Date().toLocaleTimeString()}</p>;
+}
+
+// Good: render browser-only values after mount
+function GoodClock() {
+  const [time, setTime] = useState(null);
+  useEffect(() => setTime(new Date().toLocaleTimeString()), []);
+  return <p>{time ?? '--:--'}</p>;
+}
+```
+
+## How it works
+
+- The server renders the component to HTML and sends it.
+- The browser shows the HTML immediately (fast first paint).
+- The JS bundle downloads and React walks the existing DOM.
+- Handlers and state are attached; the page becomes interactive.
+
+## When to use
+
+- Server Components reduce the JavaScript that needs hydrating.
+- Suspense enables selective hydration of parts of the page.
+- Avoid window, Date.now() and Math.random() during render.

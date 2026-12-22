@@ -1,0 +1,54 @@
+---
+title: New features in Next.js 13
+summary: >-
+  Next.js 13 ضاف الـ App Router: Server Components افتراضيًا وnested layouts
+  وحالات loading وerror جاهزة وstreaming مع Suspense وroute handlers وnext/font.
+seniorInsight: >-
+  نموذج الـ caching اتغير في الإصدارات اللي بعده، فتأكد من السلوك في الإصدار
+  اللي بتستخدمه.
+followUps: []
+translationStatus: complete
+---
+
+Next.js 13 ضاف الـ App Router: Server Components افتراضيًا وnested layouts وحالات loading وerror جاهزة وstreaming مع Suspense وroute handlers وnext/font.
+
+## App Router file conventions
+
+```tsx
+app/
+  layout.tsx           // shared UI, keeps state between navigations
+  page.tsx             // route /
+  loading.tsx          // instant skeleton while data loads
+  error.tsx            // error boundary for the segment
+  dashboard/
+    layout.tsx         // nested layout
+    page.tsx           // route /dashboard
+  api/posts/route.ts   // route handler (GET, POST)
+```
+
+## Server Component with streaming
+
+```tsx
+// app/dashboard/page.tsx (a Server Component by default)
+import { Suspense } from 'react';
+
+export default function Dashboard() {
+  return (
+    <>
+      <h1>Dashboard</h1>
+      <Suspense fallback={<p>Loading stats...</p>}>
+        <Stats /> {/* async Server Component, streamed when ready */}
+      </Suspense>
+    </>
+  );
+}
+```
+
+## المميزات الأساسية
+
+- الـ App Router في مجلد app/.
+- Server Components افتراضيًا وJS أقل للعميل.
+- الـ nested layouts بتحافظ على الـ state.
+- loading.js وerror.js بدون كود إضافي.
+- Streaming مع Suspense وroute handlers.
+- Server Actions ظهرت في 13.4.

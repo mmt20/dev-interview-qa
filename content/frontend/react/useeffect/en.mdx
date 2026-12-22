@@ -1,0 +1,46 @@
+---
+title: useEffect
+summary: >-
+  useEffect synchronizes a component with something outside React, such as a
+  network request, subscription, or the DOM. It runs after render, and its
+  cleanup runs before the next run and on unmount.
+seniorInsight: >-
+  Do not use effects for derived values or event logic. For server data prefer
+  TanStack Query. Strict Mode runs effects twice in development to expose
+  missing cleanup.
+followUps: []
+---
+
+useEffect synchronizes a component with something outside React, such as a network request, subscription, or the DOM. It runs after render, and its cleanup runs before the next run and on unmount.
+
+## Fetch with cleanup
+
+```tsx
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetch('/api/users/' + id, { signal: controller.signal })
+    .then((res) => res.json())
+    .then(setUser)
+    .catch((e) => { if (e.name !== 'AbortError') setError(e); });
+
+  return () => controller.abort();
+}, [id]);
+```
+
+## When not to use it
+
+```tsx
+// Bad: derived state inside an effect
+useEffect(() => setFullName(first + ' ' + last), [first, last]);
+
+// Good: compute during render
+const fullName = first + ' ' + last;
+```
+
+## Dependency array
+
+- [] runs once after mount.
+- [a, b] runs when a or b changes.
+- No array runs after every render.
+- Cleanup runs before the next run and on unmount.

@@ -1,0 +1,36 @@
+---
+title: Event Delegation
+summary: >-
+  Event delegation attaches one listener to a parent element and uses
+  event.target to handle events from its children.
+seniorInsight: >-
+  stopPropagation on children breaks delegation. focus and blur do not bubble;
+  use focusin and focusout.
+followUps: []
+---
+
+Event delegation attaches one listener to a parent element and uses event.target to handle events from its children.
+
+## Code Example
+
+```tsx
+const list = document.querySelector('#todo-list');
+
+list.addEventListener('click', (event) => {
+  const item = event.target.closest('li');
+  if (!item || !list.contains(item)) return;
+  item.classList.toggle('done');
+});
+```
+
+## Why it works
+
+- Events bubble up from the child to the parent.
+- event.target tells you which child was clicked.
+- Items added later are handled automatically.
+
+## When to use
+
+- Large lists and tables.
+- Dynamic content added after load.
+- React already does this internally at the root.

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-sec-cors-and-preflight-requests",
+  "level": "junior",
+  "tags": ["security", "junior", "cors", "and", "preflight", "requests"],
+  "order": 8,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

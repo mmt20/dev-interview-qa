@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-arch-micro-frontends-vs-a-modular-monolith",
+  "level": "senior",
+  "tags": ["architecture", "senior", "micro", "frontends", "vs", "modular"],
+  "order": 2,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-next-nextauth-auth-js",
+  "level": "senior",
+  "tags": ["nextjs", "senior", "nextauth", "auth", "js"],
+  "order": 6,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

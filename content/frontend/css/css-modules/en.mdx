@@ -1,0 +1,42 @@
+---
+title: CSS Modules
+summary: >-
+  CSS Modules hash class names at build time, so each stylesheet is scoped to
+  the component that imports it and class names never collide.
+seniorInsight: >-
+  Zero runtime cost and no collisions, but overriding third-party styles is
+  harder. Use CSS variables for theming across modules.
+followUps: []
+---
+
+CSS Modules hash class names at build time, so each stylesheet is scoped to the component that imports it and class names never collide.
+
+## Card.module.scss
+
+```css
+.card { padding: 16px; border: 1px solid #ddd; }
+.title { font-weight: 600; }
+.active { border-color: #0070f3; }
+```
+
+## Card.tsx
+
+```tsx
+import styles from './Card.module.scss';
+import clsx from 'clsx';
+
+export function Card({ title, active }) {
+  return (
+    <div className={clsx(styles.card, active && styles.active)}>
+      <h3 className={styles.title}>{title}</h3>
+    </div>
+  );
+}
+// Rendered: <div class="Card_card__x7Kq2 Card_active__a91Zb">
+```
+
+## How it works
+
+- The build tool hashes every class name.
+- Styles are scoped to the importing component.
+- Two components can both use .title safely.

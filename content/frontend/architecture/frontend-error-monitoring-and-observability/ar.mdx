@@ -1,0 +1,79 @@
+---
+title: Frontend error monitoring and observability
+summary: >-
+  الـ observability في الـ frontend معناها تعرف امتى وليه المستخدمين بيواجهوا
+  مشاكل: التقاط الأخطاء غير المعالجة مع stack traces مربوطة بـ source maps،
+  وإضافة context (release وroute وbreadcrumbs)، وتنظيف وsampling للبيانات،
+  وتنبيهات على التدهور لكل release.
+seniorInsight: >-
+  الهدف هو الـ signal مش الكمية. جمّع الأخطاء بالـ fingerprint وتجاهل noise الـ
+  extensions وResizeObserver ونظّف البيانات الشخصية وحدد مين مسؤول عن الـ
+  triage، وإلا الـ dashboard هيبقى حاجة محدش بيقراها.
+followUps:
+  - ليه نستخدم hidden source maps؟
+  - إزاي تفصل الـ signal عن الـ noise؟
+  - إزاي تربط خطأ بـ release وcommit؟
+translationStatus: complete
+---
+
+الـ observability في الـ frontend معناها تعرف امتى وليه المستخدمين بيواجهوا مشاكل: التقاط الأخطاء غير المعالجة مع stack traces مربوطة بـ source maps، وإضافة context (release وroute وbreadcrumbs)، وتنظيف وsampling للبيانات، وتنبيهات على التدهور لكل release.
+
+## Capture, enrich and send errors
+
+```tsx
+// capture errors that escape every try/catch
+window.addEventListener('error', (e) =>
+  report({ type: 'error', message: e.message, stack: e.error?.stack })
+);
+window.addEventListener('unhandledrejection', (e) =>
+  report({ type: 'rejection', message: String(e.reason), stack: e.reason?.stack })
+);
+
+const breadcrumbs = [];
+export function addBreadcrumb(message) {
+  breadcrumbs.push({ message, time: Date.now() });
+  if (breadcrumbs.length > 20) breadcrumbs.shift();        // keep only the recent trail
+}
+
+function report(error) {
+  const payload = {
+    ...error,
+    release: window.__APP_VERSION__,
+    route: location.pathname,
+    breadcrumbs,
+    userAgent: navigator.userAgent,
+  };
+  navigator.sendBeacon('/api/errors', JSON.stringify(scrub(payload)));
+}
+```
+
+## Scrub, dedupe and ship source maps privately
+
+```tsx
+// remove personal data before sending
+function scrub(obj) {
+  return JSON.parse(JSON.stringify(obj, (key, value) =>
+    /password|token|email|authorization/i.test(key) ? '[redacted]' : value
+  ));
+}
+
+// dedupe by fingerprint so one bug does not flood the dashboard
+const seen = new Set();
+function shouldSend(error) {
+  const fingerprint = error.message + (error.stack || '').split('\n')[1];
+  if (seen.has(fingerprint)) return false;
+  seen.add(fingerprint);
+  return true;
+}
+
+// vite.config.js: upload source maps to the monitoring tool, do not serve them publicly
+export default { build: { sourcemap: 'hidden' } };
+```
+
+## ما تتضمنه المراقبة الجيدة
+
+- source maps عشان الـ stack traces المضغوطة تبقى مقروءة.
+- تتبع الـ releases عشان تعرف أنهي deploy جاب الخطأ.
+- breadcrumbs: الضغطات والـ routes والطلبات قبل الخطأ.
+- تأثير المستخدمين مش عدد الأحداث بس.
+- تنبيهات للأخطاء الجديدة لكل release مع فلترة الـ noise المعروف.

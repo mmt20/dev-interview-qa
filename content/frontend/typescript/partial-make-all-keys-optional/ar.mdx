@@ -1,0 +1,47 @@
+---
+title: Partial (make all keys optional)
+summary: >-
+  الـ Partial<T> بيخلي كل properties في T اختيارية، وهو mapped type جاهز في
+  TypeScript.
+seniorInsight: >-
+  الـ Partial سطحي وبيقبل object فاضي. الـ nested محتاج DeepPartial والحقول
+  المطلوبة ترجّعها بـ Pick.
+followUps: []
+translationStatus: complete
+---
+
+الـ Partial&lt;T&gt; بيخلي كل properties في T اختيارية، وهو mapped type جاهز في TypeScript.
+
+## PATCH payload
+
+```tsx
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+function updateUser(id: string, changes: Partial<User>) {
+  return fetch('/api/users/' + id, {
+    method: 'PATCH',
+    body: JSON.stringify(changes),
+  });
+}
+
+updateUser('1', { name: 'Ali' });  // OK
+updateUser('1', {});               // also allowed
+```
+
+## How it works and a safer variant
+
+```tsx
+type MyPartial<T> = { [K in keyof T]?: T[K] };
+
+// keep id required, everything else optional
+type UserPatch = Partial<Omit<User, 'id'>> & Pick<User, 'id'>;
+```
+
+## متى تستخدمه
+
+- PATCH payloads وفورم التعديل.
+- options افتراضية للدوال.

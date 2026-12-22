@@ -1,0 +1,50 @@
+---
+title: Pseudo-classes and pseudo-elements
+summary: >-
+  الـ pseudo-class بتختار عنصر في حالة (:hover و:focus-visible و:nth-child و:not
+  و:has). الـ pseudo-element بينسق جزء من عنصر أو محتوى مولد (::before و::after
+  و::placeholder). الـ pseudo-class بنقطة واحدة والـ pseudo-element بنقطتين.
+seniorInsight: >-
+  الـ :has() خلّت CSS تنسق الـ parent حسب الـ children وده بيشيل كتير من toggles
+  الـ JavaScript الصغيرة. تأكد من دعم المتصفحات لجمهورك وخلي فيه fallback مناسب.
+followUps:
+  - 'ليه نستخدم :focus-visible بدل :focus؟'
+  - هل CSS تقدر تختار الـ parent؟
+  - 'إيه الـ property المطلوبة لـ ::before و::after؟'
+translationStatus: complete
+---
+
+الـ pseudo-class بتختار عنصر في حالة (:hover و:focus-visible و:nth-child و:not و:has). الـ pseudo-element بينسق جزء من عنصر أو محتوى مولد (::before و::after و::placeholder). الـ pseudo-class بنقطة واحدة والـ pseudo-element بنقطتين.
+
+## Pseudo-classes
+
+```css
+button:hover { background: #111; }
+button:focus-visible { outline: 2px solid #0070f3; }      /* keyboard focus only */
+li:nth-child(odd) { background: #f6f6f6; }
+li:not(:last-child) { border-bottom: 1px solid #ddd; }
+input:invalid:not(:placeholder-shown) { border-color: crimson; }
+
+/* parent selector: a card that contains an image */
+.card:has(img) { padding-top: 0; }
+```
+
+## Pseudo-elements
+
+```css
+.required::after { content: ' *'; color: crimson; }        /* generated content */
+
+.quote::before { content: open-quote; font-size: 2em; }   /* opening quote mark */
+
+input::placeholder { color: #767676; }                     /* keep 4.5:1 contrast */
+
+p::first-line { font-weight: 600; }
+::selection { background: #cfe3ff; }
+```
+
+## أفخاخ شائعة
+
+- ::before و::after مبيعملوش حاجة من غير content.
+- المحتوى المولد مش في الـ DOM وبعض قارئات الشاشة بتقرأه: متحطش معنى هناك.
+- فضّل :focus-visible على :focus عشان ضغطة الماوس ماتظهرش الحلقة.
+- الـ pseudo-class بتضيف specificity مثل class والـ pseudo-element مثل element، و:where() مش بتضيف حاجة.

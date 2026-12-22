@@ -1,0 +1,78 @@
+---
+title: Session expiry and token refresh
+summary: >-
+  لما الـ access token ينتهي طلبات كتير ممكن تفشل بـ 401 في نفس اللحظة. استخدم
+  single-flight refresh: أول 401 بيعمل refresh واحد، والباقي بيستنى، وبعدين كل
+  طلب بيحاول مرة. لو الـ refresh فشل امسح الـ state وودّي المستخدم لتسجيل
+  الدخول.
+seniorInsight: >-
+  الـ bug الكلاسيكي هو refresh stampede: عشرة 401 متوازية كل واحد بيبدأ refresh
+  والسيرفر بيعمل rotation 10 مرات وتسعة منهم بيفشلوا. promise مشتركة بتحلها،
+  والسيرفر ييجي يسمح بفترة grace قصيرة.
+followUps:
+  - إيه اللي بيحصل لما 10 طلبات ترجع 401 مرة واحدة؟
+  - إزاي تحمي الشغل اللي المستخدم محفظوش؟
+  - إزاي تكتشف refresh token مسروق؟
+translationStatus: complete
+---
+
+لما الـ access token ينتهي طلبات كتير ممكن تفشل بـ 401 في نفس اللحظة. استخدم single-flight refresh: أول 401 بيعمل refresh واحد، والباقي بيستنى، وبعدين كل طلب بيحاول مرة. لو الـ refresh فشل امسح الـ state وودّي المستخدم لتسجيل الدخول.
+
+## Single-flight refresh with one retry
+
+```tsx
+let refreshing = null;
+
+async function refreshSession() {
+  refreshing ??= fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
+    .then((res) => { if (!res.ok) throw new Error('refresh failed'); })
+    .finally(() => { refreshing = null; });      // reset so the next expiry can refresh again
+  return refreshing;
+}
+
+export async function api(url, options = {}, retried = false) {
+  const res = await fetch(url, { ...options, credentials: 'include' });
+  if (res.status !== 401 || retried) return res;
+
+  try {
+    await refreshSession();                       // concurrent 401s share one refresh
+  } catch {
+    window.dispatchEvent(new Event('session-expired'));
+    throw new Error('Session expired');
+  }
+  return api(url, options, true);                 // retry once
+}
+```
+
+## Multi-tab logout and an idle warning
+
+```tsx
+// log out in every tab
+const channel = new BroadcastChannel('auth');
+
+function logout() {
+  fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).finally(() => {
+    channel.postMessage('logout');
+    location.assign('/login');
+  });
+}
+channel.onmessage = (e) => { if (e.data === 'logout') location.assign('/login'); };
+
+// idle timeout: warn the user before signing out
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => showSessionWarning(), 14 * 60 * 1000);
+}
+['click', 'keydown', 'mousemove'].forEach((ev) =>
+  window.addEventListener(ev, resetIdle, { passive: true })
+);
+```
+
+## قرارات تجربة المستخدم
+
+- اعمل refresh واحد لكل الطلبات المتزامنة مش واحد لكل طلب.
+- متكررش بلا نهاية: محاولة واحدة ثم تسجيل خروج.
+- احفظ البيانات غير المحفوظة واحفظ رابط الرجوع قبل التوجيه لتسجيل الدخول.
+- زامن تسجيل الخروج بين التابات بـ BroadcastChannel.
+- عمل rotation للـ refresh tokens واكتشف إعادة الاستخدام على السيرفر.

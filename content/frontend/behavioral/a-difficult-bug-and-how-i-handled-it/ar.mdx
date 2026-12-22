@@ -1,0 +1,61 @@
+---
+title: A difficult bug and how I handled it
+summary: >-
+  جاوب بهيكل STAR: Situation وTask وAction وResult ثم الدرس المستفاد. الإجابة
+  الـ senior بتركز على إزاي شخصت المشكلة مش الحل بس.
+seniorInsight: >-
+  اختار bug حقيقي من شغلك. المحاور بيقيم طريقة التشخيص (reproduce وisolate
+  وmeasure وfix وprevent) واللي غيرته بعدها مش الحل بس.
+followUps: []
+translationStatus: complete
+---
+
+جاوب بهيكل STAR: Situation وTask وAction وResult ثم الدرس المستفاد. الإجابة الـ senior بتركز على إزاي شخصت المشكلة مش الحل بس.
+
+## The bug: duplicate real-time notifications
+
+```tsx
+// Before: a new handler on every mount, never removed
+useEffect(() => {
+  connection.on('notification', (n) => setItems((prev) => [n, ...prev]));
+}, []);
+
+// Symptom: after navigating between screens 3 times,
+// every notification appeared 3 times and the page got slower.
+```
+
+## The fix and a regression test
+
+```tsx
+useEffect(() => {
+  const handler = (n) => setItems((prev) => [n, ...prev]);
+  connection.on('notification', handler);
+  return () => connection.off('notification', handler); // cleanup
+}, []);
+
+// A test that locks the behavior
+it('registers the handler once and removes it on unmount', () => {
+  const { unmount } = render(<Notifications />);
+  expect(connection.on).toHaveBeenCalledTimes(1);
+  unmount();
+  expect(connection.off).toHaveBeenCalledTimes(1);
+});
+```
+
+## مقارنة
+
+| Diagnosis step | What I did |
+| --- | --- |
+| Reproduce | Navigated back and forth and counted received notifications |
+| Isolate | Logged handler registrations and checked connection listeners |
+| Measure | Chrome DevTools Performance and Memory showed growing listeners |
+| Fix | Added effect cleanup and one shared provider |
+| Prevent | Added a test and a code review checklist item |
+
+## إجابة STAR
+
+- الموقف: الإشعارات كانت بتوصل أكتر من مرة والصفحة بتبطأ بعد التنقل.
+- المطلوب: ألاقي السبب الجذري وأصلحه من غير ما أضيع رسائل.
+- الإجراء: reproduce وDevTools للـ listeners ولقيت الـ cleanup الناقص ونقلت الـ connection لـ provider واحد وضفت test.
+- النتيجة: اختفى التكرار والذاكرة ثابتة والـ test بيمنع رجوعه.
+- الدرس: راجع الـ cleanup في أي subscription في الـ code review.

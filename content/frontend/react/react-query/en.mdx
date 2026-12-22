@@ -1,0 +1,34 @@
+---
+title: React Query
+summary: >-
+  TanStack Query manages server state: caching, background refetching, request
+  deduplication, retries, pagination and optimistic updates.
+seniorInsight: >-
+  It adds a dependency and concepts like staleTime and gcTime. For one or two
+  simple requests, plain fetch can be enough.
+followUps: []
+---
+
+TanStack Query manages server state: caching, background refetching, request deduplication, retries, pagination and optimistic updates.
+
+## Code Example
+
+```tsx
+const queryClient = useQueryClient();
+
+const { data, isPending, error } = useQuery({
+  queryKey: ['users', page],
+  queryFn: () => getUsers(page),
+  staleTime: 60_000,
+});
+
+const addUser = useMutation({
+  mutationFn: createUser,
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
+});
+```
+
+## When to use
+
+- Replaces useEffect + useState + loading and error flags.
+- Cache shared between components with the same key.

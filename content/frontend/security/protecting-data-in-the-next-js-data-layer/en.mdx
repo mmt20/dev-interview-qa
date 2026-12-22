@@ -1,0 +1,69 @@
+---
+title: Protecting data in the Next.js data layer
+summary: >-
+  Do not rely on middleware or UI checks alone. Verify the session and the
+  permission at the point where data is read or changed, in a small data access
+  layer that every Server Component, route handler and Server Action must use.
+seniorInsight: >-
+  The classic bug is IDOR: changing an id in a request returns someone else data
+  because only authentication was checked. Always authorize against the owner in
+  the same place you query.
+followUps:
+  - What is IDOR and how do you prevent it?
+  - Why is middleware not enough on its own?
+  - How do you avoid leaking extra fields to the client?
+---
+
+Do not rely on middleware or UI checks alone. Verify the session and the permission at the point where data is read or changed, in a small data access layer that every Server Component, route handler and Server Action must use.
+
+## A data access layer with session and ownership checks
+
+```tsx
+// lib/dal.ts
+import 'server-only';
+import { cache } from 'react';
+import { cookies } from 'next/headers';
+
+export const getSession = cache(async () => {
+  const token = (await cookies()).get('session')?.value;
+  return token ? verifySession(token) : null;      // verify signature and expiry
+});
+
+export async function getOrder(id: string) {
+  const session = await getSession();
+  if (!session) throw new Error('Unauthenticated');
+
+  const order = await db.order.findUnique({ where: { id } });
+  if (!order || order.userId !== session.userId) throw new Error('Not found');   // ownership check
+
+  return { id: order.id, total: order.total, status: order.status };           // return only what the UI needs
+}
+```
+
+## A Server Action with the same checks
+
+```tsx
+'use server';
+import { z } from 'zod';
+
+const schema = z.object({ id: z.string().uuid() });
+
+export async function cancelOrder(formData: FormData) {
+  const session = await getSession();
+  if (!session) throw new Error('Unauthenticated');
+
+  const { id } = schema.parse({ id: formData.get('id') });           // validate input
+  const order = await db.order.findUnique({ where: { id } });
+  if (order?.userId !== session.userId) throw new Error('Forbidden');  // authorize
+
+  await db.order.update({ where: { id }, data: { status: 'cancelled' } });
+}
+```
+
+## Layers of defense
+
+- Middleware: coarse redirects only, treated as UX, not as security.
+- Data access layer: check the session and ownership next to the query.
+- Return DTOs with only the fields the UI needs.
+- Validate every input on the server, including Server Action arguments.
+- Use the server-only package so secrets cannot be imported into client code.

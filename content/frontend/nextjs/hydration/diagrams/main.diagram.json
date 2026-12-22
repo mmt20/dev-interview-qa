@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "id": "hydration",
+  "title": {
+    "en": "Hydration",
+    "ar": "Hydration"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Hydration",
+    "ar": "مخطط تفاعلي لـ Hydration"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Server HTML",
+            "ar": "HTML من السيرفر"
+          },
+          "explanation": {
+            "en": "The server renders components to HTML.",
+            "ar": "السيرفر بيحول الـ components لـ HTML."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "Browser paints",
+            "ar": "المتصفح يرسم"
+          },
+          "explanation": {
+            "en": "Content is visible but buttons do nothing yet.",
+            "ar": "المحتوى ظاهر لكن الأزرار لسه مش شغالة."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "JS loads",
+            "ar": "تحميل الـ JS"
+          },
+          "explanation": {
+            "en": "The JavaScript bundle downloads and executes.",
+            "ar": "الـ bundle بيتحمل ويتنفذ."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "React hydrates",
+            "ar": "React يعمل hydrate"
+          },
+          "explanation": {
+            "en": "React walks the existing DOM and compares it with its own render.",
+            "ar": "React بيمشي على الـ DOM الموجود ويقارنه بالـ render بتاعه."
+          }
+        },
+        {
+          "id": "step-4",
+          "title": {
+            "en": "Interactive",
+            "ar": "تفاعلية"
+          },
+          "explanation": {
+            "en": "Handlers are attached. A mismatch here causes a hydration warning.",
+            "ar": "الـ handlers اتربطت. أي mismatch بيدي hydration warning."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 172
+    },
+    "elements": [
+      {
+        "kind": "connector",
+        "id": "conn-1",
+        "d": "M95 48 V66 M51 66 H139 M51 66 V84 M139 66 V84"
+      },
+      {
+        "kind": "node",
+        "id": "node-2",
+        "x": 60,
+        "y": 20,
+        "w": 70,
+        "h": 28,
+        "rx": 8,
+        "label": "div",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [0, 1]
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 16,
+        "y": 84,
+        "w": 70,
+        "h": 28,
+        "rx": 8,
+        "label": "button",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [0, 1]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 104,
+        "y": 84,
+        "w": 70,
+        "h": 28,
+        "rx": 8,
+        "label": "input",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [0, 1]
+      },
+      {
+        "kind": "label",
+        "id": "label-5",
+        "x": 95,
+        "y": 150,
+        "text": "server HTML",
+        "anchor": "middle"
+      },
+      {
+        "kind": "node",
+        "id": "node-6",
+        "x": 190,
+        "y": 40,
+        "w": 60,
+        "h": 36,
+        "rx": 8,
+        "label": "JS",
+        "tone": "c3",
+        "mono": false,
+        "activeSteps": [2, 3]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-7",
+        "d": "M250 58 H310",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "connector",
+        "id": "conn-8",
+        "d": "M345 48 V66 M301 66 H389 M301 66 V84 M389 66 V84"
+      },
+      {
+        "kind": "node",
+        "id": "node-9",
+        "x": 310,
+        "y": 20,
+        "w": 70,
+        "h": 28,
+        "rx": 8,
+        "label": "div",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [3, 4]
+      },
+      {
+        "kind": "node",
+        "id": "node-10",
+        "x": 266,
+        "y": 84,
+        "w": 70,
+        "h": 28,
+        "rx": 8,
+        "label": "button",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [3, 4]
+      },
+      {
+        "kind": "node",
+        "id": "node-11",
+        "x": 354,
+        "y": 84,
+        "w": 70,
+        "h": 28,
+        "rx": 8,
+        "label": "input",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [3, 4]
+      },
+      {
+        "kind": "node",
+        "id": "node-12",
+        "x": 266,
+        "y": 122,
+        "w": 70,
+        "h": 22,
+        "rx": 8,
+        "label": "onClick",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [4]
+      },
+      {
+        "kind": "node",
+        "id": "node-13",
+        "x": 354,
+        "y": 122,
+        "w": 70,
+        "h": 22,
+        "rx": 8,
+        "label": "onChange",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [4]
+      },
+      {
+        "kind": "label",
+        "id": "label-14",
+        "x": 345,
+        "y": 164,
+        "text": "hydrated DOM",
+        "anchor": "middle"
+      }
+    ]
+  }
+}

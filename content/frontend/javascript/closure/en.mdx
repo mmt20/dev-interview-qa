@@ -1,0 +1,65 @@
+---
+title: Closure
+summary: >-
+  A Closure is the combination of a function and its lexical environment. It
+  allows a function to access variables from its outer scope even after the
+  outer function has finished executing.
+seniorInsight: >-
+  Closure is more than private variables. Understand stale closures in React,
+  especially with useEffect, timers, and event listeners.
+followUps: []
+---
+
+A Closure is the combination of a function and its lexical environment. It allows a function to access variables from its outer scope even after the outer function has finished executing.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Code Example
+
+```tsx
+function createCounter() {
+  let count = 0;
+
+  return function () {
+    count++;
+    return count;
+  };
+}
+
+const counter = createCounter();
+
+console.log(counter()); // 1
+console.log(counter()); // 2
+console.log(counter()); // 3
+```
+
+## React Example
+
+```tsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  function handleClick() {
+    setCount((prev) => prev + 1);
+  }
+
+  return <button onClick={handleClick}>{count}</button>;
+}
+```
+
+The event handler uses values from the lexical scope of that component render.
+
+## Steps
+
+- createCounter() ran and returned.
+- Normally count would be out of use.
+- But the inner function still uses count.
+- JavaScript keeps the lexical environment the closure needs.
+
+## When to use
+
+- Data privacy and encapsulation.
+- Function factories.
+- Memoization.
+- Event handlers.
+- Maintaining state between function calls.

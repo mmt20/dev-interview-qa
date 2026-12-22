@@ -1,0 +1,45 @@
+---
+title: Hydration
+summary: >-
+  الـ Hydration هي العملية اللي React بيربط فيها الـ event handlers والـ state
+  بالـ HTML اللي السيرفر عمله، فتبقى الصفحة تفاعلية من غير ما يبني الـ DOM من
+  جديد.
+seniorInsight: >-
+  تكلفة الـ hydration بتزيد مع الـ JS المبعوت للعميل. خلي الـ client components
+  صغيرة وانقل المنطق للسيرفر.
+followUps: []
+translationStatus: complete
+---
+
+الـ Hydration هي العملية اللي React بيربط فيها الـ event handlers والـ state بالـ HTML اللي السيرفر عمله، فتبقى الصفحة تفاعلية من غير ما يبني الـ DOM من جديد.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Hydration mismatch (the common bug)
+
+```tsx
+// Bad: server and client render different output
+function BadClock() {
+  return <p>{new Date().toLocaleTimeString()}</p>;
+}
+
+// Good: render browser-only values after mount
+function GoodClock() {
+  const [time, setTime] = useState(null);
+  useEffect(() => setTime(new Date().toLocaleTimeString()), []);
+  return <p>{time ?? '--:--'}</p>;
+}
+```
+
+## كيف يعمل
+
+- السيرفر بيحول الـ component لـ HTML ويبعته.
+- المتصفح بيعرض الـ HTML فورًا.
+- الـ JS بيتحمل وReact بيمشي على الـ DOM الموجود.
+- بيتربط الـ handlers والـ state وتبقى الصفحة تفاعلية.
+
+## متى تستخدمه
+
+- الـ Server Components بتقلل الـ JS المطلوب hydration.
+- الـ Suspense بتسمح بـ hydration لأجزاء معينة.
+- تجنب window وDate.now() وMath.random() وقت الـ render.

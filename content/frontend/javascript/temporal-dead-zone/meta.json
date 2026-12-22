@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-js-temporal-dead-zone",
+  "level": "junior",
+  "tags": ["javascript", "junior", "temporal", "dead", "zone"],
+  "order": 8,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

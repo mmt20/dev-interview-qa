@@ -1,0 +1,49 @@
+---
+title: Race conditions in data fetching
+summary: >-
+  A race condition happens when responses arrive in a different order than the
+  requests were sent, so an older response overwrites newer state.
+seniorInsight: >-
+  Cancellation fixes the UI, but the server may still run the request. For
+  writes, make the endpoint idempotent.
+followUps:
+  - How is this different from debouncing?
+  - What happens with two rapid POST requests?
+  - How does TanStack Query avoid this?
+---
+
+A race condition happens when responses arrive in a different order than the requests were sent, so an older response overwrites newer state.
+
+## The bug
+
+```tsx
+useEffect(() => {
+  fetch('/api/search?q=' + query)
+    .then((r) => r.json())
+    .then(setResults);
+}, [query]);
+// Typing "re" then "rea": the slower response for "re" can arrive last
+// and replace the correct results.
+```
+
+## The fix: cancel the previous request
+
+```tsx
+useEffect(() => {
+  const ctrl = new AbortController();
+
+  fetch('/api/search?q=' + query, { signal: ctrl.signal })
+    .then((r) => r.json())
+    .then(setResults)
+    .catch((e) => { if (e.name !== 'AbortError') setError(e); });
+
+  return () => ctrl.abort();   // cancels the previous request
+}, [query]);
+```
+
+## Ways to prevent it
+
+- AbortController cancels the stale request.
+- An ignore flag in the effect cleanup discards stale results.
+- TanStack Query keys the cache by query, so stale responses cannot overwrite newer ones.
+- Debouncing reduces requests but does not remove the race.

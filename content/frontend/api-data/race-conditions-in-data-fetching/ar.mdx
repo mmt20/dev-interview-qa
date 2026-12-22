@@ -1,0 +1,50 @@
+---
+title: Race conditions in data fetching
+summary: >-
+  الـ race condition بتحصل لما الردود توصل بترتيب مختلف عن ترتيب الطلبات، فرد
+  قديم بيكتب فوق state أحدث.
+seniorInsight: >-
+  الإلغاء بيصلح الـ UI لكن السيرفر ممكن لسه ينفذ الطلب. في الكتابة خلي الـ
+  endpoint idempotent.
+followUps:
+  - ده بيختلف عن الـ debounce إزاي؟
+  - إيه اللي بيحصل مع طلبين POST ورا بعض بسرعة؟
+  - TanStack Query بيتجنبها إزاي؟
+translationStatus: complete
+---
+
+الـ race condition بتحصل لما الردود توصل بترتيب مختلف عن ترتيب الطلبات، فرد قديم بيكتب فوق state أحدث.
+
+## The bug
+
+```tsx
+useEffect(() => {
+  fetch('/api/search?q=' + query)
+    .then((r) => r.json())
+    .then(setResults);
+}, [query]);
+// Typing "re" then "rea": the slower response for "re" can arrive last
+// and replace the correct results.
+```
+
+## The fix: cancel the previous request
+
+```tsx
+useEffect(() => {
+  const ctrl = new AbortController();
+
+  fetch('/api/search?q=' + query, { signal: ctrl.signal })
+    .then((r) => r.json())
+    .then(setResults)
+    .catch((e) => { if (e.name !== 'AbortError') setError(e); });
+
+  return () => ctrl.abort();   // cancels the previous request
+}, [query]);
+```
+
+## طرق المنع
+
+- AbortController بيلغي الطلب القديم.
+- flag اسمه ignore في الـ cleanup بيتجاهل النتائج القديمة.
+- TanStack Query بيربط الـ cache بالـ key فالرد القديم مش بيكتب فوق الجديد.
+- الـ debounce بيقلل الطلبات لكن مش بيمنع الـ race.

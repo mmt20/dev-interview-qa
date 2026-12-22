@@ -1,0 +1,36 @@
+---
+title: bind vs call vs apply
+summary: >-
+  call, apply and bind set the value of this for a function. call and apply run
+  it immediately; bind returns a new function.
+seniorInsight: >-
+  Today spread syntax and arrow functions replace most uses. bind creates a new
+  function each time, so inside render it breaks memoization.
+followUps: []
+---
+
+call, apply and bind set the value of this for a function. call and apply run it immediately; bind returns a new function.
+
+## Code Example
+
+```tsx
+function greet(greeting, punctuation) {
+  return greeting + ', ' + this.name + punctuation;
+}
+
+const user = { name: 'Ali' };
+
+greet.call(user, 'Hello', '!');     // 'Hello, Ali!'
+greet.apply(user, ['Hello', '!']);  // 'Hello, Ali!'
+
+const bound = greet.bind(user, 'Hello');
+bound('!');                         // 'Hello, Ali!'
+```
+
+## Comparison
+
+| Method | Runs now? | Arguments |
+| --- | --- | --- |
+| call | Yes | Separate values |
+| apply | Yes | One array |
+| bind | No, returns a function | Separate values (partial) |

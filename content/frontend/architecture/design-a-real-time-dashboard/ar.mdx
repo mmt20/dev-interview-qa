@@ -1,0 +1,70 @@
+---
+title: Design a real-time dashboard
+summary: >-
+  صمم dashboard بيعرض metrics لحظية: اختار الـ transport (SSE أو WebSocket)
+  وجمّع التحديثات عشان تتجنب كثرة الـ renders وخلي الـ state منظمة بالـ id
+  وتعامل بهدوء مع انقطاع الاتصال.
+seniorInsight: >-
+  الصعب مش استقبال البيانات لكن تحديد كل قد إيه الـ UI يتغير. حدد معدل التحديث
+  والتأخير المقبول وسلوك الفشل لما الـ stream يقف.
+followUps:
+  - إزاي تتعامل مع backpressure لما السيرفر يبعت بسرعة؟
+  - 'إزاي ترسم chart فيه 100,000 نقطة؟'
+  - إيه المفروض يحصل لما التاب في الخلفية؟
+translationStatus: complete
+---
+
+صمم dashboard بيعرض metrics لحظية: اختار الـ transport (SSE أو WebSocket) وجمّع التحديثات عشان تتجنب كثرة الـ renders وخلي الـ state منظمة بالـ id وتعامل بهدوء مع انقطاع الاتصال.
+
+## Batch incoming messages: flush once per second
+
+```tsx
+function useLiveMetrics(url) {
+  const [metrics, setMetrics] = useState({});
+
+  useEffect(() => {
+    const buffer = {};
+    const es = new EventSource(url);
+    es.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      buffer[m.id] = m;                   // keep only the latest value per metric
+    };
+    const timer = setInterval(() => {     // flush on a timer, not per message
+      if (Object.keys(buffer).length) {
+        setMetrics((prev) => ({ ...prev, ...buffer }));
+        for (const k in buffer) delete buffer[k];
+      }
+    }, 1000);
+    return () => { es.close(); clearInterval(timer); };
+  }, [url]);
+
+  return metrics;
+}
+```
+
+## Widgets re-render only when their own metric changes
+
+```tsx
+const Widget = React.memo(function Widget({ metric }) {
+  return (
+    <div>
+      <h3>{metric.label}</h3>
+      <strong>{metric.value}</strong>
+    </div>
+  );
+});
+
+function Dashboard() {
+  const metrics = useLiveMetrics('/api/metrics/stream');
+  return Object.values(metrics).map((m) => <Widget key={m.id} metric={m} />);
+}
+```
+
+## قرارات التصميم
+
+- SSE للـ metrics باتجاه واحد وWebSocket لو العميل بيبعت كمان.
+- اجمع التحديثات: آخر قيمة لكل id وافرغها كل فترة.
+- نظّم الـ state بالـ id عشان كل widget تتابع بياناتها.
+- قلل نقاط الـ charts واعمل virtualization للجداول الكبيرة.
+- اعرض حالة الاتصال ومؤشر البيانات القديمة وأوقف لما التاب مخفي.
+- متعلنش كل تحديث لقارئ الشاشة وضيف زر pause.

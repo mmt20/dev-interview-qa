@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-arch-frontend-error-monitoring-and-observability",
+  "level": "senior",
+  "tags": ["architecture", "senior", "frontend", "error", "monitoring", "and"],
+  "order": 9,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

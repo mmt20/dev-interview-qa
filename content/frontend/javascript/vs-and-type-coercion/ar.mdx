@@ -1,0 +1,41 @@
+---
+title: '== vs === and type coercion'
+summary: >-
+  الـ === بتقارن القيمة والنوع. الـ == بتحول الأنواع الأول (type coercion)
+  وبعدين بتقارن، وده بيدي نتائج مفاجئة.
+seniorInsight: >-
+  استخدم === دايمًا وفرضها بـ ESLint eqeqeq. افهم قواعد الـ coercion لأن
+  المحاورين بيسألوا عنها.
+followUps:
+  - ليه NaN مش بتساوي نفسها؟
+  - typeof null بترجع إيه وليه؟
+  - Object.is بتختلف عن === إزاي؟
+translationStatus: complete
+---
+
+الـ === بتقارن القيمة والنوع. الـ == بتحول الأنواع الأول (type coercion) وبعدين بتقارن، وده بيدي نتائج مفاجئة.
+
+## مثال برمجي
+
+```tsx
+0 == false;         // true
+'' == 0;            // true
+'1' == 1;           // true
+null == undefined;  // true
+[] == false;        // true
+
+0 === false;        // false
+'1' === 1;          // false
+null === undefined; // false
+NaN === NaN;        // false (use Number.isNaN)
+```
+
+## Safe patterns
+
+```tsx
+if (value === null || value === undefined) { /* explicit */ }
+if (value == null) { /* the one commonly accepted use of == */ }
+
+Number.isNaN(x);      // reliable NaN check
+Object.is(NaN, NaN);  // true
+```

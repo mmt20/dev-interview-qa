@@ -1,0 +1,37 @@
+---
+title: bind vs call vs apply
+summary: >-
+  call وapply وbind بيحددوا قيمة this للدالة. call وapply بينفذوا فورًا، وbind
+  بترجع دالة جديدة.
+seniorInsight: >-
+  النهاردة spread وarrow بيغنوا عن أغلب الاستخدامات. bind بتعمل دالة جديدة كل
+  مرة فجوه render بتكسر الـ memoization.
+followUps: []
+translationStatus: complete
+---
+
+call وapply وbind بيحددوا قيمة this للدالة. call وapply بينفذوا فورًا، وbind بترجع دالة جديدة.
+
+## مثال برمجي
+
+```tsx
+function greet(greeting, punctuation) {
+  return greeting + ', ' + this.name + punctuation;
+}
+
+const user = { name: 'Ali' };
+
+greet.call(user, 'Hello', '!');     // 'Hello, Ali!'
+greet.apply(user, ['Hello', '!']);  // 'Hello, Ali!'
+
+const bound = greet.bind(user, 'Hello');
+bound('!');                         // 'Hello, Ali!'
+```
+
+## مقارنة
+
+| Method | Runs now? | Arguments |
+| --- | --- | --- |
+| call | Yes | Separate values |
+| apply | Yes | One array |
+| bind | No, returns a function | Separate values (partial) |

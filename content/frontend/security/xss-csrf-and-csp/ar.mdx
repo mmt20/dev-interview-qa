@@ -1,0 +1,48 @@
+---
+title: 'XSS, CSRF and CSP'
+summary: >-
+  الـ XSS بيشغل سكريبت المهاجم جوه صفحتك. الـ CSRF بيخلي متصفح الضحية يبعت طلب
+  authenticated من موقع تاني. الـ CSP سياسة في المتصفح بتحدد مصادر السكريبتات
+  المسموحة.
+seniorInsight: >-
+  حماية متعددة الطبقات: مفيش حماية واحدة كفاية. الـ CSP الصارم بيحد الضرر لو XSS
+  عدّت، والـ HttpOnly بيحمي الـ session token.
+followUps:
+  - هل React بيحميك من XSS بالكامل؟
+  - ليه SameSite=Lax مش بديل كامل لـ CSRF token؟
+  - إزاي تطبق CSP من غير ما تكسر الموقع؟
+translationStatus: complete
+---
+
+الـ XSS بيشغل سكريبت المهاجم جوه صفحتك. الـ CSRF بيخلي متصفح الضحية يبعت طلب authenticated من موقع تاني. الـ CSP سياسة في المتصفح بتحدد مصادر السكريبتات المسموحة.
+
+## XSS: unsafe vs safe rendering
+
+```tsx
+// Unsafe: injects raw HTML from a user
+el.innerHTML = comment.text;
+<div dangerouslySetInnerHTML={{ __html: comment.text }} />
+
+// Safe: text is escaped by default
+el.textContent = comment.text;
+<div>{comment.text}</div>
+
+// If HTML is required, sanitize first
+import DOMPurify from 'dompurify';
+<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment.html) }} />
+```
+
+## CSP header and a hardened cookie
+
+```tsx
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-r4nd0m'; object-src 'none'; base-uri 'self'
+Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax
+```
+
+## مقارنة
+
+| Attack | What happens | Main defenses |
+| --- | --- | --- |
+| XSS | Attacker script runs in your origin | Escape output, sanitize HTML, CSP, HttpOnly cookies |
+| CSRF | Another site triggers an authenticated request | SameSite cookies, CSRF token, check Origin |
+| CSP | Policy limiting script sources | Nonces or hashes, no unsafe-inline |

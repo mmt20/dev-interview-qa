@@ -1,0 +1,51 @@
+---
+title: Recursion
+summary: >-
+  Recursion is a programming technique where a function calls itself to solve a
+  smaller version of the same problem.
+seniorInsight: >-
+  Recursion is not always the best choice. Deep recursion can hit Maximum call
+  stack size exceeded; consider iteration or an explicit stack.
+followUps: []
+---
+
+Recursion is a programming technique where a function calls itself to solve a smaller version of the same problem.
+
+## Code Example
+
+```tsx
+function factorial(n) {
+  if (n <= 1) {
+    return 1;
+  }
+
+  return n * factorial(n - 1);
+}
+
+console.log(factorial(5)); // 120
+```
+
+## Execution
+
+```tsx
+factorial(5)
+  5 * factorial(4)
+      4 * factorial(3)
+          3 * factorial(2)
+              2 * factorial(1)
+                  1
+```
+
+## Steps
+
+- Base Case: the condition that stops the recursion.
+- Recursive Case: the part that calls the function again.
+- Call Stack: each call is stored on the stack until it returns.
+
+## When to use
+
+- Traversing DOM trees.
+- Tree data structures.
+- Nested comments.
+- File systems.
+- Nested API responses.

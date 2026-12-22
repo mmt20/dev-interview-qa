@@ -1,0 +1,68 @@
+---
+title: Monorepo structure and shared packages
+summary: >-
+  A monorepo keeps several apps and packages in one repository so they share
+  code, tooling and versions. A workspace manager links local packages, and a
+  build orchestrator such as Turborepo or Nx caches tasks and runs only what
+  changed.
+seniorInsight: >-
+  A monorepo trades repository simplicity for tooling and CI complexity. It pays
+  off when teams share code and want atomic cross-package changes, but it needs
+  ownership rules (CODEOWNERS), enforced boundaries and remote caching to stay
+  fast.
+followUps:
+  - 'Monorepo or polyrepo: how do you decide?'
+  - How does remote caching speed up CI?
+  - How do you version and release shared packages?
+---
+
+A monorepo keeps several apps and packages in one repository so they share code, tooling and versions. A workspace manager links local packages, and a build orchestrator such as Turborepo or Nx caches tasks and runs only what changed.
+
+## Workspace layout
+
+```yaml
+# pnpm-workspace.yaml
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# repository layout
+apps/
+  web/            # Next.js app
+  admin/          # internal dashboard
+packages/
+  ui/             # shared components
+  config/         # eslint, tsconfig and prettier presets
+  utils/          # shared helpers
+
+# apps/web/package.json
+#   "dependencies": { "@acme/ui": "workspace:*" }
+```
+
+## Task pipeline and caching
+
+```tsx
+// turbo.json
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "dist/**"] },
+    "test": { "dependsOn": ["^build"] },
+    "lint": {},
+    "dev": { "cache": false, "persistent": true }
+  }
+}
+
+// run only what the change affects, using the remote cache
+// pnpm turbo run build test lint --filter="...[origin/main]"
+```
+
+## Comparison
+
+| Concern | Approach |
+| --- | --- |
+| Linking packages | workspace:* protocol in package.json |
+| Task caching | Turborepo or Nx, plus a remote cache shared with CI |
+| Versioning | Changesets for independent versions, or one fixed version |
+| Boundaries | Lint rules so apps import packages, never each other internals |
+| CI | Run only the affected projects |

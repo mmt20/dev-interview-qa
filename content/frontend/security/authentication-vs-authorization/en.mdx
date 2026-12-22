@@ -1,0 +1,47 @@
+---
+title: Authentication vs Authorization
+summary: >-
+  Authentication answers who you are (login). Authorization answers what you are
+  allowed to do (permissions). Authentication always comes first.
+seniorInsight: >-
+  Hiding a UI element is not security: anyone can call the API directly. Enforce
+  authorization on the server for every endpoint.
+followUps: []
+---
+
+Authentication answers who you are (login). Authorization answers what you are allowed to do (permissions). Authentication always comes first.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## On the server: 401 vs 403
+
+```tsx
+// Authentication: who is this?
+const user = await verifyToken(req.cookies.get('session')?.value);
+if (!user) {
+  return Response.json({ error: 'Unauthenticated' }, { status: 401 });
+}
+
+// Authorization: may they do this?
+if (user.role !== 'admin') {
+  return Response.json({ error: 'Forbidden' }, { status: 403 });
+}
+```
+
+## RBAC in the UI (UX only, not security)
+
+```tsx
+function DeleteButton({ user, post }) {
+  if (!can(user, 'post:delete', post)) return null; // hides the button only
+  return <button onClick={() => deletePost(post.id)}>Delete</button>;
+}
+```
+
+## Comparison
+
+|  | Authentication | Authorization |
+| --- | --- | --- |
+| Question | Who are you? | What can you do? |
+| Failure status | 401 Unauthorized | 403 Forbidden |
+| Examples | Password, OAuth, passkey | Roles, permissions, ownership |
+| Where it must run | Server | Server (UI is only a hint) |

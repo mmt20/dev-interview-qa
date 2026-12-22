@@ -1,0 +1,59 @@
+---
+title: CI/CD pipeline for a frontend app
+summary: >-
+  الـ CI بيشغل فحوصات تلقائية على كل تغيير (install وlint وtypecheck وtest
+  وbuild). الـ CD بينشر الناتج، غالبًا preview لكل pull request وإصدار متحكم فيه
+  للـ production مع rollback سهل.
+seniorInsight: >-
+  سرعة الـ pipeline ميزة للمهندسين: خلي الـ feedback أقل من 10 دقائق بالـ cache
+  والتوازي وتقليل E2E. استخدم feature flags عشان النشر والإطلاق قرارين منفصلين.
+followUps:
+  - إزاي تسرّع CI بطيء؟
+  - إزاي ترجع إصدار سيئ؟
+  - إزاي تدير الـ secrets بأمان في الـ CI؟
+translationStatus: complete
+---
+
+الـ CI بيشغل فحوصات تلقائية على كل تغيير (install وlint وtypecheck وtest وbuild). الـ CD بينشر الناتج، غالبًا preview لكل pull request وإصدار متحكم فيه للـ production مع rollback سهل.
+
+## GitHub Actions: verify job
+
+```yaml
+name: ci
+on: [pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --coverage
+      - run: npm run build
+      - run: npx playwright install --with-deps && npx playwright test
+```
+
+## Preview deploy per pull request
+
+```yaml
+  deploy-preview:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx vercel deploy --token="$VERCEL_TOKEN"   # unique preview URL for the PR
+```
+
+## مراحل الـ Pipeline
+
+- الـ lint والـ typecheck أولاً: أسرع فشل.
+- unit وintegration tests ثم build.
+- budgets لحجم الـ bundle وLighthouse.
+- E2E على الـ preview deployment.
+- نشر للـ production خلف flag مع rollback بضغطة.

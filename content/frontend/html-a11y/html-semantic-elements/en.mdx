@@ -1,0 +1,44 @@
+---
+title: HTML semantic elements
+summary: >-
+  Semantic HTML uses elements that describe their meaning (header, nav, main,
+  article, section, button) instead of generic div and span. Browsers, search
+  engines and screen readers rely on that meaning.
+seniorInsight: >-
+  Semantic HTML is the cheapest accessibility win: most ARIA is unnecessary when
+  the right native element is used.
+followUps:
+  - Why is a clickable div worse than a button?
+  - What is the difference between section and article?
+  - How would you check the heading structure of a page?
+---
+
+Semantic HTML uses elements that describe their meaning (header, nav, main, article, section, button) instead of generic div and span. Browsers, search engines and screen readers rely on that meaning.
+
+## Div soup vs semantic markup
+
+```tsx
+<!-- Div soup: no meaning, no keyboard support -->
+<div class="header"><div class="nav-item" onclick="go()">Home</div></div>
+
+<!-- Semantic: landmarks, keyboard and screen reader support for free -->
+<header>
+  <nav aria-label="Main">
+    <a href="/">Home</a>
+  </nav>
+</header>
+<main>
+  <article>
+    <h1>Post title</h1>
+    <p>Content...</p>
+  </article>
+</main>
+<button type="submit">Save</button>
+```
+
+## Why it matters
+
+- Landmarks (header, nav, main) let screen reader users jump between regions.
+- Native elements like button, a and input bring keyboard and focus behavior for free.
+- One h1 and a logical heading order improve navigation and SEO.
+- Use div or span only when no semantic element fits.

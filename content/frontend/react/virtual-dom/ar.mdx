@@ -1,0 +1,40 @@
+---
+title: Virtual DOM
+summary: >-
+  الـ Virtual DOM تمثيل خفيف للـ UI بـ JavaScript، وReact بيستخدمه عشان يعرف إيه
+  اللي اتغير لما الـ state أو الـ props تتغير.
+seniorInsight: >-
+  الـ Virtual DOM مش أسرع دايمًا من التعديل المباشر. قيمته في الـ declarative UI
+  والـ reconciliation والـ rendering المتوقع.
+followUps: []
+translationStatus: complete
+---
+
+الـ Virtual DOM تمثيل خفيف للـ UI بـ JavaScript، وReact بيستخدمه عشان يعرف إيه اللي اتغير لما الـ state أو الـ props تتغير.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## مثال مع React
+
+```tsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h1>Hello</h1>
+      <p>{count}</p>
+    </div>
+  );
+}
+```
+
+لما count يتغير React مش بيبني الـ DOM كله من جديد، بيحدّث الجزء المتأثر بس.
+
+## كيف يعمل
+
+- React بيعمل render وينتج element tree.
+- لما الـ state أو الـ props تتغير بيعمل render تاني.
+- بيقارن الـ tree الجديد بالقديم.
+- بيحدد التحديثات المطلوبة.
+- بيطبق التغييرات على الـ DOM.

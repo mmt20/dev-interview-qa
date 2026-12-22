@@ -1,0 +1,71 @@
+---
+title: Monitoring performance in production (RUM)
+summary: >-
+  الـ RUM بيجمع metrics الأداء من زوار حقيقيين فتشوف التجربة على أجهزة وشبكات
+  حقيقية. أدوات الـ lab زي Lighthouse بتكشف المشاكل، لكن بيانات الـ field هي
+  اللي بتقول لو المستخدمين متأثرين فعلاً.
+seniorInsight: >-
+  المتوسط بيخفي الذيل البطيء فتابع p75 لكل segment. اربط كل metric بنسخة الـ
+  release واعمل sampling للتكلفة ومتبعتش بيانات شخصية.
+followUps:
+  - ليه p75 ومش المتوسط؟
+  - إزاي تلاقي أنهي release سبب تدهور؟
+  - إيه الفرق بين CrUX والـ RUM بتاعك؟
+translationStatus: complete
+---
+
+الـ RUM بيجمع metrics الأداء من زوار حقيقيين فتشوف التجربة على أجهزة وشبكات حقيقية. أدوات الـ lab زي Lighthouse بتكشف المشاكل، لكن بيانات الـ field هي اللي بتقول لو المستخدمين متأثرين فعلاً.
+
+## Collect Core Web Vitals from real users
+
+```tsx
+import { onLCP, onINP, onCLS } from 'web-vitals';
+
+function send(metric) {
+  const body = JSON.stringify({
+    name: metric.name,
+    value: metric.value,
+    rating: metric.rating,          // good, needs-improvement or poor
+    id: metric.id,
+    page: location.pathname,
+    connection: navigator.connection?.effectiveType,
+  });
+  // sendBeacon survives page unload; fall back to fetch with keepalive
+  if (!navigator.sendBeacon('/api/vitals', body)) {
+    fetch('/api/vitals', { method: 'POST', body, keepalive: true });
+  }
+}
+
+onLCP(send);
+onINP(send);
+onCLS(send);
+```
+
+## Aggregate at p75 and alert on a budget
+
+```tsx
+// aggregation: report the 75th percentile, not the average
+function percentile(values, p) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const index = Math.ceil((p / 100) * sorted.length) - 1;
+  return sorted[Math.min(sorted.length - 1, Math.max(0, index))];
+}
+
+const lcp = percentile(samples.filter((s) => s.name === 'LCP').map((s) => s.value), 75);
+if (lcp > 2500) alert('LCP p75 is over budget: ' + Math.round(lcp) + ' ms');
+```
+
+## مقارنة
+
+|  | Lab (Lighthouse, WebPageTest) | Field (RUM, CrUX) |
+| --- | --- | --- |
+| Data | Synthetic, controlled | Real users, real devices |
+| Best for | Debugging and CI budgets | Prioritizing and proving impact |
+| Weakness | Misses real-world variety | Needs enough traffic and sampling |
+
+## تقسيم البيانات حسب
+
+- الـ route أو نوع الصفحة.
+- نوع الجهاز والاتصال.
+- الدولة أو المنطقة.
+- نسخة الـ release عشان تربط التدهور بالـ deploy.

@@ -1,0 +1,49 @@
+---
+title: Overloading vs Overriding
+summary: >-
+  Overloading: نفس اسم الدالة بـ signatures مختلفة (في TypeScript بس).
+  Overriding: الـ subclass بيعيد تعريف method موروثة من الـ parent.
+seniorInsight: >-
+  الـ overloads بتعقّد الـ typing، والـ union أو generic غالبًا أبسط. الـ
+  overriding بيربط الـ subclass بتفاصيل الـ parent فاستخدم super لما تحتاج توسّع
+  بس.
+followUps: []
+translationStatus: complete
+---
+
+Overloading: نفس اسم الدالة بـ signatures مختلفة (في TypeScript بس). Overriding: الـ subclass بيعيد تعريف method موروثة من الـ parent.
+
+## Overloading (TypeScript)
+
+```tsx
+function format(value: string): string;
+function format(value: number, digits: number): string;
+function format(value: string | number, digits = 0): string {
+  return typeof value === 'string' ? value.trim() : value.toFixed(digits);
+}
+
+format('  hi ');      // 'hi'
+format(3.14159, 2);  // '3.14'
+```
+
+## Overriding
+
+```tsx
+class Logger {
+  log(msg) { console.log(msg); }
+}
+
+class TimestampLogger extends Logger {
+  log(msg) {
+    super.log('[' + new Date().toISOString() + '] ' + msg); // extend, not replace
+  }
+}
+```
+
+## مقارنة
+
+|  | Overloading | Overriding |
+| --- | --- | --- |
+| Meaning | Same name, different signatures | Subclass redefines a parent method |
+| Resolved | At compile time | At runtime |
+| JavaScript | Not supported (TypeScript only) | Supported |

@@ -1,0 +1,65 @@
+---
+title: Security headers and clickjacking
+summary: >-
+  الـ security headers بتخلي المتصفح يطبق حمايات: HSTS (HTTPS بس)
+  وX-Content-Type-Options (منع MIME sniffing) وCSP frame-ancestors (ضد
+  clickjacking) وReferrer-Policy وPermissions-Policy. والـ Trusted Types بتمنع
+  الـ DOM sinks الخطرة.
+seniorInsight: >-
+  طبّق الـ CSP في وضع report-only الأول واقرأ التقارير. الـ HSTS preload صعب
+  التراجع عنه فشغّله بس لما كل الـ subdomains تشتغل HTTPS. وتحقق من النتيجة بـ
+  header scanner.
+followUps:
+  - X-Frame-Options ولا frame-ancestors؟
+  - إيه هو الـ clickjacking وبيشتغل إزاي؟
+  - إزاي تطبق HSTS بأمان؟
+translationStatus: complete
+---
+
+الـ security headers بتخلي المتصفح يطبق حمايات: HSTS (HTTPS بس) وX-Content-Type-Options (منع MIME sniffing) وCSP frame-ancestors (ضد clickjacking) وReferrer-Policy وPermissions-Policy. والـ Trusted Types بتمنع الـ DOM sinks الخطرة.
+
+## Next.js: set the headers once for every route
+
+```tsx
+// next.config.js
+module.exports = {
+  async headers() {
+    return [{
+      source: '/(.*)',
+      headers: [
+        { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+      ],
+    }];
+  },
+};
+```
+
+## Trusted Types and safe URLs
+
+```tsx
+// CSP header: require-trusted-types-for 'script'; trusted-types app-policy
+const policy = trustedTypes.createPolicy('app-policy', {
+  createHTML: (input) => DOMPurify.sanitize(input),
+});
+el.innerHTML = policy.createHTML(userHtml);   // raw strings are now rejected
+
+// Validate URLs before using them in href or window.open
+function safeUrl(input) {
+  const url = new URL(input, location.origin);
+  return ['http:', 'https:'].includes(url.protocol) ? url.href : '#';   // blocks javascript: URLs
+}
+```
+
+## مقارنة
+
+| Header | Protects against |
+| --- | --- |
+| Strict-Transport-Security | Downgrade to HTTP and SSL stripping |
+| X-Content-Type-Options: nosniff | MIME sniffing of uploaded files |
+| CSP frame-ancestors | Clickjacking: your page embedded in a hostile iframe |
+| Referrer-Policy | Leaking full URLs to other sites |
+| Permissions-Policy | Unwanted use of camera, microphone, location |

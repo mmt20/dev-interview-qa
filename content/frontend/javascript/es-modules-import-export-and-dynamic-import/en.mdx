@@ -1,0 +1,66 @@
+---
+title: 'ES modules: import, export and dynamic import'
+summary: >-
+  ES modules split code into files with their own scope. export exposes values
+  and import brings them in. Both are static, so tools can analyze them for tree
+  shaking. Dynamic import() loads a module on demand and returns a promise.
+seniorInsight: >-
+  Import only what you use and avoid barrel files that re-export everything,
+  because they can defeat tree shaking and slow builds. Use dynamic import for
+  routes and heavy features.
+followUps:
+  - 'Named or default exports: which do you prefer?'
+  - What happens with circular imports?
+  - What is a barrel file and why can it hurt?
+---
+
+ES modules split code into files with their own scope. export exposes values and import brings them in. Both are static, so tools can analyze them for tree shaking. Dynamic import() loads a module on demand and returns a promise.
+
+## Named, default and namespace imports
+
+```tsx
+// math.js
+export const PI = 3.14159;
+export function area(r) { return PI * r * r; }
+export default function perimeter(r) { return 2 * PI * r; }
+
+// app.js
+import perimeterOf, { area, PI as pi } from './math.js';   // default (any name you like) + named + rename
+import * as math from './math.js';                        // namespace import
+
+console.log(area(2), perimeterOf(2), math.PI);
+```
+
+## Dynamic import and CommonJS
+
+```tsx
+// load heavy code only when it is needed (code splitting)
+button.addEventListener('click', async () => {
+  const { renderChart } = await import('./chart.js');
+  renderChart(data);
+});
+
+// In HTML, use a script tag with type="module":
+// deferred by default, strict mode, its own scope
+
+// CommonJS (Node, older code), for comparison
+// const fs = require('fs');
+// module.exports = { area };
+```
+
+## Comparison
+
+|  | ES modules | CommonJS |
+| --- | --- | --- |
+| Syntax | import and export | require and module.exports |
+| Loading | Static, asynchronous | Dynamic, synchronous |
+| Tree shaking | Yes | Difficult |
+| Top-level await | Yes | No |
+| Browsers | Native support | Needs a bundler |
+
+## Pitfalls
+
+- A default export can be imported under any name, so prefer named exports for clarity.
+- Circular imports can give undefined values at import time.
+- Browsers need the full file extension in relative paths.
+- A module runs once and is cached, so it behaves like a singleton.

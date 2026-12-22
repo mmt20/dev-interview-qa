@@ -1,0 +1,60 @@
+---
+title: 'map, filter and reduce'
+summary: >-
+  map transforms every item, filter keeps the items that pass a test, and reduce
+  folds an array into a single value. They return new values and do not mutate
+  the original array.
+seniorInsight: >-
+  Prefer these over manual loops for clarity, but chaining several of them walks
+  the array several times: for huge lists use one loop or reduce. Do not use map
+  just for side effects.
+followUps:
+  - What is the difference between map and forEach?
+  - How would you implement map using reduce?
+  - Does filter mutate the original array?
+---
+
+map transforms every item, filter keeps the items that pass a test, and reduce folds an array into a single value. They return new values and do not mutate the original array.
+
+## The three methods on product data
+
+```tsx
+const products = [
+  { name: 'Keyboard', price: 50, inStock: true },
+  { name: 'Mouse', price: 20, inStock: false },
+  { name: 'Monitor', price: 200, inStock: true },
+];
+
+const names = products.map((p) => p.name);                      // ['Keyboard', 'Mouse', 'Monitor']
+const available = products.filter((p) => p.inStock);            // 2 items
+const total = available.reduce((sum, p) => sum + p.price, 0);   // 250
+```
+
+## Group by, chaining and a pitfall
+
+```tsx
+// group items by a key with reduce
+const byStock = products.reduce((acc, p) => {
+  const key = p.inStock ? 'inStock' : 'outOfStock';
+  (acc[key] ||= []).push(p.name);
+  return acc;
+}, {});
+// { inStock: ['Keyboard', 'Monitor'], outOfStock: ['Mouse'] }
+
+// chaining
+const cheapNames = products.filter((p) => p.price < 100).map((p) => p.name);
+
+// pitfall: reduce on an empty array without an initial value
+[].reduce((a, b) => a + b);       // TypeError
+```
+
+## Comparison
+
+| Method | Returns | Use when |
+| --- | --- | --- |
+| map | New array, same length | Transform every item |
+| filter | New, shorter array | Select items |
+| reduce | Any single value | Aggregate or group |
+| find | First match or undefined | Look up one item |
+| some / every | Boolean | Check a condition |
+| forEach | undefined | Side effects only |

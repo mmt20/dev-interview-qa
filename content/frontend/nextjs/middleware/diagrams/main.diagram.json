@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "middleware",
+  "title": {
+    "en": "Middleware",
+    "ar": "Middleware"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Middleware",
+    "ar": "مخطط تفاعلي لـ Middleware"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Request arrives",
+            "ar": "وصول الـ request"
+          },
+          "explanation": {
+            "en": "A request matches the paths listed in config.matcher.",
+            "ar": "الـ request بيتطابق مع المسارات في config.matcher."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "middleware.ts runs",
+            "ar": "تشغيل middleware.ts"
+          },
+          "explanation": {
+            "en": "Your function runs on the edge, before the page or route handler.",
+            "ar": "الدالة بتتنفذ على الـ edge قبل الـ page أو الـ route handler."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Decide",
+            "ar": "القرار"
+          },
+          "explanation": {
+            "en": "Call next() to continue, or redirect or rewrite to another URL.",
+            "ar": "نادي next() عشان تكمل، أو اعمل redirect أو rewrite لـ URL تاني."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "Route responds",
+            "ar": "الـ route بترد"
+          },
+          "explanation": {
+            "en": "The page or API handler runs only if the request was allowed to continue.",
+            "ar": "الـ page أو الـ API handler بيشتغل لو الـ request اتسمح له يكمل."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 120
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "node-1",
+        "x": 8,
+        "y": 40,
+        "w": 80,
+        "h": 40,
+        "rx": 8,
+        "label": "Request",
+        "tone": "c1",
+        "mono": false,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-2",
+        "x": 130,
+        "y": 32,
+        "w": 116,
+        "h": 56,
+        "rx": 8,
+        "label": "middleware.ts",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-3",
+        "d": "M88 60 H130",
+        "animateDot": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 350,
+        "y": 8,
+        "w": 90,
+        "h": 36,
+        "rx": 8,
+        "label": "Page / API",
+        "tone": "c2",
+        "mono": false,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "node-5",
+        "x": 350,
+        "y": 76,
+        "w": 90,
+        "h": 36,
+        "rx": 8,
+        "label": "/login",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-6",
+        "d": "M246 52 L350 28",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-7",
+        "d": "M246 68 L350 94",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "label-8",
+        "x": 292,
+        "y": 30,
+        "text": "next()",
+        "anchor": "middle"
+      },
+      {
+        "kind": "label",
+        "id": "label-9",
+        "x": 300,
+        "y": 106,
+        "text": "redirect",
+        "anchor": "middle"
+      }
+    ]
+  }
+}

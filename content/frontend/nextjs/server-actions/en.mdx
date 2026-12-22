@@ -1,0 +1,45 @@
+---
+title: Server Actions
+summary: >-
+  Server Actions are async functions that run on the server and can be called
+  directly from forms or client components, without writing a separate API
+  route.
+seniorInsight: >-
+  Server Actions are public endpoints in practice. Always check authentication,
+  authorization, and validate input inside every action. Use a REST API when
+  mobile or third-party clients also need the endpoint.
+followUps: []
+---
+
+Server Actions are async functions that run on the server and can be called directly from forms or client components, without writing a separate API route.
+
+## Code Example
+
+```tsx
+'use server';
+
+export async function createPost(formData: FormData) {
+  const session = await auth();
+  if (!session) throw new Error('Unauthorized');
+
+  const title = String(formData.get('title') ?? '').trim();
+  if (!title) throw new Error('Title is required');
+
+  await db.post.create({ data: { title, authorId: session.user.id } });
+  revalidatePath('/posts');
+}
+```
+
+## Using it in a form
+
+```tsx
+<form action={createPost}>
+  <input name="title" />
+  <button type="submit">Save</button>
+</form>
+```
+
+## When to use
+
+- Simple mutations with automatic revalidation.
+- Forms that work even before JavaScript loads.

@@ -1,0 +1,59 @@
+---
+title: Internationalization and RTL at scale
+summary: >-
+  Internationalization (i18n) means building the app so text, formats and layout
+  can adapt to any locale. Right-to-left support needs logical CSS properties,
+  direction-aware icons and bidirectional text handling, not just translated
+  strings.
+seniorInsight: >-
+  Retrofitting RTL is expensive. Use logical properties from day one, design
+  layouts that survive 40 percent longer text, and mirror only directional icons
+  such as arrows, not logos or media controls.
+followUps:
+  - Why not concatenate translated strings?
+  - Which icons should be mirrored in RTL and which not?
+  - How would you lazy load translations per route in Next.js?
+---
+
+Internationalization (i18n) means building the app so text, formats and layout can adapt to any locale. Right-to-left support needs logical CSS properties, direction-aware icons and bidirectional text handling, not just translated strings.
+
+## Logical properties instead of left and right
+
+```css
+/* physical: breaks in RTL */
+.card { margin-left: 16px; padding-right: 8px; text-align: left; border-left: 2px solid; }
+
+/* logical: works in LTR and RTL */
+.card {
+  margin-inline-start: 16px;
+  padding-inline-end: 8px;
+  text-align: start;
+  border-inline-start: 2px solid;
+}
+
+[dir="rtl"] .icon-chevron { transform: scaleX(-1); }   /* mirror directional icons only */
+```
+
+## Intl formatting and ICU plurals
+
+```tsx
+const locale = document.documentElement.lang;     // 'ar-EG' or 'en-US'
+
+new Intl.NumberFormat(locale, { style: 'currency', currency: 'EGP' }).format(1234.5);
+new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date());
+new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day');
+
+// ICU message with plural rules: Arabic has six plural forms, English has two
+const messages = {
+  en: '{count, plural, one {# item} other {# items}}',
+  ar: '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
+};
+```
+
+## Doing it at scale
+
+- Use message keys and ICU messages: never concatenate translated sentences.
+- Set lang and dir on the html element and load locale bundles per route.
+- Format numbers, dates and currency with Intl, not by hand.
+- Test with pseudo-localization (long strings) and RTL screenshots.
+- Avoid text inside images and give translators context.

@@ -1,0 +1,60 @@
+---
+title: Container queries and fluid typography
+summary: >-
+  الـ container queries بتنسق الـ component حسب حجم الـ container بدل الـ
+  viewport فالـ components بتبقى reusable فعلاً. الخط المرن والمسافات بـ clamp()
+  بتكبر وتصغر بسلاسة بين حد أدنى وأقصى من غير breakpoints كتير.
+seniorInsight: >-
+  استخدم media queries للـ layout العام وcontainer queries للـ components. ابني
+  قيم clamp() بـ rem مع vw عشان zoom المتصفح وإعدادات حجم الخط يفضلوا شغالين،
+  واختبر على zoom 200%.
+followUps:
+  - 'media query ولا container query: إزاي تختار؟'
+  - ليه نجمع rem وvw جوه clamp()؟
+  - إيه اللي بتعمله container-type؟
+translationStatus: complete
+---
+
+الـ container queries بتنسق الـ component حسب حجم الـ container بدل الـ viewport فالـ components بتبقى reusable فعلاً. الخط المرن والمسافات بـ clamp() بتكبر وتصغر بسلاسة بين حد أدنى وأقصى من غير breakpoints كتير.
+
+## A card that adapts to its container
+
+```css
+.card-wrapper {
+  container-type: inline-size;
+  container-name: card;
+}
+
+.card { display: grid; gap: 12px; }
+
+@container card (min-width: 420px) {
+  .card { grid-template-columns: 160px 1fr; }      /* image beside the text when there is room */
+}
+```
+
+## Fluid type and spacing with clamp()
+
+```css
+:root {
+  --step-0: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);    /* body text */
+  --step-3: clamp(1.75rem, 1.2rem + 2.5vw, 3rem);    /* headings */
+  --space-m: clamp(1rem, 0.8rem + 1vw, 2rem);
+}
+
+h1 { font-size: var(--step-3); }
+p  { font-size: var(--step-0); margin-block: var(--space-m); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-m);
+}
+```
+
+## مقارنة
+
+|  | Media query | Container query |
+| --- | --- | --- |
+| Depends on | Viewport size | Size of the nearest container |
+| Best for | Page-level layout | Reusable components |
+| Same component in a sidebar and in main | Cannot differ | Adapts to each place |

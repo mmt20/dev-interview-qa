@@ -1,0 +1,77 @@
+---
+title: Web Workers and the main thread
+summary: >-
+  الـ Web Worker بيشغل JavaScript على thread منفصل، فالشغل التقيل زي الـ parsing
+  ومعالجة الصور والـ sorts الكبيرة مش بيبلوك الـ rendering والـ input. الـ
+  workers مش بتلمس الـ DOM وبتتكلم مع الصفحة بالرسائل.
+seniorInsight: >-
+  قِس الأول: لاقي الـ long tasks في Performance. الـ worker بيضيف تعقيد تمرير
+  الرسائل، فغلّفه بـ promise API أو مكتبة زي Comlink، وخلي الـ main thread للـ
+  input والـ rendering.
+followUps:
+  - إيه هو الـ long task؟
+  - ليه الـ worker مش بيوصل للـ DOM؟
+  - 'structured clone أو transferable objects: امتى كل واحد؟'
+translationStatus: complete
+---
+
+الـ Web Worker بيشغل JavaScript على thread منفصل، فالشغل التقيل زي الـ parsing ومعالجة الصور والـ sorts الكبيرة مش بيبلوك الـ rendering والـ input. الـ workers مش بتلمس الـ DOM وبتتكلم مع الصفحة بالرسائل.
+
+## Offload a heavy sort to a worker
+
+```tsx
+// worker.js
+self.onmessage = (e) => {
+  const { id, numbers } = e.data;
+  const sorted = [...numbers].sort((a, b) => a - b);     // heavy work off the main thread
+  self.postMessage({ id, sorted });
+};
+
+// main thread
+const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+
+function sortInWorker(numbers) {
+  return new Promise((resolve) => {
+    const id = crypto.randomUUID();
+    const handler = (e) => {
+      if (e.data.id !== id) return;
+      worker.removeEventListener('message', handler);
+      resolve(e.data.sorted);
+    };
+    worker.addEventListener('message', handler);
+    worker.postMessage({ id, numbers });
+  });
+}
+
+const sorted = await sortInWorker(bigArray);
+```
+
+## Transferable objects and cleanup
+
+```tsx
+// transfer a large buffer without copying it
+const buffer = new ArrayBuffer(50 * 1024 * 1024);
+worker.postMessage({ buffer }, [buffer]);        // ownership moves, the buffer is unusable here now
+
+// clean up in React so threads do not leak
+useEffect(() => {
+  const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => setResult(e.data);
+  return () => w.terminate();
+}, []);
+```
+
+## مقارنة
+
+| Worker type | Purpose |
+| --- | --- |
+| Dedicated worker | One page, one background thread |
+| Shared worker | Shared by several tabs of the same origin |
+| Service worker | Network proxy, offline cache and push notifications |
+
+## متى تستخدم Worker
+
+- مهام بتاخد أكتر من حوالي 50ms (long tasks بتضر INP).
+- parsing لـ JSON أو CSV كبير، معالجة صور أو فيديو، فهرسة بحث.
+- مش لشغل DOM ومش للمهام الصغيرة: الرسائل بتنسخ البيانات.
+- استخدم transferable objects للـ buffers الكبيرة واعمل terminate للـ workers اللي مش محتاجها.

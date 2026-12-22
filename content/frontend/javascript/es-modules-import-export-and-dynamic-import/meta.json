@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-js-es-modules-import-export-and-dynamic-import",
+  "level": "junior",
+  "tags": ["javascript", "junior", "es", "modules", "import", "export"],
+  "order": 21,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

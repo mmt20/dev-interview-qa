@@ -1,0 +1,71 @@
+---
+title: Suspense and error boundaries
+summary: >-
+  Suspense shows a fallback while part of the tree waits (for lazy code or
+  data). An error boundary catches errors thrown while rendering its children
+  and shows a fallback instead of crashing the whole app.
+seniorInsight: >-
+  Place boundaries at feature level, not only at the root, so one broken widget
+  does not blank the page. Log every caught error, offer a retry, and reset the
+  boundary on navigation. In Next.js use error.js.
+followUps:
+  - Why are error boundaries still class components?
+  - How do you handle errors in async code?
+  - Where do you place error boundaries in an app?
+---
+
+Suspense shows a fallback while part of the tree waits (for lazy code or data). An error boundary catches errors thrown while rendering its children and shows a fallback instead of crashing the whole app.
+
+## An error boundary
+
+```tsx
+class ErrorBoundary extends React.Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    reportError(error, info.componentStack);     // send to your monitoring tool
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div role="alert">
+          <p>Something went wrong.</p>
+          <button onClick={() => this.setState({ error: null })}>Try again</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+```
+
+## Suspense and an error boundary together
+
+```tsx
+const Chart = React.lazy(() => import('./Chart'));
+
+function Dashboard() {
+  return (
+    <ErrorBoundary>                              {/* catches render errors below */}
+      <Suspense fallback={<Spinner />}>          {/* shows while Chart loads */}
+        <Chart />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+// Not caught by error boundaries: event handlers, async code, server rendering errors.
+// Handle those with try/catch or your data library.
+```
+
+## What error boundaries do not catch
+
+- Errors inside event handlers.
+- Asynchronous code such as setTimeout and promises.
+- Errors thrown in the boundary itself.
+- Server-side rendering errors outside the client tree.

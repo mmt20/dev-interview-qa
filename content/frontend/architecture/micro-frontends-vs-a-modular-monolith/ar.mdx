@@ -1,0 +1,60 @@
+---
+title: Micro-frontends vs a modular monolith
+summary: >-
+  الـ Micro-frontends بتقسم الـ UI الكبير لتطبيقات بتتبني وتتنشر بشكل مستقل بفرق
+  مختلفة. الـ modular monolith تطبيق واحد بحدود modules صارمة. اختار حسب هيكل
+  الفريق مش حسب الموضة.
+seniorInsight: >-
+  ابدأ بـ modular monolith وانتقل لـ micro-frontends بس لما توسع المنظمة يضر. لو
+  عملتها استثمر الأول في design system مشترك وcontracts بإصدارات وعزل أخطاء
+  وobservability.
+followUps:
+  - الـ micro-frontends بتشارك الـ state وتتواصل إزاي؟
+  - إزاي تحافظ على UX موحد بين الفرق؟
+  - إيه اللي بيبوظ أول لما remote يقع؟
+translationStatus: complete
+---
+
+الـ Micro-frontends بتقسم الـ UI الكبير لتطبيقات بتتبني وتتنشر بشكل مستقل بفرق مختلفة. الـ modular monolith تطبيق واحد بحدود modules صارمة. اختار حسب هيكل الفريق مش حسب الموضة.
+
+## Module Federation: the shell loads a remote at runtime
+
+```tsx
+// shell app (webpack)
+new ModuleFederationPlugin({
+  name: 'shell',
+  remotes: {
+    checkout: 'checkout@https://cdn.example.com/checkout/remoteEntry.js',
+  },
+  shared: {
+    react: { singleton: true, requiredVersion: '^18.0.0' },
+    'react-dom': { singleton: true },
+  },
+});
+```
+
+## Consume it safely: isolate failures
+
+```tsx
+const Checkout = React.lazy(() => import('checkout/Checkout'));
+
+function CheckoutPage() {
+  return (
+    <ErrorBoundary fallback={<p>Checkout is unavailable</p>}>
+      <Suspense fallback={<Spinner />}>
+        <Checkout />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+```
+
+## مقارنة
+
+| Criterion | Micro-frontends | Modular monolith |
+| --- | --- | --- |
+| Deployment | Independent per team | One deployable |
+| Team autonomy | High | Medium |
+| Complexity | High: versions, shared deps, UX consistency | Low |
+| Performance | Extra requests and duplicated libraries risk | Best control |
+| Best for | Many teams with different release cadences | Most products and teams |

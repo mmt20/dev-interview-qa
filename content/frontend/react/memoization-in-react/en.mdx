@@ -1,0 +1,38 @@
+---
+title: Memoization in React
+summary: >-
+  React.memo skips re-rendering a component when its props are unchanged.
+  useMemo caches a value and useCallback caches a function so props stay stable.
+seniorInsight: >-
+  Memoization has its own cost and does nothing if props change every render.
+  Measure with the Profiler first; React Compiler can do it automatically.
+followUps: []
+---
+
+React.memo skips re-rendering a component when its props are unchanged. useMemo caches a value and useCallback caches a function so props stay stable.
+
+## Code Example
+
+```tsx
+const Row = React.memo(function Row({ item, onSelect }) {
+  console.log('render', item.id);
+  return <li onClick={() => onSelect(item.id)}>{item.name}</li>;
+});
+
+function List({ items }) {
+  const [selected, setSelected] = useState(null);
+  const onSelect = useCallback((id) => setSelected(id), []);
+  const sorted = useMemo(() => [...items].sort(byName), [items]);
+
+  return (
+    <ul>
+      {sorted.map((i) => <Row key={i.id} item={i} onSelect={onSelect} />)}
+    </ul>
+  );
+}
+```
+
+## Steps
+
+- Without useCallback, onSelect is new every render and memo does nothing.
+- Without useMemo, the sort runs on every render.

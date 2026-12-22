@@ -1,0 +1,51 @@
+---
+title: Keyboard navigation and focus order
+summary: >-
+  كل عنصر تفاعلي لازم تقدر توصلله وتستخدمه بالكيبورد وحده، بترتيب منطقي ومع مؤشر
+  focus واضح. العناصر الأصلية زي button وa وinput بتديك ده جاهز.
+seniorInsight: >-
+  فصّل الماوس وجرب كل flow: ده بيكشف أغلب bugs الكيبورد في دقائق. الـ control
+  المخصص محتاج role وtabindex وkey handling وstate attributes، ولذلك العنصر
+  الأصلي أرخص غالبًا.
+followUps:
+  - ليه نتجنب قيم tabindex الموجبة؟
+  - إيه هو الـ keyboard trap؟
+  - امتى تستخدم tabindex 0 وامتى -1؟
+translationStatus: complete
+---
+
+كل عنصر تفاعلي لازم تقدر توصلله وتستخدمه بالكيبورد وحده، بترتيب منطقي ومع مؤشر focus واضح. العناصر الأصلية زي button وa وinput بتديك ده جاهز.
+
+## Native element or custom control
+
+```tsx
+<!-- Good: native elements are focusable and respond to Enter and Space -->
+<button type="button" onclick="save()">Save</button>
+<a href="/settings">Settings</a>
+
+<!-- Bad: not focusable, no keyboard support -->
+<div class="btn" onclick="save()">Save</div>
+
+<!-- If you must build a custom control, add role, tabindex and key handling -->
+<div role="button" tabindex="0" onclick="save()"
+     onkeydown="if (event.key === 'Enter' || event.key === ' ') save()">Save</div>
+```
+
+## Visible focus and a skip link
+
+```css
+/* never remove the focus outline without a replacement */
+:focus-visible { outline: 2px solid #0070f3; outline-offset: 2px; }
+
+/* skip link: the first focusable element on the page */
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 8px; top: 8px; }
+```
+
+## قائمة التحقق
+
+- ترتيب الـ Tab بيتبع الترتيب المرئي: تجنب tabindex موجب.
+- tabindex 0 بيضيف العنصر للترتيب، و-1 بيخليه قابل للـ focus بالسكريبت فقط.
+- اعرض مؤشر focus واضح دايمًا.
+- ضيف skip link وتجنب الـ keyboard traps.
+- استخدم الأسهم جوه الـ widgets المركبة زي tabs وmenus.

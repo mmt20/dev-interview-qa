@@ -1,0 +1,43 @@
+---
+title: CSS Modules
+summary: >-
+  الـ CSS Modules بتعمل hash لأسماء الـ classes وقت الـ build، فكل stylesheet
+  scoped للـ component اللي بيستورده ومفيش تعارض أسماء.
+seniorInsight: >-
+  من غير runtime cost ومن غير تعارض، لكن تعديل styles مكتبات خارجية أصعب. استخدم
+  CSS variables للـ theming.
+followUps: []
+translationStatus: complete
+---
+
+الـ CSS Modules بتعمل hash لأسماء الـ classes وقت الـ build، فكل stylesheet scoped للـ component اللي بيستورده ومفيش تعارض أسماء.
+
+## Card.module.scss
+
+```css
+.card { padding: 16px; border: 1px solid #ddd; }
+.title { font-weight: 600; }
+.active { border-color: #0070f3; }
+```
+
+## Card.tsx
+
+```tsx
+import styles from './Card.module.scss';
+import clsx from 'clsx';
+
+export function Card({ title, active }) {
+  return (
+    <div className={clsx(styles.card, active && styles.active)}>
+      <h3 className={styles.title}>{title}</h3>
+    </div>
+  );
+}
+// Rendered: <div class="Card_card__x7Kq2 Card_active__a91Zb">
+```
+
+## كيف يعمل
+
+- الـ build tool بيعمل hash لكل class.
+- الـ styles scoped للـ component.
+- component تانية تقدر تستخدم .title من غير تعارض.

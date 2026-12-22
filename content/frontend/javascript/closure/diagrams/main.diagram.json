@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "id": "closure",
+  "title": {
+    "en": "Closure",
+    "ar": "Closure"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Closure",
+    "ar": "مخطط تفاعلي لـ Closure"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "label": {
+        "en": "Execution",
+        "ar": "التنفيذ"
+      },
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "outer() runs",
+            "ar": "تشغيل outer()"
+          },
+          "explanation": {
+            "en": "outer creates the variable c = 0 in its own scope.",
+            "ar": "outer بتعمل المتغير c = 0 في الـ scope بتاعتها."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "inner is returned",
+            "ar": "رجوع inner"
+          },
+          "explanation": {
+            "en": "outer returns inner and finishes. Normally its scope would be discarded.",
+            "ar": "outer بترجع inner وبتخلص، والـ scope كان المفروض يتمسح."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "inner keeps c",
+            "ar": "inner محتفظة بـ c"
+          },
+          "explanation": {
+            "en": "inner holds a reference to its lexical environment, so c stays alive.",
+            "ar": "inner محتفظة بمرجع للـ lexical environment فـ c فاضل موجود."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "counter() is called",
+            "ar": "استدعاء counter()"
+          },
+          "explanation": {
+            "en": "Every call reads and updates the same c: 1, 2, 3.",
+            "ar": "كل استدعاء بيقرأ ويعدل نفس c: 1 ثم 2 ثم 3."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 170
+    },
+    "elements": [
+      {
+        "kind": "frame",
+        "id": "frame-1",
+        "variant": "window",
+        "x": 8,
+        "y": 8,
+        "w": 424,
+        "h": 154
+      },
+      {
+        "kind": "label",
+        "id": "label-2",
+        "x": 20,
+        "y": 26,
+        "text": "global scope",
+        "anchor": "start"
+      },
+      {
+        "kind": "frame",
+        "id": "group-3",
+        "variant": "group",
+        "x": 24,
+        "y": 38,
+        "w": 236,
+        "h": 112,
+        "title": "outer() scope",
+        "activeSteps": [0, 1]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 40,
+        "y": 76,
+        "w": 96,
+        "h": 36,
+        "rx": 8,
+        "label": "c = 0",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [0, 2, 3]
+      },
+      {
+        "kind": "node",
+        "id": "node-5",
+        "x": 156,
+        "y": 76,
+        "w": 92,
+        "h": 36,
+        "rx": 8,
+        "label": "inner()",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1, 2, 3]
+      },
+      {
+        "kind": "label",
+        "id": "label-6",
+        "x": 142,
+        "y": 138,
+        "text": "[[Scope]] stays alive",
+        "anchor": "middle"
+      },
+      {
+        "kind": "node",
+        "id": "node-7",
+        "x": 308,
+        "y": 76,
+        "w": 110,
+        "h": 36,
+        "rx": 8,
+        "label": "counter()",
+        "tone": "neutral",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-8",
+        "d": "M308 94 H248",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-9",
+        "d": "M156 94 H136",
+        "animateDot": true,
+        "activeSteps": [2]
+      }
+    ]
+  }
+}

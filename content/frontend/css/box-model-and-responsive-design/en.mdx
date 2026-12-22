@@ -1,0 +1,47 @@
+---
+title: Box model and responsive design
+summary: >-
+  Every element is a box made of content, padding, border and margin. Responsive
+  design makes the layout adapt to the screen using flexible units, media
+  queries and a mobile-first approach.
+seniorInsight: >-
+  Set border-box globally and design mobile-first. Breakpoints should follow
+  your content, not specific device sizes.
+followUps:
+  - content-box vs border-box?
+  - What does the viewport meta tag do?
+  - rem vs em?
+---
+
+Every element is a box made of content, padding, border and margin. Responsive design makes the layout adapt to the screen using flexible units, media queries and a mobile-first approach.
+
+## box-sizing and the box model
+
+```css
+*, *::before, *::after { box-sizing: border-box; }  /* width includes padding and border */
+
+.card {
+  width: 300px;      /* total width stays 300px */
+  padding: 16px;
+  border: 1px solid #ddd;
+  margin: 0 auto;
+}
+```
+
+## Mobile-first responsive layout
+
+```css
+.layout { display: grid; gap: 16px; }          /* 1 column on phones */
+
+@media (min-width: 768px)  { .layout { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .layout { grid-template-columns: repeat(3, 1fr); } }
+
+img { max-width: 100%; height: auto; }
+```
+
+## Responsive checklist
+
+- Add the viewport meta tag.
+- Write base styles for mobile, then enhance with min-width queries.
+- Prefer rem, %, fr and clamp() over fixed pixels.
+- Make images fluid and test on real devices.

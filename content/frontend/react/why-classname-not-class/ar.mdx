@@ -1,0 +1,24 @@
+---
+title: 'Why className, not class'
+summary: >-
+  كلمة class محجوزة في JavaScript والـ JSX هو JavaScript. وخاصية الـ DOM نفسها
+  اسمها className فـ React بيتبعها.
+seniorInsight: >-
+  بتوضح إن JSX مش HTML. نفس السبب بيدي htmlFor بدل for. أسماء الـ attributes
+  بتتبع خصائص الـ DOM زي className وtabIndex.
+followUps: []
+translationStatus: complete
+---
+
+كلمة class محجوزة في JavaScript والـ JSX هو JavaScript. وخاصية الـ DOM نفسها اسمها className فـ React بيتبعها.
+
+## مثال برمجي
+
+```tsx
+// JSX attribute names follow DOM properties
+<label htmlFor="email" className="field">Email</label>
+
+// The DOM equivalent
+label.htmlFor = 'email';
+label.className = 'field';
+```

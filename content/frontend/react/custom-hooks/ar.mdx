@@ -1,0 +1,63 @@
+---
+title: Custom hooks
+summary: >-
+  الـ custom hook دالة اسمها بيبدأ بـ use وبتركب hooks تانية عشان نعيد استخدام
+  منطق الـ state بين الـ components.
+seniorInsight: >-
+  استخرج hook لما منطق فيه state أو effects يتكرر. لو مفيش state دالة عادية
+  تكفي. واحمِ localStorage في الـ SSR.
+followUps:
+  - هل componentين بيستخدموا نفس الـ hook بيشاركوا الـ state؟
+  - إزاي تختبر custom hook؟
+  - custom hook ولا utility function؟
+translationStatus: complete
+---
+
+الـ custom hook دالة اسمها بيبدأ بـ use وبتركب hooks تانية عشان نعيد استخدام منطق الـ state بين الـ components.
+
+## useLocalStorage
+
+```tsx
+function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : initial;
+    } catch {
+      return initial;
+    }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }, [key, value]);
+
+  return [value, setValue];
+}
+
+const [theme, setTheme] = useLocalStorage('theme', 'dark');
+```
+
+## useDebounce
+
+```tsx
+function useDebounce(value, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+
+  return debounced;
+}
+
+const query = useDebounce(input, 400);
+```
+
+## القواعد والممارسة
+
+- الاسم لازم يبدأ بـ use عشان الـ linter يفحص قواعد الـ hooks.
+- كل component بتنادي الـ hook لها state خاصة بيها، الـ hooks بتشارك المنطق مش الـ state.
+- رجّع API صغير وثابت.
+- اختبره بـ renderHook.

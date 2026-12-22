@@ -1,0 +1,74 @@
+---
+title: Tree traversal and nested data
+summary: >-
+  البيانات المتداخلة زي التعليقات والـ menus وشجرة الملفات هي tree. الـ
+  depth-first (بالـ recursion أو stack صريح) بيخلص فرع قبل التاني. الـ
+  breadth-first (بالـ queue) بيزور مستوى مستوى.
+seniorInsight: >-
+  الـ recursion واضحة لكن ممكن توصل لحد الـ call stack مع بيانات عميقة جدًا
+  فانتقل لـ stack صريح. لبناء tree من قائمة مسطحة بـ parentId اعمل index للعناصر
+  في Map الأول عشان يبقى O(n).
+followUps:
+  - إزاي تبني tree من قائمة مسطحة بـ parentId؟
+  - recursion ولا iteration للبيانات العميقة؟
+  - إزاي تكتشف cycle في البيانات؟
+translationStatus: complete
+---
+
+البيانات المتداخلة زي التعليقات والـ menus وشجرة الملفات هي tree. الـ depth-first (بالـ recursion أو stack صريح) بيخلص فرع قبل التاني. الـ breadth-first (بالـ queue) بيزور مستوى مستوى.
+
+## Depth-first, recursive: flatten with depth
+
+```tsx
+const menu = [
+  { id: 1, title: 'Docs', children: [
+    { id: 2, title: 'Guide', children: [{ id: 4, title: 'Install', children: [] }] },
+    { id: 3, title: 'API', children: [] },
+  ]},
+  { id: 5, title: 'Blog', children: [] },
+];
+
+function flatten(nodes, depth = 0) {
+  return nodes.flatMap((n) => [
+    { id: n.id, title: n.title, depth },
+    ...flatten(n.children, depth + 1),
+  ]);
+}
+
+flatten(menu).map((n) => '  '.repeat(n.depth) + n.title);
+// ['Docs', '  Guide', '    Install', '  API', 'Blog']
+```
+
+## Iterative DFS and BFS
+
+```tsx
+// depth-first with an explicit stack: no recursion depth limit
+function findById(nodes, id) {
+  const stack = [...nodes];
+  while (stack.length) {
+    const node = stack.pop();
+    if (node.id === id) return node;
+    stack.push(...node.children);
+  }
+  return null;
+}
+
+// breadth-first with a queue: one array per level
+function levels(nodes) {
+  const result = [];
+  let queue = nodes;
+  while (queue.length) {
+    result.push(queue.map((n) => n.title));
+    queue = queue.flatMap((n) => n.children);
+  }
+  return result;   // [['Docs','Blog'], ['Guide','API'], ['Install']]
+}
+```
+
+## مقارنة
+
+| Approach | Data structure | Use when |
+| --- | --- | --- |
+| DFS, recursive | Call stack | Simple code, shallow trees |
+| DFS, iterative | Explicit stack | Very deep trees, no recursion limit |
+| BFS | Queue | Level by level, nearest match first |

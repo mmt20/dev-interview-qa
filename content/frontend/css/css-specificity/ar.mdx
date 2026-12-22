@@ -1,0 +1,50 @@
+---
+title: CSS Specificity
+summary: >-
+  الـ Specificity هي الخوارزمية اللي المتصفح بيستخدمها عشان يحدد أنهي CSS rule
+  تكسب لما أكتر من rule تستهدف نفس العنصر والـ property.
+seniorInsight: >-
+  بلاش تحل تعارض الـ CSS بزيادة الـ specificity أو !important. استخدم
+  architecture واضح وscoped styles.
+followUps: []
+translationStatus: complete
+---
+
+الـ Specificity هي الخوارزمية اللي المتصفح بيستخدمها عشان يحدد أنهي CSS rule تكسب لما أكتر من rule تستهدف نفس العنصر والـ property.
+
+## Specificity levels (a, b, c, d)
+
+```css
+/* a: inline styles
+   b: ID selectors
+   c: classes, attributes, pseudo-classes
+   d: elements, pseudo-elements */
+div {}             /* 0,0,0,1 */
+.container {}      /* 0,0,1,0 */
+#header {}         /* 0,1,0,0 */
+div#header {}      /* 0,1,0,1 */
+```
+
+## Which color wins?
+
+```tsx
+<div id="header" class="container">
+  Header
+</div>
+
+<style>
+  #header { color: red; }
+  .container { color: blue; }
+</style>
+```
+
+العنصر هيبقى أحمر لأن الـ ID selector له specificity أعلى.
+
+## مفاهيم مهمة
+
+- بيغير أولوية الـ declaration.
+- الترتيب في الملف بيحسم لو التساوي.
+- الـ inheritance مختلف عن الـ specificity.
+- الـ @layer (Cascade Layers) بتأثر على مين يكسب.
+- الـ :where() specificity بتاعتها صفر.
+- الـ :is() و:not() و:has() بياخدوا specificity من الـ arguments.

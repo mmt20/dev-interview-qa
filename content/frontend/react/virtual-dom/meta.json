@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-react-virtual-dom",
+  "level": "junior",
+  "tags": ["react", "junior", "virtual", "dom"],
+  "order": 13,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

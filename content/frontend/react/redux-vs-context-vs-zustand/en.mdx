@@ -1,0 +1,34 @@
+---
+title: Redux vs Context vs Zustand
+summary: >-
+  Context shares values through the tree, Redux Toolkit is a structured global
+  store with strong tooling, and Zustand is a small store you use without
+  providers.
+seniorInsight: >-
+  Keep server data in TanStack Query, not in a global store. Context is not a
+  state manager; use it for values that rarely change.
+followUps: []
+---
+
+Context shares values through the tree, Redux Toolkit is a structured global store with strong tooling, and Zustand is a small store you use without providers.
+
+## Zustand store
+
+```tsx
+const useCart = create((set) => ({
+  items: [],
+  add: (item) => set((s) => ({ items: [...s.items, item] })),
+}));
+
+// selector: re-render only when the count changes
+const count = useCart((s) => s.items.length);
+```
+
+## Comparison
+
+|  | Context | Redux Toolkit | Zustand |
+| --- | --- | --- | --- |
+| Best for | Rarely changing values (theme, auth) | Large apps, big teams | Small to medium global state |
+| Re-renders | All consumers on change | Selector based | Selector based |
+| Boilerplate | Low | Medium | Very low |
+| DevTools | No | Excellent | Via middleware |

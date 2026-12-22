@@ -1,0 +1,71 @@
+---
+title: useTransition and useDeferredValue
+summary: >-
+  الـ concurrent rendering بيخلي React يقاطع render بطيء مش عاجل عشان الـ UI
+  يفضل مستجيب. useTransition بيعلم تحديث state كغير عاجل. useDeferredValue بيديك
+  نسخة متأخرة من القيمة عشان الشغل التقيل يمشي ورا الكتابة.
+seniorInsight: >-
+  الـ transitions مش بتسرع الشغل، هي بتحدد الأولوية. لازم تعمل memo للـ child
+  البطيء وإلا الـ deferred value مش هتغير حاجة، ومتحطش state الـ input نفسها جوه
+  transition.
+followUps:
+  - امتى useTransition وامتى debounce؟
+  - ليه لازم الـ child البطيء يتلف بـ memo؟
+  - هل الـ transition ممكن يعرض Suspense fallback؟
+translationStatus: complete
+---
+
+الـ concurrent rendering بيخلي React يقاطع render بطيء مش عاجل عشان الـ UI يفضل مستجيب. useTransition بيعلم تحديث state كغير عاجل. useDeferredValue بيديك نسخة متأخرة من القيمة عشان الشغل التقيل يمشي ورا الكتابة.
+
+## useTransition: keep the input instant, defer the heavy update
+
+```tsx
+function SearchPage({ items }) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState(items);
+  const [isPending, startTransition] = useTransition();
+
+  function onChange(e) {
+    const value = e.target.value;
+    setQuery(value);                               // urgent: the input updates immediately
+    startTransition(() => {
+      setResults(filterSlow(items, value));         // non-urgent: can be interrupted
+    });
+  }
+
+  return (
+    <>
+      <input value={query} onChange={onChange} />
+      {isPending && <p>Updating...</p>}
+      <List results={results} />
+    </>
+  );
+}
+```
+
+## useDeferredValue with a memoized child
+
+```tsx
+function Search({ items }) {
+  const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);     // lags behind during heavy renders
+  const stale = query !== deferredQuery;
+
+  return (
+    <>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div style={{ opacity: stale ? 0.6 : 1 }}>
+        <SlowList items={items} query={deferredQuery} />   {/* wrap SlowList in React.memo */}
+      </div>
+    </>
+  );
+}
+```
+
+## مقارنة
+
+| API | Wraps | Use when |
+| --- | --- | --- |
+| useTransition | A state update you control | Tab switches, navigation, filtering |
+| useDeferredValue | A value you receive | An expensive child depends on a fast-changing value |
+| Debounce | Time | Reduce network calls, not render cost |

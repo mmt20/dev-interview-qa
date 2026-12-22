@@ -1,0 +1,64 @@
+---
+title: Vite vs Webpack and tree shaking
+summary: >-
+  الـ Webpack بيعمل bundle لكل حاجة قبل التشغيل. الـ Vite بيقدم الملفات كـ
+  native ES modules في الـ development فالتشغيل سريع، وبيعمل bundle بـ Rollup
+  للـ production. الـ tree shaking بيشيل الـ exports غير المستخدمة من الـ bundle
+  النهائي.
+seniorInsight: >-
+  الـ tree shaking بيشتغل مع ES modules الثابتة والكود من غير side effects بس.
+  افحص حجم الـ bundle بـ analyzer واستورد دوال محددة (lodash-es) مش المكتبة
+  كلها.
+followUps:
+  - ليه استيراد lodash كله بيكبّر الـ bundle؟
+  - إيه اللي بيعمله حقل sideEffects؟
+  - الـ hot module replacement بيشتغل إزاي؟
+translationStatus: complete
+---
+
+الـ Webpack بيعمل bundle لكل حاجة قبل التشغيل. الـ Vite بيقدم الملفات كـ native ES modules في الـ development فالتشغيل سريع، وبيعمل bundle بـ Rollup للـ production. الـ tree shaking بيشيل الـ exports غير المستخدمة من الـ bundle النهائي.
+
+## Tree shaking: ES modules vs CommonJS
+
+```tsx
+// utils.js
+export function used() { return 'kept'; }
+export function unused() { return 'removed from the production bundle'; }
+
+// app.js
+import { used } from './utils.js';   // static import: analyzable
+console.log(used());
+
+// Not tree-shakable: CommonJS keeps the whole module
+const utils = require('./utils');
+```
+
+## Vite config and the sideEffects flag
+
+```tsx
+// vite.config.js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: { manualChunks: { vendor: ['react', 'react-dom'] } },   // stable vendor chunk
+    },
+  },
+});
+
+// package.json: tell the bundler which files are safe to drop
+// { "sideEffects": false }
+```
+
+## مقارنة
+
+|  | Vite | Webpack |
+| --- | --- | --- |
+| Dev server | Native ESM, near-instant start | Bundles first, slower start |
+| Production build | Rollup | Webpack |
+| Configuration | Small, sensible defaults | Large and very flexible |
+| Ecosystem | Growing fast | Huge and mature |
+| Best for | New apps | Complex legacy setups, Module Federation |

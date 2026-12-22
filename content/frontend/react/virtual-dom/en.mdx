@@ -1,0 +1,41 @@
+---
+title: Virtual DOM
+summary: >-
+  The Virtual DOM is a lightweight JavaScript representation of the UI. React
+  uses it to determine what changes are needed when the application state or
+  props change.
+seniorInsight: >-
+  Virtual DOM is not automatically faster than direct DOM manipulation in every
+  situation. Its value is in declarative UI updates, reconciliation, and
+  predictable rendering.
+followUps: []
+---
+
+The Virtual DOM is a lightweight JavaScript representation of the UI. React uses it to determine what changes are needed when the application state or props change.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## React Example
+
+```tsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h1>Hello</h1>
+      <p>{count}</p>
+    </div>
+  );
+}
+```
+
+When count changes, React doesn't need to recreate the entire DOM tree. It can update the relevant DOM content.
+
+## How it works
+
+- React renders the component and produces a React element tree.
+- When state or props change, React renders again.
+- React reconciles the new tree with the previous tree.
+- React determines the necessary updates.
+- React commits the required changes to the host environment, such as the DOM.

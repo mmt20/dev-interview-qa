@@ -1,0 +1,51 @@
+---
+title: Promises vs Observables
+summary: >-
+  A Promise represents one future result. An Observable represents a stream of
+  values over time.
+seniorInsight: >-
+  Not every async operation needs RxJS. Using Observables in React just for an
+  API request adds complexity without benefit.
+followUps: []
+---
+
+A Promise represents one future result. An Observable represents a stream of values over time.
+
+## Code Example
+
+```tsx
+const promise = fetch("/api/users");
+
+promise.then((response) => response.json());
+```
+
+## Observable example
+
+```tsx
+import { interval } from "rxjs";
+
+const subscription = interval(1000).subscribe((value) => {
+  console.log(value);
+});
+
+// Stop receiving values
+subscription.unsubscribe();
+```
+
+Here the Observable emits a value every second.
+
+## Comparison
+
+| Promise | Observable |
+| --- | --- |
+| Represents one future result | Represents a stream of values |
+| Executes once | Can emit multiple values |
+| Eager by default | Usually lazy |
+| Cannot be cancelled natively | Supports unsubscription |
+| Built into JavaScript | Commonly provided by RxJS |
+| .then() | .subscribe() |
+
+## When to use
+
+- Promise: API requests, one-time asynchronous operations.
+- Observable: WebSocket streams, real-time events, complex event transformations, continuous data streams.

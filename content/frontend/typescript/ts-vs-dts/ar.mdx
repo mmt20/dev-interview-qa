@@ -1,0 +1,41 @@
+---
+title: .ts vs .d.ts
+summary: >-
+  ملف .ts فيه كود وأنواع. ملف .d.ts فيه تعريفات أنواع فقط من غير implementation
+  ومبيطلعش JavaScript.
+seniorInsight: >-
+  ملفات .d.ts اليدوية ممكن تنحرف عن الكود. في مكتباتك خلي TypeScript يولدها بـ
+  declaration: true.
+followUps: []
+translationStatus: complete
+---
+
+ملف .ts فيه كود وأنواع. ملف .d.ts فيه تعريفات أنواع فقط من غير implementation ومبيطلعش JavaScript.
+
+## .ts: code and types
+
+```tsx
+// math.ts
+export function add(a: number, b: number): number {
+  return a + b;
+}
+```
+
+## .d.ts: declarations only
+
+```tsx
+// global.d.ts
+declare module '*.svg' {
+  const src: string;
+  export default src;
+}
+
+interface Window {
+  analytics: { track(event: string): void };
+}
+```
+
+## متى تستخدمه
+
+- حزم @types/* لمكتبات JS.
+- global.d.ts لخصائص window والـ env والـ assets.

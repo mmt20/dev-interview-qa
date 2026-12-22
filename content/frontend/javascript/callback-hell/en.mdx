@@ -1,0 +1,38 @@
+---
+title: Callback Hell
+summary: >-
+  Callback hell is deeply nested callbacks (the pyramid of doom) that make code
+  hard to read, debug, and handle errors in.
+seniorInsight: >-
+  Callbacks themselves are fine. The real problem is nested async flow and lost
+  error handling.
+followUps: []
+---
+
+Callback hell is deeply nested callbacks (the pyramid of doom) that make code hard to read, debug, and handle errors in.
+
+## Code Example
+
+```tsx
+getUser(id, (user) => {
+  getPosts(user.id, (posts) => {
+    getComments(posts[0].id, (comments) => {
+      console.log(comments);
+    });
+  });
+});
+```
+
+## Fixed with async/await
+
+```tsx
+const user = await getUser(id);
+const posts = await getPosts(user.id);
+const comments = await getComments(posts[0].id);
+```
+
+## When to use
+
+- Convert callbacks to Promises (util.promisify).
+- Use async/await.
+- Split logic into small named functions.

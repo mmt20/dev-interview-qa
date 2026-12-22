@@ -1,0 +1,35 @@
+---
+title: Keys
+summary: >-
+  A key lets React identify which list item is which between renders, so it can
+  add, move, or remove the right DOM nodes and preserve each item state.
+seniorInsight: >-
+  Keys must be unique among siblings, not globally. Use a key change as a clean
+  way to reset a component.
+followUps: []
+---
+
+A key lets React identify which list item is which between renders, so it can add, move, or remove the right DOM nodes and preserve each item state.
+
+## Index vs stable id
+
+```tsx
+// Bad: index as key in a list that can be reordered
+{todos.map((t, i) => <TodoItem key={i} todo={t} />)}
+
+// Good: stable, unique id
+{todos.map((t) => <TodoItem key={t.id} todo={t} />)}
+```
+
+## Reset state with a key
+
+```tsx
+// Changing the key on purpose resets the component state
+<Profile key={userId} userId={userId} />
+```
+
+## When to use
+
+- With index keys, input text and state jump to the wrong row after sorting or deleting.
+- Math.random() as key remounts every item on each render.
+- Index is acceptable only for static lists that never change.

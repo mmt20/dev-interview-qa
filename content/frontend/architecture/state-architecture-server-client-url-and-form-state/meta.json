@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-arch-state-architecture-server-client-url-and-form-state",
+  "level": "senior",
+  "tags": ["architecture", "senior", "state", "server", "client", "url"],
+  "order": 7,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

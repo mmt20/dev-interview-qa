@@ -1,0 +1,50 @@
+---
+title: Memory Leak
+summary: >-
+  A memory leak is memory that is no longer needed but cannot be garbage
+  collected because something still references it.
+seniorInsight: >-
+  Leaks in single-page apps appear only after long sessions, so quick tests miss
+  them. Review cleanup on every subscription.
+followUps: []
+---
+
+A memory leak is memory that is no longer needed but cannot be garbage collected because something still references it.
+
+## Leaking component
+
+```tsx
+useEffect(() => {
+  window.addEventListener('resize', onResize);
+  const id = setInterval(poll, 1000);
+}, []); // no cleanup: listener and interval survive unmount
+```
+
+## Fixed with cleanup
+
+```tsx
+useEffect(() => {
+  window.addEventListener('resize', onResize);
+  const id = setInterval(poll, 1000);
+  const ctrl = new AbortController();
+  fetch('/api/data', { signal: ctrl.signal });
+
+  return () => {
+    window.removeEventListener('resize', onResize);
+    clearInterval(id);
+    ctrl.abort();
+  };
+}, []);
+```
+
+## Common causes
+
+- Listeners, intervals and WebSockets without cleanup.
+- Closures holding large objects.
+- References to removed DOM nodes.
+- Unbounded caches.
+
+## When to use
+
+- Chrome DevTools, Memory tab: take heap snapshots and compare.
+- Watch memory grow while navigating between screens.

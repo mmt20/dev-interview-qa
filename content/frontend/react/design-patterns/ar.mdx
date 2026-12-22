@@ -1,0 +1,45 @@
+---
+title: Design Patterns
+summary: >-
+  الـ design patterns هي هياكل مجربة لمشاكل بتتكرر. في React أهمها: custom hooks
+  وcompound components وcontainer/presentational وprovider وrender props.
+seniorInsight: >-
+  كل pattern بيضيف abstraction. متضيفهاش إلا بعد ما نفس الحاجة تتكرر حوالي 3
+  مرات.
+followUps: []
+translationStatus: complete
+---
+
+الـ design patterns هي هياكل مجربة لمشاكل بتتكرر. في React أهمها: custom hooks وcompound components وcontainer/presentational وprovider وrender props.
+
+## Custom hook and compound component
+
+```tsx
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  return { on, toggle: () => setOn((v) => !v) };
+}
+
+const TabsContext = createContext(null);
+
+function Tabs({ children, defaultTab }) {
+  const [tab, setTab] = useState(defaultTab);
+  return (
+    <TabsContext.Provider value={{ tab, setTab }}>
+      {children}
+    </TabsContext.Provider>
+  );
+}
+
+Tabs.Tab = function Tab({ id, children }) {
+  const { tab, setTab } = useContext(TabsContext);
+  return <button aria-selected={tab === id} onClick={() => setTab(id)}>{children}</button>;
+};
+```
+
+## متى تستخدم كل واحد
+
+- لإعادة استخدام منطق الـ state.
+- للـ UI المرن.
+- لمشاركة قيم نادرة التغيير.
+- الـ parent بيتحكم في الـ render.

@@ -1,0 +1,78 @@
+---
+title: Session expiry and token refresh
+summary: >-
+  When an access token expires, many requests can fail with 401 at the same
+  moment. Use a single-flight refresh: the first 401 triggers one refresh, the
+  others wait for it, and then each request retries once. If the refresh fails,
+  clear state and send the user to sign in.
+seniorInsight: >-
+  The classic bug is a refresh stampede: ten parallel 401s each start a refresh,
+  the server rotates the token ten times, and nine of them fail. A shared
+  in-flight promise fixes it, and the server should tolerate one short grace
+  window.
+followUps:
+  - What happens when ten requests get a 401 at once?
+  - How do you protect the work a user has not saved?
+  - How do you detect a stolen refresh token?
+---
+
+When an access token expires, many requests can fail with 401 at the same moment. Use a single-flight refresh: the first 401 triggers one refresh, the others wait for it, and then each request retries once. If the refresh fails, clear state and send the user to sign in.
+
+## Single-flight refresh with one retry
+
+```tsx
+let refreshing = null;
+
+async function refreshSession() {
+  refreshing ??= fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
+    .then((res) => { if (!res.ok) throw new Error('refresh failed'); })
+    .finally(() => { refreshing = null; });      // reset so the next expiry can refresh again
+  return refreshing;
+}
+
+export async function api(url, options = {}, retried = false) {
+  const res = await fetch(url, { ...options, credentials: 'include' });
+  if (res.status !== 401 || retried) return res;
+
+  try {
+    await refreshSession();                       // concurrent 401s share one refresh
+  } catch {
+    window.dispatchEvent(new Event('session-expired'));
+    throw new Error('Session expired');
+  }
+  return api(url, options, true);                 // retry once
+}
+```
+
+## Multi-tab logout and an idle warning
+
+```tsx
+// log out in every tab
+const channel = new BroadcastChannel('auth');
+
+function logout() {
+  fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).finally(() => {
+    channel.postMessage('logout');
+    location.assign('/login');
+  });
+}
+channel.onmessage = (e) => { if (e.data === 'logout') location.assign('/login'); };
+
+// idle timeout: warn the user before signing out
+let idleTimer;
+function resetIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => showSessionWarning(), 14 * 60 * 1000);
+}
+['click', 'keydown', 'mousemove'].forEach((ev) =>
+  window.addEventListener(ev, resetIdle, { passive: true })
+);
+```
+
+## UX decisions
+
+- Refresh once for all concurrent requests, never one refresh per request.
+- Never retry in an endless loop: one retry, then sign out.
+- Save unsaved form data and remember the return URL before redirecting to sign in.
+- Sync logout across tabs with BroadcastChannel.
+- Rotate refresh tokens and detect reuse on the server.

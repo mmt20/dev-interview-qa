@@ -1,0 +1,51 @@
+---
+title: Pseudo-classes and pseudo-elements
+summary: >-
+  A pseudo-class selects an element in a state (:hover, :focus-visible,
+  :nth-child, :not, :has). A pseudo-element styles a part of an element or
+  generated content (::before, ::after, ::placeholder). Pseudo-classes use one
+  colon and pseudo-elements use two.
+seniorInsight: >-
+  The :has() selector finally lets CSS style a parent from its children, which
+  removes many small JavaScript class toggles. Check browser support for your
+  audience and keep a sensible fallback.
+followUps:
+  - 'Why use :focus-visible instead of :focus?'
+  - Can CSS select a parent element?
+  - 'Which properties do ::before and ::after require?'
+---
+
+A pseudo-class selects an element in a state (:hover, :focus-visible, :nth-child, :not, :has). A pseudo-element styles a part of an element or generated content (::before, ::after, ::placeholder). Pseudo-classes use one colon and pseudo-elements use two.
+
+## Pseudo-classes
+
+```css
+button:hover { background: #111; }
+button:focus-visible { outline: 2px solid #0070f3; }      /* keyboard focus only */
+li:nth-child(odd) { background: #f6f6f6; }
+li:not(:last-child) { border-bottom: 1px solid #ddd; }
+input:invalid:not(:placeholder-shown) { border-color: crimson; }
+
+/* parent selector: a card that contains an image */
+.card:has(img) { padding-top: 0; }
+```
+
+## Pseudo-elements
+
+```css
+.required::after { content: ' *'; color: crimson; }        /* generated content */
+
+.quote::before { content: open-quote; font-size: 2em; }   /* opening quote mark */
+
+input::placeholder { color: #767676; }                     /* keep 4.5:1 contrast */
+
+p::first-line { font-weight: 600; }
+::selection { background: #cfe3ff; }
+```
+
+## Gotchas
+
+- ::before and ::after do nothing without a content property.
+- Generated content is not in the DOM and some screen readers announce it: do not put meaning there.
+- Prefer :focus-visible over :focus so mouse clicks do not show the ring.
+- A pseudo-class adds class-level specificity; a pseudo-element adds element-level; :where() adds none.

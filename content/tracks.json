@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "tracks": [
+    {
+      "slug": "frontend",
+      "idPrefix": "fe",
+      "title": {
+        "en": "Frontend",
+        "ar": "الواجهة الأمامية"
+      },
+      "description": {
+        "en": "JavaScript, React, Next.js, TypeScript, CSS, security, performance, and architecture.",
+        "ar": "جافاسكريبت وReact وNext.js وTypeScript وCSS والأمان والأداء والهندسة المعمارية."
+      },
+      "icon": "layout",
+      "order": 1,
+      "categories": [
+        {
+          "slug": "javascript",
+          "shortId": "js",
+          "title": {
+            "en": "JavaScript",
+            "ar": "جافاسكريبت"
+          },
+          "order": 1
+        },
+        {
+          "slug": "react",
+          "shortId": "react",
+          "title": {
+            "en": "React",
+            "ar": "ريأكت"
+          },
+          "order": 2
+        },
+        {
+          "slug": "nextjs",
+          "shortId": "next",
+          "title": {
+            "en": "Next.js",
+            "ar": "نيكست"
+          },
+          "order": 3
+        },
+        {
+          "slug": "typescript",
+          "shortId": "ts",
+          "title": {
+            "en": "TypeScript",
+            "ar": "تايب سكريبت"
+          },
+          "order": 4
+        },
+        {
+          "slug": "security",
+          "shortId": "sec",
+          "title": {
+            "en": "Security",
+            "ar": "الأمان"
+          },
+          "order": 5
+        },
+        {
+          "slug": "oop",
+          "shortId": "oop",
+          "title": {
+            "en": "OOP",
+            "ar": "البرمجة الكائنية"
+          },
+          "order": 6
+        },
+        {
+          "slug": "css",
+          "shortId": "css",
+          "title": {
+            "en": "CSS",
+            "ar": "CSS"
+          },
+          "order": 7
+        },
+        {
+          "slug": "behavioral",
+          "shortId": "beh",
+          "title": {
+            "en": "Behavioral",
+            "ar": "الأسئلة السلوكية"
+          },
+          "order": 8
+        },
+        {
+          "slug": "html-a11y",
+          "shortId": "html",
+          "title": {
+            "en": "HTML & A11y",
+            "ar": "HTML وإمكانية الوصول"
+          },
+          "order": 9
+        },
+        {
+          "slug": "api-data",
+          "shortId": "api",
+          "title": {
+            "en": "API & Data",
+            "ar": "الـ API والبيانات"
+          },
+          "order": 10
+        },
+        {
+          "slug": "testing",
+          "shortId": "test",
+          "title": {
+            "en": "Testing",
+            "ar": "الاختبارات"
+          },
+          "order": 11
+        },
+        {
+          "slug": "real-time",
+          "shortId": "rt",
+          "title": {
+            "en": "Real-time",
+            "ar": "الوقت الفعلي"
+          },
+          "order": 12
+        },
+        {
+          "slug": "performance",
+          "shortId": "perf",
+          "title": {
+            "en": "Performance",
+            "ar": "الأداء"
+          },
+          "order": 13
+        },
+        {
+          "slug": "architecture",
+          "shortId": "arch",
+          "title": {
+            "en": "Architecture",
+            "ar": "الهندسة المعمارية"
+          },
+          "order": 14
+        },
+        {
+          "slug": "algorithms",
+          "shortId": "algo",
+          "title": {
+            "en": "Algorithms",
+            "ar": "الخوارزميات"
+          },
+          "order": 15
+        },
+        {
+          "slug": "tooling",
+          "shortId": "tool",
+          "title": {
+            "en": "Tooling",
+            "ar": "الأدوات"
+          },
+          "order": 16
+        }
+      ]
+    },
+    {
+      "slug": "backend",
+      "idPrefix": "be",
+      "title": {
+        "en": "Backend",
+        "ar": "الواجهة الخلفية"
+      },
+      "description": {
+        "en": "APIs, databases, authentication, caching, messaging, and resilient services.",
+        "ar": "الـ APIs وقواعد البيانات والمصادقة والتخزين المؤقت والرسائل والأنظمة المرنة."
+      },
+      "icon": "server",
+      "order": 2,
+      "categories": [
+        {
+          "slug": "http-api-design",
+          "shortId": "api",
+          "title": {
+            "en": "HTTP & API Design",
+            "ar": "تصميم HTTP والـ API"
+          },
+          "order": 1
+        },
+        {
+          "slug": "databases-storage",
+          "shortId": "db",
+          "title": {
+            "en": "Databases & Storage",
+            "ar": "قواعد البيانات والتخزين"
+          },
+          "order": 2
+        },
+        {
+          "slug": "auth-security",
+          "shortId": "auth",
+          "title": {
+            "en": "Auth & Security",
+            "ar": "المصادقة والأمان"
+          },
+          "order": 3
+        },
+        {
+          "slug": "caching-messaging",
+          "shortId": "cache",
+          "title": {
+            "en": "Caching & Messaging",
+            "ar": "التخزين المؤقت والرسائل"
+          },
+          "order": 4
+        },
+        {
+          "slug": "architecture-reliability",
+          "shortId": "rel",
+          "title": {
+            "en": "Architecture & Reliability",
+            "ar": "الهندسة والاعتمادية"
+          },
+          "order": 5
+        }
+      ]
+    },
+    {
+      "slug": "devops",
+      "idPrefix": "do",
+      "title": {
+        "en": "DevOps",
+        "ar": "DevOps"
+      },
+      "description": {
+        "en": "Docker, Kubernetes, CI/CD, networking, Linux, Terraform, and observability.",
+        "ar": "Docker وKubernetes وCI/CD والشبكات وLinux وTerraform والمراقبة."
+      },
+      "icon": "container",
+      "order": 3,
+      "categories": [
+        {
+          "slug": "containers-docker",
+          "shortId": "dock",
+          "title": {
+            "en": "Containers & Docker",
+            "ar": "الحاويات وDocker"
+          },
+          "order": 1
+        },
+        {
+          "slug": "kubernetes-orchestration",
+          "shortId": "k8s",
+          "title": {
+            "en": "Kubernetes & Orchestration",
+            "ar": "Kubernetes وإدارة الحاويات"
+          },
+          "order": 2
+        },
+        {
+          "slug": "cicd-releases",
+          "shortId": "cicd",
+          "title": {
+            "en": "CI/CD & Release Strategies",
+            "ar": "CI/CD واستراتيجيات الإطلاق"
+          },
+          "order": 3
+        },
+        {
+          "slug": "networking-linux",
+          "shortId": "net",
+          "title": {
+            "en": "Networking & Linux",
+            "ar": "الشبكات وLinux"
+          },
+          "order": 4
+        },
+        {
+          "slug": "iac-observability",
+          "shortId": "obs",
+          "title": {
+            "en": "IaC & Observability",
+            "ar": "البنية التحتية ككود والمراقبة"
+          },
+          "order": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+---
+title: 'Git branching, merge and rebase'
+summary: >-
+  Branches let you work in isolation. Merge joins two histories with a merge
+  commit and keeps history as it happened. Rebase replays your commits on top of
+  another branch for a linear history, and rewrites those commits.
+seniorInsight: >-
+  Pick one team convention (merge, squash or rebase) and automate it in the
+  repository settings. Know git reflog: almost nothing committed is truly lost.
+followUps:
+  - 'Merge, squash merge or rebase: when do you use each?'
+  - What does cherry-pick do?
+  - How do you recover after a bad git reset?
+---
+
+Branches let you work in isolation. Merge joins two histories with a merge commit and keeps history as it happened. Rebase replays your commits on top of another branch for a linear history, and rewrites those commits.
+
+## Merge or rebase main into your branch
+
+```tsx
+git switch -c feature/login        # create and switch to a branch
+git add -A && git commit -m "Add login form"
+
+# Option 1: merge main (keeps history, adds a merge commit)
+git switch feature/login
+git merge main
+
+# Option 2: rebase onto main (linear history, rewrites your commits)
+git fetch origin
+git rebase origin/main
+git push --force-with-lease        # needed after a rebase of a pushed branch
+```
+
+## Resolve conflicts and undo safely
+
+```tsx
+# during a conflict: edit the files, then
+git add <file>
+git rebase --continue        # or: git merge --continue
+
+# undoing safely
+git restore <file>           # discard local changes in a file
+git revert <commit>          # new commit that undoes one (safe on shared branches)
+git reset --soft HEAD~1      # undo the last commit, keep the changes staged
+git reflog                   # find commits you thought were lost
+```
+
+## Rules of thumb
+
+- Never rebase a branch other people are working on.
+- Use --force-with-lease, not --force, after a rebase.
+- Squash merge keeps the main branch history clean.
+- Small commits with clear messages make review and revert easier.

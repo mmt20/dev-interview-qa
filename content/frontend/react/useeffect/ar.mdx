@@ -1,0 +1,47 @@
+---
+title: useEffect
+summary: >-
+  useEffect بيزامن الـ component مع حاجة برا React زي request أو subscription أو
+  DOM. بيشتغل بعد الـ render، والـ cleanup بيشتغل قبل الـ effect الجاي وعند الـ
+  unmount.
+seniorInsight: >-
+  متستخدمش effects للقيم المحسوبة أو منطق الأحداث. لبيانات الـ server استخدم
+  TanStack Query. الـ Strict Mode بيشغل الـ effects مرتين في الـ dev عشان يكشف
+  الـ cleanup الناقص.
+followUps: []
+translationStatus: complete
+---
+
+useEffect بيزامن الـ component مع حاجة برا React زي request أو subscription أو DOM. بيشتغل بعد الـ render، والـ cleanup بيشتغل قبل الـ effect الجاي وعند الـ unmount.
+
+## Fetch with cleanup
+
+```tsx
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetch('/api/users/' + id, { signal: controller.signal })
+    .then((res) => res.json())
+    .then(setUser)
+    .catch((e) => { if (e.name !== 'AbortError') setError(e); });
+
+  return () => controller.abort();
+}, [id]);
+```
+
+## When not to use it
+
+```tsx
+// Bad: derived state inside an effect
+useEffect(() => setFullName(first + ' ' + last), [first, last]);
+
+// Good: compute during render
+const fullName = first + ' ' + last;
+```
+
+## مصفوفة الاعتماديات
+
+- [] بيشتغل مرة بعد الـ mount.
+- بيشتغل لما a أو b يتغيروا.
+- من غير array بيشتغل بعد كل render.
+- الـ cleanup قبل الـ effect الجاي وعند الـ unmount.

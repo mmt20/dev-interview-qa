@@ -1,0 +1,51 @@
+---
+title: Controlled vs Uncontrolled
+summary: >-
+  الـ controlled القيمة في state بتاعة React. الـ uncontrolled الـ DOM هو اللي
+  محتفظ بالقيمة وبنقراها بـ ref.
+seniorInsight: >-
+  الـ controlled بيعمل re-render مع كل ضغطة فيضر الفورم الكبير. استخدم React
+  Hook Form لأداء uncontrolled مع validation ممتاز.
+followUps: []
+translationStatus: complete
+---
+
+الـ controlled القيمة في state بتاعة React. الـ uncontrolled الـ DOM هو اللي محتفظ بالقيمة وبنقراها بـ ref.
+
+## Controlled
+
+```tsx
+function Search() {
+  const [q, setQ] = useState('');
+  return (
+    <>
+      <input value={q} onChange={(e) => setQ(e.target.value)} />
+      <button disabled={!q.trim()}>Search</button>
+    </>
+  );
+}
+```
+
+## Uncontrolled
+
+```tsx
+function Upload() {
+  const fileRef = useRef(null);
+  const submit = () => console.log(fileRef.current.files[0]);
+  return (
+    <>
+      <input type="file" ref={fileRef} />
+      <button onClick={submit}>Send</button>
+    </>
+  );
+}
+```
+
+## مقارنة
+
+|  | Controlled | Uncontrolled |
+| --- | --- | --- |
+| Value lives in | React state | The DOM |
+| Live validation | Easy | Harder |
+| Re-renders per keystroke | Yes | No |
+| Best for | Validation, dependent UI | File inputs, big forms |

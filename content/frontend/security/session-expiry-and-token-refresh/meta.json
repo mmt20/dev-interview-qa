@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-sec-session-expiry-and-token-refresh",
+  "level": "senior",
+  "tags": ["security", "senior", "session", "expiry", "and", "token"],
+  "order": 9,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

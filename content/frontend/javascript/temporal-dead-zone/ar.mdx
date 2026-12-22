@@ -1,0 +1,29 @@
+---
+title: Temporal Dead Zone
+summary: المتغير متعمله hoisting لكن مش متاح لحد سطر التعريف.
+seniorInsight: TDZ سلوك مقصود بيمسك الـ bugs بدري، بعكس var اللي بترجع undefined بصمت.
+followUps: []
+translationStatus: complete
+---
+
+المتغير متعمله hoisting لكن مش متاح لحد سطر التعريف.
+
+## مثال برمجي
+
+```tsx
+console.log(a); // undefined (var)
+console.log(b); // ReferenceError (TDZ)
+
+var a = 1;
+let b = 2;
+```
+
+## الخطوات
+
+- var بتترفع بقيمة undefined.
+- let وconst بتترفع لكن في الـ TDZ لحد سطر التعريف.
+
+## متى تستخدمه
+
+- اكتشاف أخطاء الاستخدام قبل التعريف بدري.
+- ليه بنستخدم const ثم let ولا نستخدم var.

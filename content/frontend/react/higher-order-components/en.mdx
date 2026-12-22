@@ -1,0 +1,35 @@
+---
+title: Higher Order Components
+summary: >-
+  A higher order component is a function that takes a component and returns a
+  new component with added behavior.
+seniorInsight: >-
+  HOCs cause wrapper hell, hide where props come from and can clash on prop
+  names. Custom hooks and composition are usually cleaner.
+followUps: []
+---
+
+A higher order component is a function that takes a component and returns a new component with added behavior.
+
+## HOC
+
+```tsx
+const withAuth = (Component) => function Guarded(props) {
+  const { user } = useAuth();
+  return user ? <Component {...props} user={user} /> : <Login />;
+};
+
+const Dashboard = withAuth(function Dashboard({ user }) {
+  return <h1>Welcome {user.name}</h1>;
+});
+```
+
+## The same with a custom hook
+
+```tsx
+function Dashboard() {
+  const { user } = useAuth();
+  if (!user) return <Login />;
+  return <h1>Welcome {user.name}</h1>;
+}
+```

@@ -1,0 +1,40 @@
+---
+title: .ts vs .d.ts
+summary: >-
+  .ts files contain executable code and types. .d.ts files contain type
+  declarations only, with no implementation, and emit no JavaScript.
+seniorInsight: >-
+  Hand-written .d.ts files can drift from the real code. For your own libraries
+  let TypeScript generate them with declaration: true.
+followUps: []
+---
+
+.ts files contain executable code and types. .d.ts files contain type declarations only, with no implementation, and emit no JavaScript.
+
+## .ts: code and types
+
+```tsx
+// math.ts
+export function add(a: number, b: number): number {
+  return a + b;
+}
+```
+
+## .d.ts: declarations only
+
+```tsx
+// global.d.ts
+declare module '*.svg' {
+  const src: string;
+  export default src;
+}
+
+interface Window {
+  analytics: { track(event: string): void };
+}
+```
+
+## When to use
+
+- @types/* packages for JavaScript libraries.
+- global.d.ts for window properties, env variables and asset modules.

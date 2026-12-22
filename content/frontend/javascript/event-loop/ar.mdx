@@ -1,0 +1,37 @@
+---
+title: Event Loop
+summary: >-
+  JavaScript بتنفذ كود واحد في الوقت، والـ event loop بترجع الـ callbacks للـ
+  stack لما تفضى.
+seniorInsight: >-
+  microtasks المتكررة بلا نهاية بتمنع الـ rendering. الترتيب: sync ثم كل الـ
+  microtasks ثم macrotask واحدة ثم render.
+followUps: []
+translationStatus: complete
+---
+
+JavaScript بتنفذ كود واحد في الوقت، والـ event loop بترجع الـ callbacks للـ stack لما تفضى.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## مثال برمجي
+
+```tsx
+console.log(1);
+setTimeout(() => console.log(2), 0);
+Promise.resolve().then(() => console.log(3));
+console.log(4);
+// 1 4 3 2
+```
+
+## الخطوات
+
+- 1 و 4 sync فينفذوا أولًا.
+- 3 microtask (Promise) فيشتغل قبل أي macrotask.
+- 2 macrotask (setTimeout) فيشتغل آخر حاجة.
+
+## متى تستخدمه
+
+- تجنب تجميد الـ UI مع الـ loops التقيلة.
+- قسّم الشغل لأجزاء بـ setTimeout أو requestIdleCallback.
+- انقل الشغل التقيل لـ Web Workers.

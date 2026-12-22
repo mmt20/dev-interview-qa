@@ -1,0 +1,60 @@
+---
+title: 'State architecture: server, client, URL and form state'
+summary: >-
+  تعامل مع الـ state حسب مصدرها: server state (بيانات بعيدة مخزنة) وclient UI
+  state (menus واختيارات) وURL state (فلاتر وصفحة وtab) وform state. كل نوع له
+  أداة مناسبة، ووضع كل حاجة في store عالمي واحد هو الغلطة الشائعة.
+seniorInsight: >-
+  الـ server state هي cache مش مصدر حقيقة بتملكه. خلّي الـ state قريبة جدًا من
+  مكان استخدامها، واحسب القيم بدل ما تخزنها، وارفعها أو حطها في store لما كام
+  component بعيد يحتاجوها بس.
+followUps:
+  - ليه منحطش البيانات اللي بنجيبها في Redux؟
+  - امتى الـ state تبقى في الـ URL؟
+  - إزاي تتجنب prop drilling من غير store عالمي؟
+translationStatus: complete
+---
+
+تعامل مع الـ state حسب مصدرها: server state (بيانات بعيدة مخزنة) وclient UI state (menus واختيارات) وURL state (فلاتر وصفحة وtab) وform state. كل نوع له أداة مناسبة، ووضع كل حاجة في store عالمي واحد هو الغلطة الشائعة.
+
+## URL state drives the server-state query
+
+```tsx
+// filters live in the URL: shareable, bookmarkable, survive refresh and the back button
+function ProductList() {
+  const [params, setParams] = useSearchParams();
+  const category = params.get('category') ?? 'all';
+  const page = Number(params.get('page') ?? 1);
+
+  const { data } = useQuery({
+    queryKey: ['products', category, page],           // server state keyed by the URL state
+    queryFn: () => fetchProducts({ category, page }),
+  });
+
+  return <Filters value={category} onChange={(c) => setParams({ category: c, page: 1 })} />;
+}
+```
+
+## Small client store, local form state
+
+```tsx
+// client UI state only: a tiny store, selectors prevent extra renders
+const useUi = create((set) => ({
+  sidebarOpen: false,
+  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+}));
+
+const sidebarOpen = useUi((s) => s.sidebarOpen);
+
+// form state stays local to the form, never in the global store
+const { register, handleSubmit } = useForm();
+```
+
+## مقارنة
+
+| Kind | Examples | Tool |
+| --- | --- | --- |
+| Server state | Products, user profile | TanStack Query or SWR |
+| URL state | Filters, page, tab | Router search params |
+| Client UI state | Modal open, theme | useState, Context, Zustand |
+| Form state | Inputs and errors | React Hook Form or local state |

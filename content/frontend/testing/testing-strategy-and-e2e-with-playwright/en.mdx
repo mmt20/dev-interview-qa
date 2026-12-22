@@ -1,0 +1,61 @@
+---
+title: Testing strategy and E2E with Playwright
+summary: >-
+  A testing strategy balances many fast unit tests, a solid layer of integration
+  tests, and a few E2E tests that cover critical user journeys in a real
+  browser. The goal is confidence per minute of CI time, not a coverage number.
+seniorInsight: >-
+  E2E tests are expensive and prone to flakiness, so cover only critical
+  journeys (sign in, checkout). Use role-based locators, auto-waiting assertions
+  and traces instead of sleeps.
+followUps:
+  - How do you deal with flaky tests?
+  - Where does visual regression testing fit?
+  - Which tests run on every pull request and which run nightly?
+---
+
+A testing strategy balances many fast unit tests, a solid layer of integration tests, and a few E2E tests that cover critical user journeys in a real browser. The goal is confidence per minute of CI time, not a coverage number.
+
+## A critical-path E2E test
+
+```tsx
+import { test, expect } from '@playwright/test';
+
+test('user can sign in and see the dashboard', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill('ali@example.com');
+  await page.getByLabel('Password').fill('correct-horse');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page).toHaveURL('/dashboard');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+});
+```
+
+## Stable E2E: config, saved auth, controlled network
+
+```tsx
+// playwright.config.ts
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,
+  use: { baseURL: 'http://localhost:3000', trace: 'on-first-retry' },
+  webServer: { command: 'npm run build && npm start', url: 'http://localhost:3000' },
+});
+
+// reuse a saved login instead of signing in through the UI in every test
+test.use({ storageState: 'playwright/.auth/user.json' });
+
+test('shows an error when the API fails', async ({ page }) => {
+  await page.route('**/api/orders', (route) => route.fulfill({ status: 500 }));
+  await page.goto('/orders');
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+});
+```
+
+## Comparison
+
+| Layer | How many | Speed | Catches |
+| --- | --- | --- | --- |
+| Unit | Many | Milliseconds | Logic bugs in functions and hooks |
+| Integration | Some | Seconds | Component and API wiring |
+| E2E | Few | Slowest | Broken user journeys and deployment problems |

@@ -1,0 +1,36 @@
+---
+title: localStorage vs sessionStorage vs Cookies
+summary: >-
+  All three store data in the browser, but they differ in lifetime, size,
+  whether they are sent to the server, and whether JavaScript can read them.
+seniorInsight: >-
+  localStorage and sessionStorage are synchronous and exposed to XSS. Cookies
+  add header size to every request and are exposed to CSRF, so use SameSite.
+followUps: []
+---
+
+All three store data in the browser, but they differ in lifetime, size, whether they are sent to the server, and whether JavaScript can read them.
+
+## Using each one
+
+```tsx
+localStorage.setItem('theme', 'dark');       // persists after closing the browser
+sessionStorage.setItem('wizardStep', '2');   // cleared when the tab closes
+document.cookie = 'lang=ar; Max-Age=31536000; Path=/; SameSite=Lax'; // sent to the server
+```
+
+## Server-set auth cookie (JavaScript cannot read it)
+
+```tsx
+Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800
+```
+
+## Comparison
+
+|  | localStorage | sessionStorage | Cookies |
+| --- | --- | --- | --- |
+| Lifetime | Until cleared | Until the tab closes | Until expires |
+| Size | About 5MB | About 5MB | About 4KB |
+| Sent with requests | No | No | Yes, automatically |
+| JS access | Yes | Yes | No if HttpOnly |
+| Available in SSR | No | No | Yes |

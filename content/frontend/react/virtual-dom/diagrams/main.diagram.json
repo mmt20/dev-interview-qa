@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "virtual-dom",
+  "title": {
+    "en": "Virtual DOM",
+    "ar": "Virtual DOM"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Virtual DOM",
+    "ar": "مخطط تفاعلي لـ Virtual DOM"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "State changes",
+            "ar": "تغير الـ state"
+          },
+          "explanation": {
+            "en": "setState schedules a new render.",
+            "ar": "setState بتجدول render جديد."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "New virtual tree",
+            "ar": "Virtual tree جديد"
+          },
+          "explanation": {
+            "en": "React calls your component and builds a new element tree.",
+            "ar": "React بينادي الـ component ويبني element tree جديد."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Diff",
+            "ar": "المقارنة"
+          },
+          "explanation": {
+            "en": "It compares the new tree with the previous one (reconciliation).",
+            "ar": "بيقارن الجديد بالقديم (reconciliation)."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "Patch DOM",
+            "ar": "تحديث الـ DOM"
+          },
+          "explanation": {
+            "en": "Only the changed nodes are updated in the real DOM.",
+            "ar": "الـ nodes اللي اتغيرت فقط بتتحدث."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 176
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "node-1",
+        "x": 150,
+        "y": 8,
+        "w": 140,
+        "h": 26,
+        "rx": 8,
+        "label": "setState()",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-2",
+        "d": "M220 34 V60",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "connector",
+        "id": "conn-3",
+        "d": "M70 84 V98 M42 98 H98 M42 98 V112 M98 98 V112"
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 40,
+        "y": 60,
+        "w": 60,
+        "h": 24,
+        "rx": 8,
+        "label": "ul",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "node-5",
+        "x": 18,
+        "y": 112,
+        "w": 48,
+        "h": 24,
+        "rx": 8,
+        "label": "li",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "node-6",
+        "x": 74,
+        "y": 112,
+        "w": 48,
+        "h": 24,
+        "rx": 8,
+        "label": "li",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "connector",
+        "id": "conn-7",
+        "d": "M220 84 V98 M192 98 H248 M192 98 V112 M248 98 V112"
+      },
+      {
+        "kind": "node",
+        "id": "node-8",
+        "x": 190,
+        "y": 60,
+        "w": 60,
+        "h": 24,
+        "rx": 8,
+        "label": "ul",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [1, 2]
+      },
+      {
+        "kind": "node",
+        "id": "node-9",
+        "x": 168,
+        "y": 112,
+        "w": 48,
+        "h": 24,
+        "rx": 8,
+        "label": "li",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [1, 2]
+      },
+      {
+        "kind": "node",
+        "id": "node-10",
+        "x": 224,
+        "y": 112,
+        "w": 48,
+        "h": 24,
+        "rx": 8,
+        "label": "li*",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [1, 2]
+      },
+      {
+        "kind": "connector",
+        "id": "conn-11",
+        "d": "M370 84 V98 M342 98 H398 M342 98 V112 M398 98 V112"
+      },
+      {
+        "kind": "node",
+        "id": "node-12",
+        "x": 340,
+        "y": 60,
+        "w": 60,
+        "h": 24,
+        "rx": 8,
+        "label": "ul",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "node-13",
+        "x": 318,
+        "y": 112,
+        "w": 48,
+        "h": 24,
+        "rx": 8,
+        "label": "li",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "node-14",
+        "x": 374,
+        "y": 112,
+        "w": 48,
+        "h": 24,
+        "rx": 8,
+        "label": "li*",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-15",
+        "d": "M100 72 H190",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "label-16",
+        "x": 145,
+        "y": 64,
+        "text": "diff",
+        "anchor": "middle"
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-17",
+        "d": "M250 72 H340",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "label",
+        "id": "label-18",
+        "x": 295,
+        "y": 64,
+        "text": "patch",
+        "anchor": "middle"
+      },
+      {
+        "kind": "label",
+        "id": "label-19",
+        "x": 70,
+        "y": 160,
+        "text": "old tree",
+        "anchor": "middle"
+      },
+      {
+        "kind": "label",
+        "id": "label-20",
+        "x": 220,
+        "y": 160,
+        "text": "new tree",
+        "anchor": "middle"
+      },
+      {
+        "kind": "label",
+        "id": "label-21",
+        "x": 370,
+        "y": 160,
+        "text": "real DOM",
+        "anchor": "middle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+---
+title: '== vs === and type coercion'
+summary: >-
+  === compares value and type. == converts the types first (type coercion) and
+  then compares, which produces surprising results.
+seniorInsight: >-
+  Default to === everywhere and enforce it with the ESLint eqeqeq rule. Know the
+  coercion rules because interviewers ask about them.
+followUps:
+  - Why is NaN not equal to itself?
+  - 'What does typeof null return, and why?'
+  - How is Object.is different from ===?
+---
+
+=== compares value and type. == converts the types first (type coercion) and then compares, which produces surprising results.
+
+## Code Example
+
+```tsx
+0 == false;         // true
+'' == 0;            // true
+'1' == 1;           // true
+null == undefined;  // true
+[] == false;        // true
+
+0 === false;        // false
+'1' === 1;          // false
+null === undefined; // false
+NaN === NaN;        // false (use Number.isNaN)
+```
+
+## Safe patterns
+
+```tsx
+if (value === null || value === undefined) { /* explicit */ }
+if (value == null) { /* the one commonly accepted use of == */ }
+
+Number.isNaN(x);      // reliable NaN check
+Object.is(NaN, NaN);  // true
+```

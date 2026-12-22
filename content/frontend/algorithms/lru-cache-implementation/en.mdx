@@ -1,0 +1,77 @@
+---
+title: LRU cache implementation
+summary: >-
+  An LRU (least recently used) cache holds a fixed number of entries and evicts
+  the entry that has gone unused the longest. With a Map, which keeps insertion
+  order, both get and put run in O(1).
+seniorInsight: >-
+  The Map version is idiomatic JavaScript. The textbook version uses a hash map
+  plus a doubly linked list and has the same O(1) cost. Mention TTL,
+  memory-based limits, and where LRU appears in frontends: query caches, image
+  caches and bounded memoization.
+followUps:
+  - How would you implement it without relying on Map order?
+  - How would you add a time-to-live to entries?
+  - 'LRU or LFU: when is each better?'
+---
+
+An LRU (least recently used) cache holds a fixed number of entries and evicts the entry that has gone unused the longest. With a Map, which keeps insertion order, both get and put run in O(1).
+
+## LRU cache with a Map
+
+```tsx
+class LRUCache {
+  constructor(limit) {
+    this.limit = limit;
+    this.map = new Map();            // insertion order = recency order
+  }
+
+  get(key) {
+    if (!this.map.has(key)) return undefined;
+    const value = this.map.get(key);
+    this.map.delete(key);            // move to the most recent position
+    this.map.set(key, value);
+    return value;
+  }
+
+  put(key, value) {
+    if (this.map.has(key)) this.map.delete(key);
+    this.map.set(key, value);
+    if (this.map.size > this.limit) {
+      const oldest = this.map.keys().next().value;   // least recently used
+      this.map.delete(oldest);
+    }
+  }
+}
+```
+
+## Usage and a bounded memoize
+
+```tsx
+const cache = new LRUCache(2);
+cache.put('a', 1);
+cache.put('b', 2);
+cache.get('a');        // 1, and 'a' is now the most recent
+cache.put('c', 3);     // evicts 'b'
+cache.get('b');        // undefined
+
+// Practical use: bound the memory of a memoized function
+function memoizeLRU(fn, limit = 100) {
+  const cache = new LRUCache(limit);
+  return (arg) => {
+    const hit = cache.get(arg);
+    if (hit !== undefined) return hit;
+    const result = fn(arg);
+    cache.put(arg, result);
+    return result;
+  };
+}
+```
+
+## Comparison
+
+| Operation | Time | Why |
+| --- | --- | --- |
+| get | O(1) | Map lookup, then delete and re-insert |
+| put | O(1) | Map set, and delete the first key when full |
+| Memory | O(limit) | Never holds more than limit entries |

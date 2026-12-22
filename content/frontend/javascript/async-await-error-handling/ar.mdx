@@ -1,0 +1,60 @@
+---
+title: async/await error handling
+summary: >-
+  استخدم try/catch حوالين await عشان تتعامل مع الـ promises المرفوضة. الـ fetch
+  بتترفض بس لما الشبكة تفشل، ففحص response.ok عليك. عالج كل خطأ في مستوى تقدر
+  تعمل فيه حاجة مفيدة.
+seniorInsight: >-
+  عالج الأخطاء في مكان تقدر تعرض فيه حاجة مفيدة: retry أو fallback أو رسالة. في
+  React ادمجها مع error boundaries لأخطاء الـ render ومكتبة البيانات لأخطاء
+  الطلبات.
+followUps:
+  - ليه fetch مبتترفضش مع 404؟
+  - Promise.all ولا allSettled للطلبات المستقلة؟
+  - الأخطاء تتعالج فين في تطبيق React؟
+translationStatus: complete
+---
+
+استخدم try/catch حوالين await عشان تتعامل مع الـ promises المرفوضة. الـ fetch بتترفض بس لما الشبكة تفشل، ففحص response.ok عليك. عالج كل خطأ في مستوى تقدر تعمل فيه حاجة مفيدة.
+
+## try, catch, finally with fetch
+
+```tsx
+async function getUser(id) {
+  try {
+    const res = await fetch('/api/users/' + id);
+    if (!res.ok) throw new Error('Request failed with status ' + res.status);  // fetch does not reject on 404 or 500
+    return await res.json();
+  } catch (err) {
+    console.error('getUser failed', err);
+    throw err;                       // rethrow so the caller can react
+  } finally {
+    hideSpinner();                   // always runs
+  }
+}
+```
+
+## allSettled and unhandled rejections
+
+```tsx
+const results = await Promise.allSettled([getUser(1), getPosts(1), getComments(1)]);
+results.forEach((r) => {
+  if (r.status === 'fulfilled') render(r.value);
+  else showError(r.reason);          // one failure does not break the others
+});
+
+// A missing await creates an unhandled rejection
+async function save() {
+  saveToServer();                    // bug: not awaited, errors escape the try/catch
+  await saveToServer();              // correct
+}
+
+window.addEventListener('unhandledrejection', (e) => report(e.reason));
+```
+
+## الأخطاء الشائعة
+
+- نسيان await فالأخطاء بتهرب من try/catch.
+- افتراض إن fetch بتترفض مع 404 أو 500.
+- catch فاضي بيبلع الخطأ.
+- catch في كل مكان بدل مكان الـ recovery.

@@ -1,0 +1,51 @@
+---
+title: Keyboard navigation and focus order
+summary: >-
+  Every interactive element must be reachable and usable with the keyboard
+  alone, in a logical order, with a visible focus indicator. Native elements
+  such as button, a and input give you this for free.
+seniorInsight: >-
+  Unplug your mouse and test every flow: this finds most keyboard bugs in
+  minutes. A custom control needs role, tabindex, key handling and state
+  attributes, which is why a native element is almost always cheaper.
+followUps:
+  - Why avoid positive tabindex values?
+  - What is a keyboard trap?
+  - 'tabindex 0 or -1: when do you use each?'
+---
+
+Every interactive element must be reachable and usable with the keyboard alone, in a logical order, with a visible focus indicator. Native elements such as button, a and input give you this for free.
+
+## Native element or custom control
+
+```tsx
+<!-- Good: native elements are focusable and respond to Enter and Space -->
+<button type="button" onclick="save()">Save</button>
+<a href="/settings">Settings</a>
+
+<!-- Bad: not focusable, no keyboard support -->
+<div class="btn" onclick="save()">Save</div>
+
+<!-- If you must build a custom control, add role, tabindex and key handling -->
+<div role="button" tabindex="0" onclick="save()"
+     onkeydown="if (event.key === 'Enter' || event.key === ' ') save()">Save</div>
+```
+
+## Visible focus and a skip link
+
+```css
+/* never remove the focus outline without a replacement */
+:focus-visible { outline: 2px solid #0070f3; outline-offset: 2px; }
+
+/* skip link: the first focusable element on the page */
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 8px; top: 8px; }
+```
+
+## Checklist
+
+- Tab order follows the visual order: avoid positive tabindex values.
+- tabindex 0 adds an element to the order; -1 makes it focusable by script only.
+- Always show a visible focus indicator.
+- Provide a skip link and avoid keyboard traps.
+- Use arrow keys inside composite widgets such as tabs and menus.

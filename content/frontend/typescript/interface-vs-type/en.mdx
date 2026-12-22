@@ -1,0 +1,53 @@
+---
+title: Interface vs Type
+summary: >-
+  Both describe the shape of data in TypeScript. Interfaces are open
+  (declaration merging) and best for object shapes. Type aliases can also
+  express unions, intersections, mapped and conditional types.
+seniorInsight: >-
+  The performance difference is negligible. Pick one convention for the team.
+  Accidental declaration merging can cause surprising shape changes.
+followUps: []
+---
+
+Both describe the shape of data in TypeScript. Interfaces are open (declaration merging) and best for object shapes. Type aliases can also express unions, intersections, mapped and conditional types.
+
+## Interface
+
+```tsx
+interface User {
+  id: string;
+  name: string;
+}
+
+interface Admin extends User {
+  permissions: string[];
+}
+
+// declaration merging
+interface User {
+  email: string;
+}
+```
+
+## Type alias
+
+```tsx
+type Status = 'idle' | 'loading' | 'error';
+
+type ApiResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
+
+type AdminUser = User & { permissions: string[] };
+```
+
+## Comparison
+
+| Feature | interface | type |
+| --- | --- | --- |
+| Object shapes | Yes | Yes |
+| Extending | extends | & (intersection) |
+| Declaration merging | Yes | No |
+| Unions, mapped, conditional | No | Yes |
+| Best for | Public object shapes, props | Unions and utility types |

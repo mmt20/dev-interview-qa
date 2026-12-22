@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-rt-websockets-vs-sse-and-reconnection",
+  "level": "senior",
+  "tags": ["real-time", "senior", "websockets", "vs", "sse", "and"],
+  "order": 1,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,64 @@
+---
+title: Design an infinite scroll feed
+summary: >-
+  Design a feed that loads more items as the user scrolls: cursor pagination, an
+  IntersectionObserver sentinel, virtualization for memory, cancellation, and
+  clear loading, empty and error states.
+seniorInsight: >-
+  Infinite scroll hurts keyboard users, the footer and the back button. State
+  the trade-offs and consider pagination or a Load more button when users need
+  to find things again.
+followUps:
+  - Why cursor over offset pagination?
+  - How do you handle new posts arriving at the top?
+  - How do you test this behavior?
+---
+
+Design a feed that loads more items as the user scrolls: cursor pagination, an IntersectionObserver sentinel, virtualization for memory, cancellation, and clear loading, empty and error states.
+
+## Data layer: cursor pagination
+
+```tsx
+function useInfiniteFeed() {
+  return useInfiniteQuery({
+    queryKey: ['feed'],
+    queryFn: ({ pageParam }) =>
+      fetch('/api/feed?cursor=' + (pageParam ?? '')).then((r) => r.json()),
+    initialPageParam: null,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+```
+
+## UI layer: sentinel with IntersectionObserver
+
+```tsx
+function Feed() {
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteFeed();
+  const sentinel = useRef(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
+    }, { rootMargin: '400px' });
+    io.observe(sentinel.current);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const items = data?.pages.flatMap((p) => p.items) ?? [];
+  return (
+    <>
+      {items.map((item) => <Post key={item.id} {...item} />)}
+      <div ref={sentinel} />
+    </>
+  );
+}
+```
+
+## Design decisions
+
+- Use cursor pagination, not offset: stable when new items are inserted.
+- Virtualize long lists to keep DOM size and memory flat.
+- Restore scroll position when the user navigates back.
+- Deduplicate by id and offer a Load more button plus aria-live status for accessibility.
+- Handle errors with retry and cancel stale requests.

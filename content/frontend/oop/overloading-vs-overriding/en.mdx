@@ -1,0 +1,48 @@
+---
+title: Overloading vs Overriding
+summary: >-
+  Overloading is one function name with several signatures (TypeScript only).
+  Overriding is a subclass redefining a method inherited from its parent.
+seniorInsight: >-
+  Overloads add typing complexity; a union type or generic is often simpler.
+  Overriding couples the subclass to parent internals, so call super when you
+  only need to extend.
+followUps: []
+---
+
+Overloading is one function name with several signatures (TypeScript only). Overriding is a subclass redefining a method inherited from its parent.
+
+## Overloading (TypeScript)
+
+```tsx
+function format(value: string): string;
+function format(value: number, digits: number): string;
+function format(value: string | number, digits = 0): string {
+  return typeof value === 'string' ? value.trim() : value.toFixed(digits);
+}
+
+format('  hi ');      // 'hi'
+format(3.14159, 2);  // '3.14'
+```
+
+## Overriding
+
+```tsx
+class Logger {
+  log(msg) { console.log(msg); }
+}
+
+class TimestampLogger extends Logger {
+  log(msg) {
+    super.log('[' + new Date().toISOString() + '] ' + msg); // extend, not replace
+  }
+}
+```
+
+## Comparison
+
+|  | Overloading | Overriding |
+| --- | --- | --- |
+| Meaning | Same name, different signatures | Subclass redefines a parent method |
+| Resolved | At compile time | At runtime |
+| JavaScript | Not supported (TypeScript only) | Supported |

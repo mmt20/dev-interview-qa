@@ -1,0 +1,58 @@
+---
+title: Middleware
+summary: >-
+  Middleware is code that runs before a request is completed, defined in
+  middleware.ts and executed on the edge runtime. It can redirect, rewrite, or
+  modify headers.
+seniorInsight: >-
+  It runs on every matching request, so keep it light with no heavy database
+  calls and always set config.matcher. Never rely on it as your only security
+  layer.
+followUps: []
+---
+
+Middleware is code that runs before a request is completed, defined in middleware.ts and executed on the edge runtime. It can redirect, rewrite, or modify headers.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Auth redirect and security header
+
+```tsx
+// middleware.ts
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export function middleware(req: NextRequest) {
+  const token = req.cookies.get('session')?.value;
+  if (!token) return NextResponse.redirect(new URL('/login', req.url));
+
+  const res = NextResponse.next();
+  res.headers.set('x-frame-options', 'DENY');
+  return res;
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/account/:path*'],
+};
+```
+
+## i18n redirect
+
+```tsx
+export function middleware(req: NextRequest) {
+  const lang = req.headers.get('accept-language')?.startsWith('ar') ? 'ar' : 'en';
+  const url = req.nextUrl.clone();
+
+  if (!url.pathname.startsWith('/' + lang)) {
+    url.pathname = '/' + lang + url.pathname;
+    return NextResponse.redirect(url);
+  }
+}
+```
+
+## When to use
+
+- Auth redirects.
+- i18n routing.
+- A/B testing with rewrites.
+- Security headers.

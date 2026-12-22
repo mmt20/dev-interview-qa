@@ -1,0 +1,42 @@
+---
+title: Forms
+summary: >-
+  For small forms use controlled inputs. For larger forms use React Hook Form,
+  which keeps inputs uncontrolled, with a Zod schema for validation.
+seniorInsight: >-
+  Client validation is for UX only; the server must validate again. Use
+  Controller for controlled UI library inputs.
+followUps: []
+---
+
+For small forms use controlled inputs. For larger forms use React Hook Form, which keeps inputs uncontrolled, with a Zod schema for validation.
+
+## Code Example
+
+```tsx
+const schema = z.object({
+  email: z.string().email('Invalid email'),
+  password: z.string().min(8, 'At least 8 characters'),
+});
+
+function LoginForm() {
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(schema),
+  });
+
+  return (
+    <form onSubmit={handleSubmit((data) => login(data))}>
+      <input {...register('email')} />
+      {errors.email && <p>{errors.email.message}</p>}
+      <input type="password" {...register('password')} />
+      {errors.password && <p>{errors.password.message}</p>}
+      <button type="submit">Login</button>
+    </form>
+  );
+}
+```
+
+## When to use
+
+- The same Zod schema can be shared with the backend or a Server Action.
+- Dynamic field arrays with useFieldArray.

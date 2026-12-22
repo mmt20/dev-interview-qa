@@ -1,0 +1,60 @@
+---
+title: 'map, filter and reduce'
+summary: >-
+  الـ map بتحول كل عنصر، الـ filter بتفضل العناصر اللي تنجح في شرط، الـ reduce
+  بيطوي الـ array لقيمة واحدة. بترجع قيم جديدة ومبتعدلش الـ array الأصلية.
+seniorInsight: >-
+  فضّلها على الـ loops اليدوية للوضوح، لكن سلسلة كتير منها بتلف على الـ array
+  أكتر من مرة: للقوائم الضخمة استخدم loop واحد أو reduce. متستخدمش map للـ side
+  effects بس.
+followUps:
+  - إيه الفرق بين map وforEach؟
+  - إزاي تنفذ map باستخدام reduce؟
+  - هل filter بتعدل الـ array الأصلية؟
+translationStatus: complete
+---
+
+الـ map بتحول كل عنصر، الـ filter بتفضل العناصر اللي تنجح في شرط، الـ reduce بيطوي الـ array لقيمة واحدة. بترجع قيم جديدة ومبتعدلش الـ array الأصلية.
+
+## The three methods on product data
+
+```tsx
+const products = [
+  { name: 'Keyboard', price: 50, inStock: true },
+  { name: 'Mouse', price: 20, inStock: false },
+  { name: 'Monitor', price: 200, inStock: true },
+];
+
+const names = products.map((p) => p.name);                      // ['Keyboard', 'Mouse', 'Monitor']
+const available = products.filter((p) => p.inStock);            // 2 items
+const total = available.reduce((sum, p) => sum + p.price, 0);   // 250
+```
+
+## Group by, chaining and a pitfall
+
+```tsx
+// group items by a key with reduce
+const byStock = products.reduce((acc, p) => {
+  const key = p.inStock ? 'inStock' : 'outOfStock';
+  (acc[key] ||= []).push(p.name);
+  return acc;
+}, {});
+// { inStock: ['Keyboard', 'Monitor'], outOfStock: ['Mouse'] }
+
+// chaining
+const cheapNames = products.filter((p) => p.price < 100).map((p) => p.name);
+
+// pitfall: reduce on an empty array without an initial value
+[].reduce((a, b) => a + b);       // TypeError
+```
+
+## مقارنة
+
+| Method | Returns | Use when |
+| --- | --- | --- |
+| map | New array, same length | Transform every item |
+| filter | New, shorter array | Select items |
+| reduce | Any single value | Aggregate or group |
+| find | First match or undefined | Look up one item |
+| some / every | Boolean | Check a condition |
+| forEach | undefined | Side effects only |

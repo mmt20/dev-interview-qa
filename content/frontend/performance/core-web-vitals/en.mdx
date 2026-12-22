@@ -1,0 +1,50 @@
+---
+title: Core Web Vitals
+summary: >-
+  Core Web Vitals are three user-centric metrics measured on real users at the
+  75th percentile: LCP (loading, aim for under 2.5s), INP (responsiveness, under
+  200ms) and CLS (visual stability, under 0.1).
+seniorInsight: >-
+  Lab tools like Lighthouse find problems; field data (CrUX, RUM) decides
+  whether you pass. Optimize the metric that fails for real users first.
+followUps:
+  - Why did INP replace FID?
+  - What causes CLS from web fonts?
+  - How would you monitor these in production?
+---
+
+Core Web Vitals are three user-centric metrics measured on real users at the 75th percentile: LCP (loading, aim for under 2.5s), INP (responsiveness, under 200ms) and CLS (visual stability, under 0.1).
+
+## LCP and CLS fixes
+
+```css
+/* CLS: reserve space so content does not jump */
+.ad-slot { aspect-ratio: 16 / 9; }
+img, video { width: 100%; height: auto; }   /* with width and height attributes in HTML */
+
+/* LCP: avoid hiding the hero behind late-loading fonts or scripts */
+@font-face { font-family: 'Brand'; src: url(brand.woff2) format('woff2'); font-display: swap; }
+```
+
+## INP and field measurement
+
+```tsx
+// INP: give immediate feedback, then yield before heavy work
+button.addEventListener('click', async () => {
+  showSpinner();                                  // fast visual response
+  await new Promise((r) => setTimeout(r, 0));     // let the browser paint
+  heavyWork();
+});
+
+// Measure real users
+import { onLCP, onINP, onCLS } from 'web-vitals';
+onLCP(console.log); onINP(console.log); onCLS(console.log);
+```
+
+## Comparison
+
+| Metric | Measures | Good | Common fixes |
+| --- | --- | --- | --- |
+| LCP | Loading | 2.5s or less | Prioritize the hero image, CDN, fewer render-blocking resources |
+| INP | Responsiveness | 200ms or less | Split long tasks, ship less JS, useTransition |
+| CLS | Visual stability | 0.1 or less | width and height on media, reserve space, font-display |

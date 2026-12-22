@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "authentication-vs-authorization",
+  "title": {
+    "en": "Authentication vs Authorization",
+    "ar": "Authentication vs Authorization"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Authentication vs Authorization",
+    "ar": "مخطط تفاعلي لـ Authentication vs Authorization"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Request with credentials",
+            "ar": "request بالـ credentials"
+          },
+          "explanation": {
+            "en": "The client sends a session cookie or token with the request.",
+            "ar": "الـ client بيبعت session cookie أو token مع الـ request."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "Authentication",
+            "ar": "Authentication"
+          },
+          "explanation": {
+            "en": "Who are you? If the token is missing or invalid the server answers 401.",
+            "ar": "إنت مين؟ لو الـ token مش موجود أو غلط السيرفر بيرد 401."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Authorization",
+            "ar": "Authorization"
+          },
+          "explanation": {
+            "en": "May you do this? If your role lacks permission the server answers 403.",
+            "ar": "مسموحلك تعمل ده؟ لو الـ role مش معاه صلاحية السيرفر بيرد 403."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "Resource returned",
+            "ar": "الـ resource بيرجع"
+          },
+          "explanation": {
+            "en": "Only after both checks pass does the server return 200 and the data.",
+            "ar": "بعد ما الفحصين ينجحوا بس السيرفر بيرجع 200 والبيانات."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 120
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "node-1",
+        "x": 8,
+        "y": 34,
+        "w": 72,
+        "h": 40,
+        "rx": 8,
+        "label": "Client",
+        "tone": "c1",
+        "mono": false,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-2",
+        "x": 110,
+        "y": 34,
+        "w": 110,
+        "h": 40,
+        "rx": 8,
+        "label": "Authenticate",
+        "tone": "c3",
+        "mono": false,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 250,
+        "y": 34,
+        "w": 110,
+        "h": 40,
+        "rx": 8,
+        "label": "Authorize",
+        "tone": "c4",
+        "mono": false,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 392,
+        "y": 34,
+        "w": 40,
+        "h": 40,
+        "rx": 8,
+        "label": "200",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-5",
+        "d": "M80 54 H110",
+        "animateDot": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-6",
+        "d": "M220 54 H250",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-7",
+        "d": "M360 54 H392",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "label",
+        "id": "label-8",
+        "x": 165,
+        "y": 96,
+        "text": "401 if unknown",
+        "anchor": "middle"
+      },
+      {
+        "kind": "label",
+        "id": "label-9",
+        "x": 305,
+        "y": 96,
+        "text": "403 if not allowed",
+        "anchor": "middle"
+      }
+    ]
+  }
+}

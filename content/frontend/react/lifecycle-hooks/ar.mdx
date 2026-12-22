@@ -1,0 +1,42 @@
+---
+title: Lifecycle Hooks
+summary: >-
+  الـ lifecycle هي لحظات الـ mount والـ update والـ unmount. في الـ function
+  components بنغطيهم كلهم بـ useEffect.
+seniorInsight: >-
+  الـ effects مزامنة مع الـ state مش lifecycle. التفكير بالـ lifecycle بيعمل
+  dependencies قديمة. والـ Strict Mode بيشغلها مرتين في الـ dev.
+followUps: []
+translationStatus: complete
+---
+
+الـ lifecycle هي لحظات الـ mount والـ update والـ unmount. في الـ function components بنغطيهم كلهم بـ useEffect.
+
+## Class lifecycle
+
+```tsx
+class Timer extends React.Component {
+  componentDidMount() { this.id = setInterval(this.tick, 1000); }
+  componentDidUpdate(prev) {
+    if (prev.step !== this.props.step) this.reset();
+  }
+  componentWillUnmount() { clearInterval(this.id); }
+}
+```
+
+## The same with useEffect
+
+```tsx
+function Timer({ step }) {
+  useEffect(() => {
+    const id = setInterval(tick, 1000);   // mount
+    return () => clearInterval(id);       // unmount / before re-run
+  }, [step]);                             // update when step changes
+}
+```
+
+## الربط والمقارنة
+
+- يساوي useEffect بـ [].
+- يساوي useEffect بالـ dependencies.
+- يساوي الـ cleanup function.

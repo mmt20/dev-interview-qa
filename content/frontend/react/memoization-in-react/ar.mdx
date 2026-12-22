@@ -1,0 +1,39 @@
+---
+title: Memoization in React
+summary: >-
+  React.memo بيمنع إعادة render الـ component لو الـ props ما اتغيرتش. useMemo
+  بيحفظ قيمة وuseCallback بيحفظ دالة عشان الـ props تفضل ثابتة.
+seniorInsight: >-
+  الـ memoization ليه تكلفة وممكن ميفيدش لو الـ props بتتغير كل مرة. قِس بالـ
+  Profiler أولًا، وReact Compiler بيعملها تلقائيًا.
+followUps: []
+translationStatus: complete
+---
+
+React.memo بيمنع إعادة render الـ component لو الـ props ما اتغيرتش. useMemo بيحفظ قيمة وuseCallback بيحفظ دالة عشان الـ props تفضل ثابتة.
+
+## مثال برمجي
+
+```tsx
+const Row = React.memo(function Row({ item, onSelect }) {
+  console.log('render', item.id);
+  return <li onClick={() => onSelect(item.id)}>{item.name}</li>;
+});
+
+function List({ items }) {
+  const [selected, setSelected] = useState(null);
+  const onSelect = useCallback((id) => setSelected(id), []);
+  const sorted = useMemo(() => [...items].sort(byName), [items]);
+
+  return (
+    <ul>
+      {sorted.map((i) => <Row key={i.id} item={i} onSelect={onSelect} />)}
+    </ul>
+  );
+}
+```
+
+## الخطوات
+
+- من غير useCallback الدالة جديدة كل render فـ memo ما بيفيدش.
+- من غير useMemo الـ sort بيشتغل كل render.

@@ -1,0 +1,56 @@
+---
+title: Testing a React component
+summary: >-
+  اختبر الـ components بالطريقة اللي المستخدم بيستخدمها: render وتفاعل
+  باستعلامات accessible وتحقق من الناتج الظاهر مش تفاصيل التنفيذ.
+seniorInsight: >-
+  استعلم بالـ role والاسم الـ accessible: بيختبر السلوك وبيحافظ على
+  accessibility. تجنب اختبار الـ state أو الدوال الداخلية.
+followUps:
+  - إيه الفرق بين getBy وfindBy وqueryBy؟
+  - ليه نعمل mock للشبكة بدل fetch؟
+  - إيه اللي مكانه E2E مش unit tests؟
+translationStatus: complete
+---
+
+اختبر الـ components بالطريقة اللي المستخدم بيستخدمها: render وتفاعل باستعلامات accessible وتحقق من الناتج الظاهر مش تفاصيل التنفيذ.
+
+## React Testing Library
+
+```tsx
+function Counter() {
+  const [n, setN] = useState(0);
+  return <button onClick={() => setN(n + 1)}>Count: {n}</button>;
+}
+
+test('increments when clicked', async () => {
+  const user = userEvent.setup();
+  render(<Counter />);
+
+  await user.click(screen.getByRole('button', { name: /count: 0/i }));
+
+  expect(screen.getByRole('button', { name: /count: 1/i })).toBeInTheDocument();
+});
+```
+
+## Async data with a mocked API (MSW)
+
+```tsx
+test('shows users from the API', async () => {
+  server.use(
+    http.get('/api/users', () => HttpResponse.json([{ id: 1, name: 'Ali' }]))
+  );
+  render(<Users />);
+
+  expect(screen.getByText(/loading/i)).toBeInTheDocument();
+  expect(await screen.findByText('Ali')).toBeInTheDocument(); // waits for the UI
+});
+```
+
+## مقارنة
+
+| Level | Typical tool | Tests |
+| --- | --- | --- |
+| Unit | Jest or Vitest | Pure functions, hooks |
+| Integration | RTL + MSW | Component with its API calls |
+| E2E | Playwright | Full user flows in a real browser |

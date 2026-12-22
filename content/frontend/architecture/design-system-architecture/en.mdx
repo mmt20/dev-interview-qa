@@ -1,0 +1,75 @@
+---
+title: Design system architecture
+summary: >-
+  A design system is a shared set of design tokens, components, patterns and
+  documentation that keeps many products consistent. Architect it in layers:
+  tokens, primitives, composed components, then product patterns.
+seniorInsight: >-
+  The hard part is adoption and governance, not code. Version it with semver and
+  a changelog, ship codemods for breaking changes, keep each component API
+  small, build accessibility in, and measure which components teams actually
+  use.
+followUps:
+  - How do you roll out a breaking change across 20 apps?
+  - Headless components or fully styled ones?
+  - How do you test for visual regressions?
+---
+
+A design system is a shared set of design tokens, components, patterns and documentation that keeps many products consistent. Architect it in layers: tokens, primitives, composed components, then product patterns.
+
+## Tokens as CSS variables with a dark theme
+
+```css
+:root {
+  --color-bg: #ffffff;
+  --color-text: #111111;
+  --color-brand: #0070f3;
+  --space-2: 8px;
+  --space-4: 16px;
+  --radius-md: 8px;
+}
+
+[data-theme="dark"] {
+  --color-bg: #000000;
+  --color-text: #ededed;
+}
+
+.btn {
+  background: var(--color-brand);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+}
+```
+
+## A small, accessible, composable component API
+
+```tsx
+type ButtonProps = React.ComponentPropsWithoutRef<'button'> & {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  loading?: boolean;
+};
+
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ variant = 'primary', size = 'md', loading, children, disabled, ...rest }, ref) => (
+    <button
+      ref={ref}
+      className={cx('btn', 'btn-' + variant, 'btn-' + size)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+);
+```
+
+## Architecture layers
+
+- Tokens: color, spacing, type and radius as named variables.
+- Primitives: unstyled, accessible behavior (focus, keyboard, ARIA).
+- Components: Button, Dialog, Select built on the primitives.
+- Patterns: forms, empty states and layouts composed from components.
+- Docs and visual tests: Storybook plus visual regression in CI.

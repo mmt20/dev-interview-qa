@@ -1,0 +1,62 @@
+---
+title: Custom hooks
+summary: >-
+  A custom hook is a function whose name starts with use and that composes other
+  hooks to reuse stateful logic between components.
+seniorInsight: >-
+  Extract a hook when logic with state or effects repeats. A plain function is
+  enough when there is no React state. Also guard localStorage for SSR.
+followUps:
+  - Do two components using the same hook share state?
+  - How do you test a custom hook?
+  - Custom hook or utility function?
+---
+
+A custom hook is a function whose name starts with use and that composes other hooks to reuse stateful logic between components.
+
+## useLocalStorage
+
+```tsx
+function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : initial;
+    } catch {
+      return initial;
+    }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }, [key, value]);
+
+  return [value, setValue];
+}
+
+const [theme, setTheme] = useLocalStorage('theme', 'dark');
+```
+
+## useDebounce
+
+```tsx
+function useDebounce(value, delay = 300) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+
+  return debounced;
+}
+
+const query = useDebounce(input, 400);
+```
+
+## Rules and practice
+
+- The name must start with use so the linter can check the rules of hooks.
+- Each component calling the hook gets its own state; hooks share logic, not state.
+- Return a small stable API (array or object).
+- Test with renderHook from React Testing Library.

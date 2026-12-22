@@ -1,0 +1,56 @@
+---
+title: NextAuth (Auth.js)
+summary: >-
+  Auth.js (NextAuth) مكتبة authentication جاهزة لـ Next.js: OAuth providers
+  وcredentials وsessions بـ JWT أو database وcallbacks لتخصيص الـ session والـ
+  token.
+seniorInsight: >-
+  مع backend منفصل (زي .NET) لازم تربط الـ tokens بتاعته في callbacks وده بيعقد
+  الـ refresh. إخفاء الـ UI مش حماية، تحقق دايمًا من الـ session على السيرفر.
+followUps: []
+translationStatus: complete
+---
+
+Auth.js (NextAuth) مكتبة authentication جاهزة لـ Next.js: OAuth providers وcredentials وsessions بـ JWT أو database وcallbacks لتخصيص الـ session والـ token.
+
+## auth.ts (Auth.js v5 style)
+
+```tsx
+import NextAuth from 'next-auth';
+import GitHub from 'next-auth/providers/github';
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers: [GitHub],
+  session: { strategy: 'jwt' },
+  callbacks: {
+    jwt({ token, user }) {
+      if (user) token.role = user.role;
+      return token;
+    },
+    session({ session, token }) {
+      session.user.role = token.role;
+      return session;
+    },
+  },
+});
+```
+
+## Protect a page on the server
+
+```tsx
+// app/dashboard/page.tsx
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+
+export default async function Dashboard() {
+  const session = await auth();           // verified on the server
+  if (!session) redirect('/login');
+  return <h1>Hello {session.user.name}</h1>;
+}
+```
+
+## متى تستخدمه
+
+- login بـ OAuth providers.
+- صلاحيات بالـ roles عن طريق callbacks.
+- حماية الـ routes بالـ middleware مع فحص على السيرفر.

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-next-middleware",
+  "level": "mid",
+  "tags": ["nextjs", "mid", "middleware"],
+  "order": 7,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

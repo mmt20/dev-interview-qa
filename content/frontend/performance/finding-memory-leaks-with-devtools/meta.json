@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-perf-finding-memory-leaks-with-devtools",
+  "level": "mid",
+  "tags": ["performance", "mid", "finding", "memory", "leaks", "with"],
+  "order": 5,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

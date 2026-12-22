@@ -1,0 +1,64 @@
+---
+title: CSS custom properties and theming
+summary: >-
+  CSS custom properties (variables) are defined with a double dash and read with
+  var(). They cascade and inherit, can be scoped to any element and changed at
+  runtime, which makes theming and dark mode straightforward.
+seniorInsight: >-
+  Name tokens by role (--color-surface), not by value (--white). Set the theme
+  with a tiny inline script before first paint to avoid a flash, and register
+  animatable variables with @property.
+followUps:
+  - 'Sass variables or custom properties: when each?'
+  - How do you avoid a theme flash on page load?
+  - What does @property add?
+---
+
+CSS custom properties (variables) are defined with a double dash and read with var(). They cascade and inherit, can be scoped to any element and changed at runtime, which makes theming and dark mode straightforward.
+
+## Variables, dark mode and a fallback
+
+```css
+:root {
+  --bg: #fff;
+  --text: #111;
+  --accent: #0070f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #000; --text: #ededed; }
+}
+[data-theme="dark"] { --bg: #000; --text: #ededed; }
+
+body { background: var(--bg); color: var(--text); }
+a { color: var(--accent, blue); }      /* the second value is a fallback */
+.promo { --accent: #8e4ec6; }          /* scoped override: only inside .promo */
+```
+
+## Toggle and change variables from JavaScript
+
+```tsx
+// persist the user choice and apply it
+const saved = localStorage.getItem('theme');
+if (saved) document.documentElement.dataset.theme = saved;
+
+function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  localStorage.setItem('theme', name);
+}
+
+// change a variable at runtime
+document.documentElement.style.setProperty('--accent', '#e5484d');
+
+// read a computed value
+const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+```
+
+## Comparison
+
+|  | Sass variables | CSS custom properties |
+| --- | --- | --- |
+| Resolved | At compile time | In the browser, at runtime |
+| Can change in the browser | No | Yes |
+| Scope | File or mixin | DOM cascade |
+| Dark mode and media queries | Separate builds or duplicated rules | Redefine the variable once |

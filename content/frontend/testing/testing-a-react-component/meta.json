@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-test-testing-a-react-component",
+  "level": "mid",
+  "tags": ["testing", "mid", "react", "component"],
+  "order": 1,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

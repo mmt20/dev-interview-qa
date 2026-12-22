@@ -1,0 +1,39 @@
+---
+title: Callback Hell
+summary: >-
+  لما تكتب callbacks جوه بعض لعدة مستويات، الكود بيبقى صعب القراءة والـ
+  debugging.
+seniorInsight: >-
+  الـ callbacks نفسها مش مشكلة (event handlers وarray methods). المشكلة الحقيقية
+  في تداخل الـ async flow وفقدان التحكم في الـ error handling.
+followUps: []
+translationStatus: complete
+---
+
+لما تكتب callbacks جوه بعض لعدة مستويات، الكود بيبقى صعب القراءة والـ debugging.
+
+## مثال برمجي
+
+```tsx
+getUser(id, (user) => {
+  getPosts(user.id, (posts) => {
+    getComments(posts[0].id, (comments) => {
+      console.log(comments);
+    });
+  });
+});
+```
+
+## Fixed with async/await
+
+```tsx
+const user = await getUser(id);
+const posts = await getPosts(user.id);
+const comments = await getComments(posts[0].id);
+```
+
+## متى تستخدمه
+
+- حوّل الـ callbacks لـ Promises (util.promisify).
+- استخدم async/await.
+- قسّم المنطق لدوال صغيرة بأسماء واضحة.

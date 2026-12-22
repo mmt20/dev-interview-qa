@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "event-loop",
+  "title": {
+    "en": "Event Loop",
+    "ar": "Event Loop"
+  },
+  "ariaLabel": {
+    "en": "Interactive diagram for Event Loop",
+    "ar": "مخطط تفاعلي لـ Event Loop"
+  },
+  "lanes": [
+    {
+      "id": "lane-1",
+      "label": {
+        "en": "One turn of the loop",
+        "ar": "دورة واحدة من الـ loop"
+      },
+      "steps": [
+        {
+          "id": "step-0",
+          "title": {
+            "en": "Call stack",
+            "ar": "الـ Call stack"
+          },
+          "explanation": {
+            "en": "JavaScript runs synchronous code first, one call at a time.",
+            "ar": "JavaScript بتنفذ الكود الـ sync أولًا، استدعاء بعد التاني."
+          }
+        },
+        {
+          "id": "step-1",
+          "title": {
+            "en": "Web APIs",
+            "ar": "الـ Web APIs"
+          },
+          "explanation": {
+            "en": "setTimeout, fetch and DOM events are handled by the browser, not the JS thread.",
+            "ar": "setTimeout وfetch والأحداث المتصفح هو اللي بيتعامل معاها."
+          }
+        },
+        {
+          "id": "step-2",
+          "title": {
+            "en": "Microtasks",
+            "ar": "الـ Microtasks"
+          },
+          "explanation": {
+            "en": "When the stack is empty, ALL microtasks run (Promise.then, queueMicrotask).",
+            "ar": "لما الـ stack تفضى كل الـ microtasks بتشتغل (Promise.then)."
+          }
+        },
+        {
+          "id": "step-3",
+          "title": {
+            "en": "One macrotask",
+            "ar": "Macrotask واحدة"
+          },
+          "explanation": {
+            "en": "Then ONE macrotask runs (a setTimeout callback or a click event).",
+            "ar": "بعدها macrotask واحدة بس (setTimeout أو click)."
+          }
+        },
+        {
+          "id": "step-4",
+          "title": {
+            "en": "Render",
+            "ar": "الـ Render"
+          },
+          "explanation": {
+            "en": "The browser may paint, then the loop starts again.",
+            "ar": "المتصفح ممكن يرسم، وبعدين الـ loop بتبدأ تاني."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 190
+    },
+    "elements": [
+      {
+        "kind": "frame",
+        "id": "frame-1",
+        "variant": "window",
+        "x": 8,
+        "y": 24,
+        "w": 126,
+        "h": 162
+      },
+      {
+        "kind": "label",
+        "id": "label-2",
+        "x": 71,
+        "y": 16,
+        "text": "Call stack",
+        "anchor": "middle"
+      },
+      {
+        "kind": "node",
+        "id": "node-3",
+        "x": 16,
+        "y": 152,
+        "w": 110,
+        "h": 28,
+        "rx": 8,
+        "label": "main()",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-4",
+        "x": 16,
+        "y": 120,
+        "w": 110,
+        "h": 28,
+        "rx": 8,
+        "label": "handleClick()",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-5",
+        "x": 16,
+        "y": 88,
+        "w": 110,
+        "h": 28,
+        "rx": 8,
+        "label": "console.log()",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "node-6",
+        "x": 170,
+        "y": 24,
+        "w": 110,
+        "h": 40,
+        "rx": 8,
+        "label": "Web APIs",
+        "tone": "c3",
+        "mono": false,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "frame",
+        "id": "frame-7",
+        "variant": "window",
+        "x": 170,
+        "y": 92,
+        "w": 262,
+        "h": 36
+      },
+      {
+        "kind": "label",
+        "id": "label-8",
+        "x": 176,
+        "y": 86,
+        "text": "Microtasks: all run first",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "node-9",
+        "x": 180,
+        "y": 98,
+        "w": 78,
+        "h": 24,
+        "rx": 8,
+        "label": ".then()",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "node-10",
+        "x": 266,
+        "y": 98,
+        "w": 78,
+        "h": 24,
+        "rx": 8,
+        "label": "await",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "frame",
+        "id": "frame-11",
+        "variant": "window",
+        "x": 170,
+        "y": 150,
+        "w": 262,
+        "h": 36
+      },
+      {
+        "kind": "label",
+        "id": "label-12",
+        "x": 176,
+        "y": 144,
+        "text": "Macrotasks: one per turn",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "node-13",
+        "x": 180,
+        "y": 156,
+        "w": 78,
+        "h": 24,
+        "rx": 8,
+        "label": "timeout",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "node-14",
+        "x": 266,
+        "y": 156,
+        "w": 78,
+        "h": 24,
+        "rx": 8,
+        "label": "click",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "node-15",
+        "x": 320,
+        "y": 24,
+        "w": 112,
+        "h": 40,
+        "rx": 8,
+        "label": "Render",
+        "tone": "neutral",
+        "mono": false,
+        "activeSteps": [4]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-16",
+        "d": "M134 44 H170",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-17",
+        "d": "M170 110 H134",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-18",
+        "d": "M170 168 H134",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "arrow",
+        "id": "arrow-19",
+        "d": "M280 44 H320",
+        "animateDot": true,
+        "activeSteps": [4]
+      }
+    ]
+  }
+}

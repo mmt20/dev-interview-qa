@@ -1,0 +1,33 @@
+---
+title: useMemo vs useCallback
+summary: >-
+  useMemo caches a computed value. useCallback caches a function reference. Both
+  only recompute when their dependencies change.
+seniorInsight: >-
+  Measure with the React Profiler first. Memoization has its own cost, and React
+  Compiler can do it automatically.
+followUps: []
+---
+
+useMemo caches a computed value. useCallback caches a function reference. Both only recompute when their dependencies change.
+
+## Code Example
+
+```tsx
+const sorted = useMemo(
+  () => items.slice().sort(byName),
+  [items]
+);
+
+const onSelect = useCallback((id) => setSelected(id), []);
+
+const Row = memo(function Row({ item, onSelect }) {
+  return <li onClick={() => onSelect(item.id)}>{item.name}</li>;
+});
+```
+
+## Steps
+
+- useMemo(() =&gt; value, deps) returns the cached value.
+- useCallback(fn, deps) equals useMemo(() =&gt; fn, deps).
+- useCallback only helps if the child is wrapped in memo or the function is a dependency.

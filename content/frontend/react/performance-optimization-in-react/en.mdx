@@ -1,0 +1,99 @@
+---
+title: Performance Optimization in React
+summary: >-
+  React performance work means reducing unnecessary re-renders, shrinking the
+  JavaScript bundle, and keeping the main thread free. Always measure first,
+  then fix the real bottleneck.
+seniorInsight: >-
+  Premature optimization adds complexity without a measurable gain. Fix the real
+  bottleneck, and remember React Compiler can memoize automatically.
+followUps: []
+---
+
+React performance work means reducing unnecessary re-renders, shrinking the JavaScript bundle, and keeping the main thread free. Always measure first, then fix the real bottleneck.
+
+## 1. Stop unnecessary re-renders
+
+```tsx
+// Problem: every keystroke re-renders the slow list
+function SlowPage() {
+  const [text, setText] = useState('');
+  return (
+    <>
+      <input value={text} onChange={(e) => setText(e.target.value)} />
+      <SlowList items={items} />
+    </>
+  );
+}
+
+// Fix A: colocate the state in the component that needs it
+function SearchBox() {
+  const [text, setText] = useState('');
+  return <input value={text} onChange={(e) => setText(e.target.value)} />;
+}
+function FastPage() {
+  return (
+    <>
+      <SearchBox />
+      <SlowList items={items} />
+    </>
+  );
+}
+
+// Fix B: memoize the slow child (props must be stable)
+const SlowList = React.memo(function SlowList({ items }) {
+  return <ul>{items.map((i) => <li key={i.id}>{i.name}</li>)}</ul>;
+});
+```
+
+## 2. Long lists and heavy updates
+
+```tsx
+// Virtualize: render only the visible rows
+import { FixedSizeList } from 'react-window';
+
+<FixedSizeList height={400} width="100%" itemCount={items.length} itemSize={36}>
+  {({ index, style }) => <div style={style}>{items[index].name}</div>}
+</FixedSizeList>
+
+// Keep typing responsive while filtering a big list
+const [query, setQuery] = useState('');
+const deferred = useDeferredValue(query);
+const results = useMemo(() => filter(items, deferred), [items, deferred]);
+```
+
+## React Example
+
+```tsx
+// 3. Smaller bundle, and measure the result
+const Chart = lazy(() => import('./Chart'));
+
+<Profiler id="Dashboard" onRender={(id, phase, ms) => console.log(id, phase, ms)}>
+  <Suspense fallback={<Spinner />}>
+    <Chart />
+  </Suspense>
+</Profiler>
+```
+
+Open the Profiler, record an interaction, and look for components that render often or slowly.
+
+## Comparison
+
+| Technique | Fixes | Cost |
+| --- | --- | --- |
+| State colocation | Wide re-renders | None |
+| React.memo | Re-render with same props | Comparison cost |
+| useMemo | Expensive calculations | Memory |
+| Virtualization | Huge lists (10k rows) | Extra complexity |
+| Code splitting | Large bundle | Possible waterfalls |
+| useTransition | Janky heavy updates | Concurrent semantics |
+
+## Optimization checklist
+
+- Measure first with the React DevTools Profiler.
+- Colocate state close to where it is used.
+- Use memo, useMemo and useCallback only where measured.
+- Virtualize long lists.
+- Split the bundle with lazy and Suspense.
+- Use useTransition or useDeferredValue for heavy updates.
+- Use stable keys and avoid new object props on every render.

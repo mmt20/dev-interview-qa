@@ -1,0 +1,65 @@
+---
+title: Closure
+summary: >-
+  بمعنى إن الـ function بتحتفظ بإمكانية الوصول للمتغيرات الموجودة في الـ scope
+  اللي اتعملت فيه، حتى بعد انتهاء تنفيذ الـ outer function.
+seniorInsight: >-
+  Closure مش مجرد طريقة لعمل private variables. لازم تكون فاهم كمان مشكلة stale
+  closures في React، خصوصًا مع useEffect وtimers وevent listeners.
+followUps: []
+translationStatus: complete
+---
+
+بمعنى إن الـ function بتحتفظ بإمكانية الوصول للمتغيرات الموجودة في الـ scope اللي اتعملت فيه، حتى بعد انتهاء تنفيذ الـ outer function.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## مثال برمجي
+
+```tsx
+function createCounter() {
+  let count = 0;
+
+  return function () {
+    count++;
+    return count;
+  };
+}
+
+const counter = createCounter();
+
+console.log(counter()); // 1
+console.log(counter()); // 2
+console.log(counter()); // 3
+```
+
+## مثال مع React
+
+```tsx
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  function handleClick() {
+    setCount((prev) => prev + 1);
+  }
+
+  return <button onClick={handleClick}>{count}</button>;
+}
+```
+
+الـ event handler بيستخدم القيم الموجودة في الـ lexical scope الخاص بالـ component render.
+
+## الخطوات
+
+- createCounter() اتنفذت وانتهت.
+- المفروض المتغير count يخرج من الاستخدام.
+- لكن الـ inner function لسه بتستخدم count.
+- JavaScript بتحافظ على الـ lexical environment المطلوب للـ closure.
+
+## متى تستخدمه
+
+- خصوصية البيانات والـ encapsulation.
+- دوال factory.
+- الـ memoization.
+- الـ event handlers.
+- الحفاظ على الـ state بين استدعاءات الدالة.

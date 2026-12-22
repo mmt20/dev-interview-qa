@@ -1,0 +1,59 @@
+---
+title: Internationalization and RTL at scale
+summary: >-
+  الـ internationalization (i18n) معناه إنك تبني التطبيق بحيث النص والـ formats
+  والتخطيط يتكيفوا مع أي لغة. دعم الـ RTL محتاج logical CSS properties وأيقونات
+  تعرف الاتجاه وتعامل مع النص ثنائي الاتجاه مش بس ترجمة النصوص.
+seniorInsight: >-
+  إضافة الـ RTL لاحقًا غالية. استخدم logical properties من أول يوم وصمم تخطيط
+  يتحمل نص أطول بحوالي 40% واعمل mirror للأيقونات اللي لها اتجاه بس زي الأسهم مش
+  اللوجوهات أو أزرار الميديا.
+followUps:
+  - ليه نتجنب دمج النصوص المترجمة؟
+  - أي أيقونات تتعملها mirror في RTL وأيها لا؟
+  - إزاي تحمل الترجمات لكل route في Next.js؟
+translationStatus: complete
+---
+
+الـ internationalization (i18n) معناه إنك تبني التطبيق بحيث النص والـ formats والتخطيط يتكيفوا مع أي لغة. دعم الـ RTL محتاج logical CSS properties وأيقونات تعرف الاتجاه وتعامل مع النص ثنائي الاتجاه مش بس ترجمة النصوص.
+
+## Logical properties instead of left and right
+
+```css
+/* physical: breaks in RTL */
+.card { margin-left: 16px; padding-right: 8px; text-align: left; border-left: 2px solid; }
+
+/* logical: works in LTR and RTL */
+.card {
+  margin-inline-start: 16px;
+  padding-inline-end: 8px;
+  text-align: start;
+  border-inline-start: 2px solid;
+}
+
+[dir="rtl"] .icon-chevron { transform: scaleX(-1); }   /* mirror directional icons only */
+```
+
+## Intl formatting and ICU plurals
+
+```tsx
+const locale = document.documentElement.lang;     // 'ar-EG' or 'en-US'
+
+new Intl.NumberFormat(locale, { style: 'currency', currency: 'EGP' }).format(1234.5);
+new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date());
+new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day');
+
+// ICU message with plural rules: Arabic has six plural forms, English has two
+const messages = {
+  en: '{count, plural, one {# item} other {# items}}',
+  ar: '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
+};
+```
+
+## تطبيقه على نطاق واسع
+
+- استخدم message keys وICU messages: متدمجش جمل مترجمة.
+- ضبط lang وdir على html وحمل ملفات اللغة لكل route.
+- استخدم Intl للأرقام والتواريخ والعملات.
+- اختبر بـ pseudo-localization (نصوص طويلة) وscreenshots للـ RTL.
+- تجنب النص جوه الصور وادي المترجمين context.

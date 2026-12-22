@@ -1,0 +1,32 @@
+---
+title: Temporal Dead Zone
+summary: >-
+  The Temporal Dead Zone is the time between entering a scope and the line where
+  a let or const variable is declared. Accessing it throws a ReferenceError.
+seniorInsight: >-
+  The TDZ is intentional: it catches bugs early, unlike var which silently
+  returns undefined.
+followUps: []
+---
+
+The Temporal Dead Zone is the time between entering a scope and the line where a let or const variable is declared. Accessing it throws a ReferenceError.
+
+## Code Example
+
+```tsx
+console.log(a); // undefined (var)
+console.log(b); // ReferenceError (TDZ)
+
+var a = 1;
+let b = 2;
+```
+
+## Steps
+
+- var is hoisted with the value undefined.
+- let and const are hoisted but stay in the TDZ until their declaration line.
+
+## When to use
+
+- Catching use-before-define bugs early.
+- Why const first, then let, never var.

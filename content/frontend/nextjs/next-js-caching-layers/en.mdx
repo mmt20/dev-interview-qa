@@ -1,0 +1,51 @@
+---
+title: Next.js caching layers
+summary: >-
+  The App Router has four caches: Request Memoization (deduplicates identical
+  fetches in one render), Data Cache (persisted fetch results), Full Route Cache
+  (static HTML and RSC payload), and Router Cache (client-side navigation).
+  Defaults have changed between versions, so verify yours.
+seniorInsight: >-
+  Do not rely on defaults. Decide per request whether data is static, time-based
+  or dynamic, and invalidate with tags after mutations.
+followUps:
+  - Why do I still see old data after a mutation?
+  - revalidateTag vs revalidatePath?
+  - How does the Router Cache cause stale UI?
+---
+
+The App Router has four caches: Request Memoization (deduplicates identical fetches in one render), Data Cache (persisted fetch results), Full Route Cache (static HTML and RSC payload), and Router Cache (client-side navigation). Defaults have changed between versions, so verify yours.
+
+## Data Cache: time and tags
+
+```tsx
+// Cache for an hour and tag it
+const posts = await fetch('https://api.example.com/posts', {
+  next: { revalidate: 3600, tags: ['posts'] },
+});
+
+// Opt out: always fresh
+const me = await fetch('https://api.example.com/me', { cache: 'no-store' });
+```
+
+## On-demand revalidation after a mutation
+
+```tsx
+'use server';
+import { revalidateTag, revalidatePath } from 'next/cache';
+
+export async function publish(id) {
+  await db.post.update({ where: { id }, data: { published: true } });
+  revalidateTag('posts');     // purge Data Cache entries with this tag
+  revalidatePath('/blog');    // re-render the route on the next request
+}
+```
+
+## Comparison
+
+| Layer | Where | Lasts | How to invalidate |
+| --- | --- | --- | --- |
+| Request Memoization | Server | One render | Automatic |
+| Data Cache | Server | Until revalidated | revalidateTag, revalidate time |
+| Full Route Cache | Server | Until revalidated or redeploy | revalidatePath |
+| Router Cache | Browser | Session or short time | router.refresh() |

@@ -1,0 +1,54 @@
+---
+title: New features in Next.js 13
+summary: >-
+  Next.js 13 introduced the App Router: Server Components by default, nested
+  layouts, built-in loading and error states, streaming with Suspense, route
+  handlers and next/font.
+seniorInsight: >-
+  The caching model changed in later versions, so verify behavior in the version
+  you actually use.
+followUps: []
+---
+
+Next.js 13 introduced the App Router: Server Components by default, nested layouts, built-in loading and error states, streaming with Suspense, route handlers and next/font.
+
+## App Router file conventions
+
+```tsx
+app/
+  layout.tsx           // shared UI, keeps state between navigations
+  page.tsx             // route /
+  loading.tsx          // instant skeleton while data loads
+  error.tsx            // error boundary for the segment
+  dashboard/
+    layout.tsx         // nested layout
+    page.tsx           // route /dashboard
+  api/posts/route.ts   // route handler (GET, POST)
+```
+
+## Server Component with streaming
+
+```tsx
+// app/dashboard/page.tsx (a Server Component by default)
+import { Suspense } from 'react';
+
+export default function Dashboard() {
+  return (
+    <>
+      <h1>Dashboard</h1>
+      <Suspense fallback={<p>Loading stats...</p>}>
+        <Stats /> {/* async Server Component, streamed when ready */}
+      </Suspense>
+    </>
+  );
+}
+```
+
+## Key features
+
+- App Router in the app/ directory.
+- Server Components by default, less client JavaScript.
+- Nested layouts keep state during navigation.
+- loading.js and error.js give instant skeletons and error boundaries.
+- Streaming with Suspense and route handlers.
+- Server Actions arrived in 13.4.

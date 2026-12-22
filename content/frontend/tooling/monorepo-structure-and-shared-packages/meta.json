@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-tool-monorepo-structure-and-shared-packages",
+  "level": "senior",
+  "tags": ["tooling", "senior", "monorepo", "structure", "and", "shared"],
+  "order": 4,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,68 @@
+---
+title: IndexedDB for client-side data
+summary: >-
+  IndexedDB is the browser asynchronous, transactional database for large
+  structured data, including blobs and indexes. Unlike localStorage it does not
+  block the main thread and stores objects directly. A small wrapper such as idb
+  hides its callback API.
+seniorInsight: >-
+  Browsers may evict storage under pressure, so request persistent storage for
+  important data and version your schema in upgrade. Never store secrets there:
+  any script on the same origin can read it.
+followUps:
+  - Why is localStorage a poor place for large data?
+  - How do you migrate the schema between versions?
+  - What is the outbox pattern?
+---
+
+IndexedDB is the browser asynchronous, transactional database for large structured data, including blobs and indexes. Unlike localStorage it does not block the main thread and stores objects directly. A small wrapper such as idb hides its callback API.
+
+## A store with an index, using idb
+
+```tsx
+import { openDB } from 'idb';
+
+const db = await openDB('app-db', 1, {
+  upgrade(db) {                                    // runs when the version changes
+    const store = db.createObjectStore('notes', { keyPath: 'id' });
+    store.createIndex('byUpdated', 'updatedAt');
+  },
+});
+
+await db.put('notes', { id: 1, title: 'Draft', body: '...', updatedAt: Date.now() });
+const note = await db.get('notes', 1);
+const byDate = await db.getAllFromIndex('notes', 'byUpdated');   // sorted by the index
+await db.delete('notes', 1);
+```
+
+## Offline outbox and storage quota
+
+```tsx
+// outbox pattern: save locally first, send when online
+async function saveNote(note) {
+  await db.put('notes', note);
+  await db.add('outbox', { id: crypto.randomUUID(), note });
+  syncOutbox();
+}
+
+async function syncOutbox() {
+  if (!navigator.onLine) return;
+  for (const item of await db.getAll('outbox')) {
+    const res = await fetch('/api/notes', { method: 'POST', body: JSON.stringify(item.note) });
+    if (res.ok) await db.delete('outbox', item.id);      // keep it if the request failed
+  }
+}
+window.addEventListener('online', syncOutbox);
+
+// check the quota before storing a lot of data
+const { usage, quota } = await navigator.storage.estimate();
+```
+
+## Comparison
+
+| Storage | Size | API | Holds |
+| --- | --- | --- | --- |
+| localStorage | About 5MB | Synchronous | Strings |
+| sessionStorage | About 5MB | Synchronous | Strings |
+| Cookies | About 4KB | Synchronous | Strings |
+| IndexedDB | Hundreds of MB (quota) | Asynchronous | Objects, blobs, indexes |

@@ -1,0 +1,36 @@
+---
+title: Hoisting
+summary: >-
+  الـ Hoisting هو إن JavaScript بتسجل التعريفات في أول الـ scope قبل تنفيذ
+  الكود.
+seniorInsight: >-
+  عرّف قبل ما تستخدم. قواعد ESLint واستخدام const وlet بتشيل أغلب مفاجآت الـ
+  hoisting.
+followUps: []
+translationStatus: complete
+---
+
+الـ Hoisting هو إن JavaScript بتسجل التعريفات في أول الـ scope قبل تنفيذ الكود.
+
+## مثال برمجي
+
+```tsx
+console.log(a); // undefined
+var a = 1;
+
+sayHi(); // works
+function sayHi() { console.log('hi'); }
+
+console.log(b); // ReferenceError (TDZ)
+let b = 2;
+
+hello(); // TypeError: hello is not a function
+var hello = function () {};
+```
+
+## ما الذي يتم رفعه (Hoisting)
+
+- بتتحرك بقيمة undefined.
+- بتتحرك كاملة.
+- بتتحرك لكن في الـ TDZ.
+- بتتبع قاعدة المتغير.

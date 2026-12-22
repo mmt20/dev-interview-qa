@@ -1,0 +1,44 @@
+---
+title: any vs unknown
+summary: الاتنين بيقبلوا أي قيمة، لكن بيختلفوا في الأمان (type safety).
+seniorInsight: >-
+  ما تستخدمش any بدل الـ validation مع الـ API responses. استخدم unknown وبعدين
+  validate بـ Zod.
+followUps: []
+translationStatus: complete
+---
+
+الاتنين بيقبلوا أي قيمة، لكن بيختلفوا في الأمان (type safety).
+
+## any: disables type checking for that value
+
+```tsx
+let value: any = "Hello";
+
+value.toUpperCase();
+
+value = 100;
+
+value.toUpperCase(); // No TypeScript error
+```
+
+## unknown: accepts any value, requires narrowing
+
+```tsx
+let value: unknown = "Hello";
+
+// value.toUpperCase(); // Error
+
+if (typeof value === "string") {
+  console.log(value.toUpperCase());
+}
+```
+
+## مقارنة
+
+| any | unknown |
+| --- | --- |
+| Disables type checking | Preserves type safety |
+| Allows arbitrary operations | Requires narrowing |
+| Can hide bugs | Safer for uncertain data |
+| Avoid when possible | Prefer for external data |

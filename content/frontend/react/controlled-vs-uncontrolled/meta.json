@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-react-controlled-vs-uncontrolled",
+  "level": "junior",
+  "tags": ["react", "junior", "controlled", "vs", "uncontrolled"],
+  "order": 14,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,44 @@
+---
+title: Client vs Server Side
+summary: >-
+  الـ CSR بيبني الصفحة في المتصفح بـ JavaScript. الـ SSR بيبني الـ HTML على
+  السيرفر لكل request. الـ SSG وISR بيبنوه مسبقًا ويخزنوه.
+seniorInsight: >-
+  اختار النمط لكل صفحة: SSG أو ISR للمحتوى العام، SSR للمحتوى الشخصي، CSR
+  للأجزاء التفاعلية. الـ SSR مش مجاني: بيزود الـ TTFB وتكلفة السيرفر.
+followUps: []
+translationStatus: complete
+---
+
+الـ CSR بيبني الصفحة في المتصفح بـ JavaScript. الـ SSR بيبني الـ HTML على السيرفر لكل request. الـ SSG وISR بيبنوه مسبقًا ويخزنوه.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Next.js rendering modes (separate files)
+
+```tsx
+// SSG: built once at build time
+export default async function Blog() {
+  const posts = await getPosts();
+  return <PostList posts={posts} />;
+}
+
+// ISR: rebuilt in the background every 60 seconds
+export const revalidate = 60;
+
+// SSR: rendered on every request
+export const dynamic = 'force-dynamic';
+
+// CSR: runs only in the browser
+'use client';
+const { data } = useQuery({ queryKey: ['me'], queryFn: getMe });
+```
+
+## مقارنة
+
+|  | CSR | SSR | SSG / ISR |
+| --- | --- | --- | --- |
+| First paint | Slow | Fast | Fastest |
+| SEO | Weak | Good | Good |
+| Server load | Low | High | Very low |
+| Best for | Dashboards behind login | Personalized pages | Blogs, marketing pages |

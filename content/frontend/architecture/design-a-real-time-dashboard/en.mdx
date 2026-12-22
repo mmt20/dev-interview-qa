@@ -1,0 +1,70 @@
+---
+title: Design a real-time dashboard
+summary: >-
+  Design a dashboard that shows live metrics: choose the transport (SSE or
+  WebSocket), batch updates to avoid render storms, keep state normalized by id,
+  and degrade gracefully when the connection drops.
+seniorInsight: >-
+  The hard part is not receiving data but deciding how often the UI may change.
+  State the update frequency, the staleness the user can tolerate, and the
+  failure mode when the stream stops.
+followUps:
+  - How do you handle backpressure when the server sends too fast?
+  - 'How would you chart 100,000 points?'
+  - What should happen when the tab is in the background?
+---
+
+Design a dashboard that shows live metrics: choose the transport (SSE or WebSocket), batch updates to avoid render storms, keep state normalized by id, and degrade gracefully when the connection drops.
+
+## Batch incoming messages: flush once per second
+
+```tsx
+function useLiveMetrics(url) {
+  const [metrics, setMetrics] = useState({});
+
+  useEffect(() => {
+    const buffer = {};
+    const es = new EventSource(url);
+    es.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      buffer[m.id] = m;                   // keep only the latest value per metric
+    };
+    const timer = setInterval(() => {     // flush on a timer, not per message
+      if (Object.keys(buffer).length) {
+        setMetrics((prev) => ({ ...prev, ...buffer }));
+        for (const k in buffer) delete buffer[k];
+      }
+    }, 1000);
+    return () => { es.close(); clearInterval(timer); };
+  }, [url]);
+
+  return metrics;
+}
+```
+
+## Widgets re-render only when their own metric changes
+
+```tsx
+const Widget = React.memo(function Widget({ metric }) {
+  return (
+    <div>
+      <h3>{metric.label}</h3>
+      <strong>{metric.value}</strong>
+    </div>
+  );
+});
+
+function Dashboard() {
+  const metrics = useLiveMetrics('/api/metrics/stream');
+  return Object.values(metrics).map((m) => <Widget key={m.id} metric={m} />);
+}
+```
+
+## Design decisions
+
+- SSE for one-way metrics, WebSocket only if the client also sends data.
+- Coalesce updates: keep the latest value per id and flush on an interval.
+- Normalize state by id so each widget subscribes to its own data.
+- Downsample or cap chart points, and virtualize large tables.
+- Show connection status and a stale-data indicator; pause when the tab is hidden.
+- Do not announce every update to screen readers; offer a pause control.

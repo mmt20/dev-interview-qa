@@ -1,0 +1,72 @@
+---
+title: Monitoring performance in production (RUM)
+summary: >-
+  Real user monitoring (RUM) collects performance metrics from actual visitors,
+  so you see the experience on real devices and networks. Lab tools like
+  Lighthouse find problems, but field data decides whether users are really
+  affected.
+seniorInsight: >-
+  The average hides the slow tail, so track p75 per segment. Tag every metric
+  with the release version, sample to control cost, and never send personal
+  data.
+followUps:
+  - Why p75 and not the average?
+  - How do you find which release caused a regression?
+  - What is the difference between CrUX and your own RUM?
+---
+
+Real user monitoring (RUM) collects performance metrics from actual visitors, so you see the experience on real devices and networks. Lab tools like Lighthouse find problems, but field data decides whether users are really affected.
+
+## Collect Core Web Vitals from real users
+
+```tsx
+import { onLCP, onINP, onCLS } from 'web-vitals';
+
+function send(metric) {
+  const body = JSON.stringify({
+    name: metric.name,
+    value: metric.value,
+    rating: metric.rating,          // good, needs-improvement or poor
+    id: metric.id,
+    page: location.pathname,
+    connection: navigator.connection?.effectiveType,
+  });
+  // sendBeacon survives page unload; fall back to fetch with keepalive
+  if (!navigator.sendBeacon('/api/vitals', body)) {
+    fetch('/api/vitals', { method: 'POST', body, keepalive: true });
+  }
+}
+
+onLCP(send);
+onINP(send);
+onCLS(send);
+```
+
+## Aggregate at p75 and alert on a budget
+
+```tsx
+// aggregation: report the 75th percentile, not the average
+function percentile(values, p) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const index = Math.ceil((p / 100) * sorted.length) - 1;
+  return sorted[Math.min(sorted.length - 1, Math.max(0, index))];
+}
+
+const lcp = percentile(samples.filter((s) => s.name === 'LCP').map((s) => s.value), 75);
+if (lcp > 2500) alert('LCP p75 is over budget: ' + Math.round(lcp) + ' ms');
+```
+
+## Comparison
+
+|  | Lab (Lighthouse, WebPageTest) | Field (RUM, CrUX) |
+| --- | --- | --- |
+| Data | Synthetic, controlled | Real users, real devices |
+| Best for | Debugging and CI budgets | Prioritizing and proving impact |
+| Weakness | Misses real-world variety | Needs enough traffic and sampling |
+
+## Segment the data by
+
+- Route or page template.
+- Device class and connection type.
+- Country or region.
+- Release version, to link a regression to a deploy.

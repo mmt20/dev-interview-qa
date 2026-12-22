@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-js-async-await-error-handling",
+  "level": "junior",
+  "tags": ["javascript", "junior", "async", "await", "error", "handling"],
+  "order": 17,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,50 @@
+---
+title: ReactJs vs NextJs
+summary: >-
+  React مكتبة UI. Next.js framework كامل مبني على React بيضيف routing وserver
+  rendering وServer Components وroute handlers وتحسين الصور والخطوط.
+seniorInsight: >-
+  Next.js بيربطك بقواعده (caching وdeployment وحدود الـ server/client). SPA بسيط
+  جوه login ممكن ميحتاجهاش.
+followUps: []
+translationStatus: complete
+---
+
+React مكتبة UI. Next.js framework كامل مبني على React بيضيف routing وserver rendering وServer Components وroute handlers وتحسين الصور والخطوط.
+
+## React (Vite): everything runs in the browser
+
+```tsx
+function Posts() {
+  const [posts, setPosts] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/posts').then((r) => r.json()).then(setPosts);
+  }, []);
+
+  return <PostList posts={posts} />;
+}
+```
+
+## Next.js App Router: Server Component with SEO metadata
+
+```tsx
+// app/posts/page.tsx
+export const metadata = { title: 'Posts' };
+
+export default async function Posts() {
+  const posts = await getPosts();   // runs on the server, no client fetch code
+  return <PostList posts={posts} />;
+}
+```
+
+## مقارنة
+
+|  | React (Vite) | Next.js |
+| --- | --- | --- |
+| Routing | Add React Router | File-based |
+| Rendering | Client only (CSR) | SSR, SSG, ISR, CSR |
+| SEO | Weak without extra work | Strong by default |
+| Data fetching | useEffect or a library | Server Components, fetch |
+| Backend code | Separate server | Route handlers, Server Actions |
+| Best for | Internal dashboards | Public, SEO-sensitive sites |

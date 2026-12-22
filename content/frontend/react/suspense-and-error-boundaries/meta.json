@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-react-suspense-and-error-boundaries",
+  "level": "mid",
+  "tags": ["react", "mid", "suspense", "and", "error", "boundaries"],
+  "order": 22,
+  "diagrams": [],
+  "references": [],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

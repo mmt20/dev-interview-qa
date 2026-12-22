@@ -1,0 +1,45 @@
+---
+title: Scopes
+summary: >-
+  Scope determines where a variable can be accessed. JavaScript uses lexical
+  scoping: scope is decided by where code is written, not where a function is
+  called.
+seniorInsight: >-
+  Prefer const, then let, never var. Keep scopes small to avoid name collisions
+  and accidental globals.
+followUps: []
+---
+
+Scope determines where a variable can be accessed. JavaScript uses lexical scoping: scope is decided by where code is written, not where a function is called.
+
+## Code Example
+
+```tsx
+const global = 'global';
+
+function outer() {
+  const a = 'outer';
+
+  function inner() {
+    const b = 'inner';
+    console.log(global, a, b); // all reachable
+  }
+
+  inner();
+  // console.log(b); // ReferenceError
+}
+```
+
+## var vs let in loops
+
+```tsx
+for (var i = 0; i < 3; i++) setTimeout(() => console.log(i)); // 3 3 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j)); // 0 1 2
+```
+
+## Scope types
+
+- Global: accessible everywhere.
+- Function: variables declared inside a function.
+- Block: let and const inside \{ \}.
+- Module: each ES module has its own scope.

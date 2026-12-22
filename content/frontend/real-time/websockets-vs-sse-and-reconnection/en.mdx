@@ -1,0 +1,60 @@
+---
+title: WebSockets vs SSE and reconnection
+summary: >-
+  SSE is one-way server push over HTTP with built-in reconnection. WebSocket is
+  a two-way connection where you implement reconnection, resume and heartbeats
+  yourself.
+seniorInsight: >-
+  Choose the simplest tool: SSE covers most one-way needs. Reach for WebSocket
+  only when the client must send frequent messages. Also plan for load balancer
+  timeouts and auth token expiry.
+followUps:
+  - How do you authenticate a WebSocket?
+  - What happens to messages sent while offline?
+  - How would you scale this to many servers?
+---
+
+SSE is one-way server push over HTTP with built-in reconnection. WebSocket is a two-way connection where you implement reconnection, resume and heartbeats yourself.
+
+## SSE: simple server push
+
+```tsx
+const es = new EventSource('/api/stream');
+
+es.onmessage = (e) => setItems((prev) => [JSON.parse(e.data), ...prev]);
+es.onerror = () => console.log('lost connection, the browser retries automatically');
+```
+
+## WebSocket with exponential backoff and jitter
+
+```tsx
+function connect(attempt = 0) {
+  const ws = new WebSocket('wss://example.com/ws');
+
+  ws.onopen = () => {
+    attempt = 0;
+    ws.send(JSON.stringify({ type: 'resume', lastId }));
+  };
+  ws.onmessage = (e) => handle(JSON.parse(e.data));
+  ws.onclose = () => {
+    const base = Math.min(30000, 1000 * 2 ** attempt);
+    setTimeout(() => connect(attempt + 1), base * (0.5 + Math.random() / 2)); // jitter
+  };
+}
+```
+
+## Comparison
+
+|  | SSE | WebSocket |
+| --- | --- | --- |
+| Direction | Server to client | Two-way |
+| Protocol | Plain HTTP | Separate ws protocol |
+| Reconnect | Built in | You implement it |
+| Best for | Feeds, notifications, progress | Chat, games, collaboration |
+
+## Reconnection strategy
+
+- Exponential backoff with jitter avoids a reconnect storm.
+- Send the last received event id so the server can resume.
+- Use heartbeats or ping to detect dead connections.
+- Deduplicate messages by id after reconnecting.

@@ -1,0 +1,50 @@
+---
+title: CSS Specificity
+summary: >-
+  CSS Specificity is the algorithm browsers use to determine which CSS
+  declaration wins when multiple rules target the same element and property.
+seniorInsight: >-
+  Avoid solving CSS conflicts by repeatedly increasing specificity or adding
+  !important. Prefer predictable architecture, scoped styles, and clear
+  component ownership.
+followUps: []
+---
+
+CSS Specificity is the algorithm browsers use to determine which CSS declaration wins when multiple rules target the same element and property.
+
+## Specificity levels (a, b, c, d)
+
+```css
+/* a: inline styles
+   b: ID selectors
+   c: classes, attributes, pseudo-classes
+   d: elements, pseudo-elements */
+div {}             /* 0,0,0,1 */
+.container {}      /* 0,0,1,0 */
+#header {}         /* 0,1,0,0 */
+div#header {}      /* 0,1,0,1 */
+```
+
+## Which color wins?
+
+```tsx
+<div id="header" class="container">
+  Header
+</div>
+
+<style>
+  #header { color: red; }
+  .container { color: blue; }
+</style>
+```
+
+The element will be red because the ID selector has higher specificity.
+
+## Important concepts
+
+- !important changes declaration priority.
+- Source order matters when specificity and cascade priority are equal.
+- Inheritance is different from specificity.
+- @layer (Cascade Layers) affects which declarations win.
+- :where() has zero specificity.
+- :is(), :not(), :has() take specificity from their arguments.

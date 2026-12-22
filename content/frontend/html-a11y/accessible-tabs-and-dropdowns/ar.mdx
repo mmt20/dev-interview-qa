@@ -1,0 +1,92 @@
+---
+title: Accessible tabs and dropdowns
+summary: >-
+  الـ tabs widget بتستخدم roles: tablist وtab وtabpanel. الـ tab النشط بس في
+  ترتيب Tab (roving tabindex)، والأسهم بتنقل بين الـ tabs، وكل tab بتتحكم في الـ
+  panel بتاعتها بـ aria-controls وaria-selected. فضّل select الأصلي على dropdown
+  مخصص.
+seniorInsight: >-
+  الـ ARIA عقد: role غلط أسوأ من مفيش. استخدم عناصر أصلية أو مكتبة headless
+  مجربة زي Radix أو React Aria، وتحقق من الـ widgets المخصصة بقارئ شاشة حقيقي.
+followUps:
+  - إيه هو الـ roving tabindex؟
+  - ليه select الأصلي أفضل من dropdown مخصص؟
+  - 'التفعيل التلقائي أو اليدوي للـ tabs: امتى كل واحد؟'
+translationStatus: complete
+---
+
+الـ tabs widget بتستخدم roles: tablist وtab وtabpanel. الـ tab النشط بس في ترتيب Tab (roving tabindex)، والأسهم بتنقل بين الـ tabs، وكل tab بتتحكم في الـ panel بتاعتها بـ aria-controls وaria-selected. فضّل select الأصلي على dropdown مخصص.
+
+## A tabs component with a roving tabindex
+
+```tsx
+function Tabs({ tabs }) {
+  const [active, setActive] = useState(0);
+  const refs = useRef([]);
+
+  function onKeyDown(e) {
+    const last = tabs.length - 1;
+    let next = null;
+    if (e.key === 'ArrowRight') next = active === last ? 0 : active + 1;
+    if (e.key === 'ArrowLeft') next = active === 0 ? last : active - 1;
+    if (e.key === 'Home') next = 0;
+    if (e.key === 'End') next = last;
+    if (next !== null) {
+      e.preventDefault();
+      setActive(next);
+      refs.current[next].focus();
+    }
+  }
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Settings" onKeyDown={onKeyDown}>
+        {tabs.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => (refs.current[i] = el)}
+            role="tab"
+            id={'tab-' + t.id}
+            aria-selected={active === i}
+            aria-controls={'panel-' + t.id}
+            tabIndex={active === i ? 0 : -1}          // roving tabindex
+            onClick={() => setActive(i)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t, i) => (
+        <div key={t.id} role="tabpanel" id={'panel-' + t.id} aria-labelledby={'tab-' + t.id} hidden={active !== i} tabIndex={0}>
+          {t.content}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+## Native select versus a custom listbox
+
+```tsx
+<!-- Prefer the native select: keyboard, mobile pickers and screen reader support for free -->
+<label for="country">Country</label>
+<select id="country" name="country">
+  <option>Egypt</option>
+  <option>Saudi Arabia</option>
+</select>
+
+<!-- A custom listbox needs all of this, so build it only when you truly must -->
+<button id="btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="list">Egypt</button>
+<ul id="list" role="listbox" tabindex="-1" aria-activedescendant="opt1" hidden>
+  <li id="opt1" role="option" aria-selected="true">Egypt</li>
+  <li id="opt2" role="option">Saudi Arabia</li>
+</ul>
+```
+
+## سلوك لوحة المفاتيح للـ Tabs
+
+- Tab بيدخل الـ focus للـ tab النشط بس.
+- الأسهم بتنقل بين الـ tabs وHome وEnd للأول والأخير.
+- aria-selected بيعلم الـ tab النشط والـ panel مربوط بـ aria-controls وaria-labelledby.
+- في الـ RTL اتجاه الأسهم لازم يبقى زي الترتيب المرئي.

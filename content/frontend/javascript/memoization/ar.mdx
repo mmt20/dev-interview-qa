@@ -1,0 +1,40 @@
+---
+title: Memoization
+summary: بنخزن نتيجة الدالة لكل input عشان ما نحسبهاش تاني.
+seniorInsight: >-
+  بتبدل memory بـ CPU. لازم الدالة تكون pure، وللـ inputs الكتيرة حدد حجم الـ
+  cache أو استخدم WeakMap.
+followUps: []
+translationStatus: complete
+---
+
+بنخزن نتيجة الدالة لكل input عشان ما نحسبهاش تاني.
+
+## مثال برمجي
+
+```tsx
+function memoize(fn) {
+  const cache = new Map();
+  return function (arg) {
+    if (cache.has(arg)) return cache.get(arg);
+    const result = fn(arg);
+    cache.set(arg, result);
+    return result;
+  };
+}
+
+const square = memoize((n) => n * n);
+square(4); // computed
+square(4); // from cache
+```
+
+## الخطوات
+
+- الـ cache موجود في closure.
+- نفس الـ input بيرجع النتيجة المخزنة من غير حساب.
+
+## متى تستخدمه
+
+- الحسابات التقيلة.
+- Fibonacci والـ dynamic programming.
+- الـ selectors (Reselect).

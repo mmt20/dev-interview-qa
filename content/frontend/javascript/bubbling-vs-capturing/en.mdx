@@ -1,0 +1,30 @@
+---
+title: Bubbling vs Capturing
+summary: >-
+  A DOM event travels in three phases: capturing (window down to the target),
+  target, then bubbling (target back up). Listeners run during bubbling by
+  default.
+seniorInsight: >-
+  stopPropagation breaks libraries that listen higher up (like click-outside
+  dropdowns). preventDefault is different: it only cancels the default action.
+followUps: []
+---
+
+A DOM event travels in three phases: capturing (window down to the target), target, then bubbling (target back up). Listeners run during bubbling by default.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Code Example
+
+```tsx
+parent.addEventListener('click', () => console.log('parent bubble'));
+parent.addEventListener('click', () => console.log('parent capture'), { capture: true });
+child.addEventListener('click', () => console.log('child'));
+
+// click on child: parent capture, child, parent bubble
+```
+
+## When to use
+
+- Capturing intercepts an event before it reaches a child, e.g. modal overlays.
+- Global analytics or shortcuts on the document.

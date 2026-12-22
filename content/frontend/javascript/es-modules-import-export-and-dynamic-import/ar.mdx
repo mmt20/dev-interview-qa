@@ -1,0 +1,67 @@
+---
+title: 'ES modules: import, export and dynamic import'
+summary: >-
+  الـ ES modules بتقسم الكود لملفات لكل منها scope خاص. export بيظهر القيم
+  وimport بيجيبها. الاتنين static فالأدوات بتقدر تحللها للـ tree shaking. الـ
+  import() الديناميكي بيحمل الـ module عند الحاجة وبيرجع promise.
+seniorInsight: >-
+  استورد اللي بتستخدمه بس وتجنب ملفات barrel اللي بتعيد تصدير كل حاجة لأنها ممكن
+  تبوظ الـ tree shaking وتبطّئ الـ builds. استخدم dynamic import للـ routes
+  والمميزات التقيلة.
+followUps:
+  - 'named ولا default exports: إيه اللي بتفضله؟'
+  - إيه اللي بيحصل مع circular imports؟
+  - إيه هو الـ barrel file وليه ممكن يضر؟
+translationStatus: complete
+---
+
+الـ ES modules بتقسم الكود لملفات لكل منها scope خاص. export بيظهر القيم وimport بيجيبها. الاتنين static فالأدوات بتقدر تحللها للـ tree shaking. الـ import() الديناميكي بيحمل الـ module عند الحاجة وبيرجع promise.
+
+## Named, default and namespace imports
+
+```tsx
+// math.js
+export const PI = 3.14159;
+export function area(r) { return PI * r * r; }
+export default function perimeter(r) { return 2 * PI * r; }
+
+// app.js
+import perimeterOf, { area, PI as pi } from './math.js';   // default (any name you like) + named + rename
+import * as math from './math.js';                        // namespace import
+
+console.log(area(2), perimeterOf(2), math.PI);
+```
+
+## Dynamic import and CommonJS
+
+```tsx
+// load heavy code only when it is needed (code splitting)
+button.addEventListener('click', async () => {
+  const { renderChart } = await import('./chart.js');
+  renderChart(data);
+});
+
+// In HTML, use a script tag with type="module":
+// deferred by default, strict mode, its own scope
+
+// CommonJS (Node, older code), for comparison
+// const fs = require('fs');
+// module.exports = { area };
+```
+
+## مقارنة
+
+|  | ES modules | CommonJS |
+| --- | --- | --- |
+| Syntax | import and export | require and module.exports |
+| Loading | Static, asynchronous | Dynamic, synchronous |
+| Tree shaking | Yes | Difficult |
+| Top-level await | Yes | No |
+| Browsers | Native support | Needs a bundler |
+
+## مشاكل يجب تجنبها
+
+- الـ default export ممكن تستورده بأي اسم، ففضّل named exports للوضوح.
+- الـ circular imports ممكن تدي undefined وقت الـ import.
+- المتصفحات محتاجة امتداد الملف كامل في المسارات النسبية.
+- الـ module بيشتغل مرة واحدة وبيتخزن، فبيتصرف زي singleton.

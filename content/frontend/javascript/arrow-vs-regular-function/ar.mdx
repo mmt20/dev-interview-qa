@@ -1,0 +1,35 @@
+---
+title: Arrow vs Regular Function
+summary: >-
+  الـ arrow function ملهاش this ولا arguments ولا prototype خاصين بيها ومينفعش
+  معاها new. الـ regular function بتاخد this حسب طريقة الاستدعاء.
+seniorInsight: متستخدمش arrow كـ object method أو لما محتاج this ديناميكي.
+followUps: []
+translationStatus: complete
+---
+
+الـ arrow function ملهاش this ولا arguments ولا prototype خاصين بيها ومينفعش معاها new. الـ regular function بتاخد this حسب طريقة الاستدعاء.
+
+## مثال برمجي
+
+```tsx
+const user = {
+  name: 'Ali',
+  regular() { return this.name; },  // 'Ali'
+  arrow: () => this.name,           // undefined
+};
+
+function Timer() {
+  this.seconds = 0;
+  setInterval(() => this.seconds++, 1000); // arrow keeps this
+}
+```
+
+## مقارنة
+
+| Feature | Regular | Arrow |
+| --- | --- | --- |
+| this | Depends on the call | Lexical (from outer scope) |
+| arguments | Yes | No |
+| new | Yes | No |
+| Best for | Methods, constructors | Callbacks, short functions |

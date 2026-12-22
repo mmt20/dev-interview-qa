@@ -1,0 +1,81 @@
+---
+title: Basic Jest unit tests
+summary: >-
+  الـ Jest test بيجهز المدخلات ويشغل الكود ويتحقق من الناتج بـ matchers. الـ
+  unit tests الكويسة صغيرة وسريعة ومستقلة وبتختبر السلوك مش تفاصيل التنفيذ.
+seniorInsight: >-
+  اتبع Arrange وAct وAssert وخلي كل test في سلوك واحد واعمل mock لللي بطيء أو
+  خارجي بس. الـ coverage بيقولك إيه اللي مش مختبر مش إيه اللي مختبر كويس،
+  فمتلاحقش 100%.
+followUps:
+  - toBe ولا toEqual؟
+  - امتى تعمل mock للـ dependency وامتى لأ؟
+  - هل 100% coverage هدف كويس؟
+translationStatus: complete
+---
+
+الـ Jest test بيجهز المدخلات ويشغل الكود ويتحقق من الناتج بـ matchers. الـ unit tests الكويسة صغيرة وسريعة ومستقلة وبتختبر السلوك مش تفاصيل التنفيذ.
+
+## A first test file
+
+```tsx
+// sum.js
+export const sum = (a, b) => a + b;
+
+export function formatPrice(cents, currency = 'USD') {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
+}
+
+// sum.test.js
+import { sum, formatPrice } from './sum';
+
+describe('sum', () => {
+  test('adds two numbers', () => {
+    expect(sum(2, 3)).toBe(5);
+  });
+});
+
+test('formats cents as a price', () => {
+  expect(formatPrice(1999)).toBe('$19.99');
+});
+```
+
+## Mocks, async tests and fake timers
+
+```tsx
+import { getUser } from './api';
+jest.mock('./api');                              // replace the module with an auto-mock
+
+test('returns the user name', async () => {
+  getUser.mockResolvedValue({ id: 1, name: 'Ali' });
+  const name = await loadName(1);
+  expect(name).toBe('Ali');
+  expect(getUser).toHaveBeenCalledWith(1);
+});
+
+test('rejects on server errors', async () => {
+  getUser.mockRejectedValue(new Error('500'));
+  await expect(loadName(1)).rejects.toThrow('500');
+});
+
+test('debounce waits for the delay', () => {
+  jest.useFakeTimers();
+  const fn = jest.fn();
+  const d = debounce(fn, 100);
+  d();
+  d();
+  jest.advanceTimersByTime(100);
+  expect(fn).toHaveBeenCalledTimes(1);
+  jest.useRealTimers();
+});
+```
+
+## مقارنة
+
+| Matcher | Checks | Use for |
+| --- | --- | --- |
+| toBe | Strict equality (===) | Numbers, strings, booleans |
+| toEqual | Deep equality | Objects and arrays |
+| toThrow | A function throws | Error cases |
+| toHaveBeenCalledWith | A mock was called with arguments | Callbacks and API calls |
+| resolves / rejects | A promise settles a certain way | Async code |

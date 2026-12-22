@@ -1,0 +1,56 @@
+---
+title: Performance budgets in CI
+summary: >-
+  A performance budget sets hard limits (bundle size, LCP, request count) that
+  the build must meet. Checking them in CI turns performance from a one-off
+  audit into a rule that stops regressions before they ship.
+seniorInsight: >-
+  Lab metrics are noisy, so run several times and compare medians. Pick budget
+  numbers from real user data, and make failures actionable with a bundle
+  analyzer diff, otherwise people learn to ignore the check.
+followUps:
+  - How do you reduce noise in Lighthouse results?
+  - Who owns a budget breach?
+  - How do you choose the budget numbers?
+---
+
+A performance budget sets hard limits (bundle size, LCP, request count) that the build must meet. Checking them in CI turns performance from a one-off audit into a rule that stops regressions before they ship.
+
+## Bundle size limits (size-limit)
+
+```tsx
+// .size-limit.cjs
+module.exports = [
+  { path: 'dist/assets/index-*.js', limit: '170 kB', gzip: true },
+  { path: 'dist/assets/vendor-*.js', limit: '120 kB', gzip: true },
+];
+```
+
+## Lighthouse CI assertions
+
+```tsx
+// lighthouserc.js
+module.exports = {
+  ci: {
+    collect: {
+      url: ['http://localhost:3000/', 'http://localhost:3000/products'],
+      numberOfRuns: 3,                      // median of 3 runs reduces noise
+    },
+    assert: {
+      assertions: {
+        'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
+        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
+        'total-byte-weight': ['warn', { maxNumericValue: 500000 }],
+      },
+    },
+  },
+};
+```
+
+## How to roll it out
+
+- Measure the baseline first.
+- Set budgets slightly better than today, not aspirational numbers.
+- Fail the pull request on hard budgets and warn on soft ones.
+- Post the size diff in the PR so the cause is obvious.
+- Review budgets regularly against field data and assign an owner.

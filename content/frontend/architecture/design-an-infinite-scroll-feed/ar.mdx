@@ -1,0 +1,64 @@
+---
+title: Design an infinite scroll feed
+summary: >-
+  صمم feed بيحمل عناصر أكتر كلما المستخدم يعمل scroll: cursor pagination
+  وsentinel بـ IntersectionObserver وvirtualization للذاكرة وإلغاء الطلبات
+  وحالات loading وempty وerror واضحة.
+seniorInsight: >-
+  الـ infinite scroll بيضر مستخدمي الكيبورد والـ footer وزرار الرجوع. اذكر الـ
+  trade-offs وفكر في pagination أو Load more لما المستخدم يحتاج يرجع للمحتوى.
+followUps:
+  - ليه cursor أحسن من offset؟
+  - إزاي تتعامل مع بوستات جديدة بتوصل فوق؟
+  - إزاي تختبر السلوك ده؟
+translationStatus: complete
+---
+
+صمم feed بيحمل عناصر أكتر كلما المستخدم يعمل scroll: cursor pagination وsentinel بـ IntersectionObserver وvirtualization للذاكرة وإلغاء الطلبات وحالات loading وempty وerror واضحة.
+
+## Data layer: cursor pagination
+
+```tsx
+function useInfiniteFeed() {
+  return useInfiniteQuery({
+    queryKey: ['feed'],
+    queryFn: ({ pageParam }) =>
+      fetch('/api/feed?cursor=' + (pageParam ?? '')).then((r) => r.json()),
+    initialPageParam: null,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+```
+
+## UI layer: sentinel with IntersectionObserver
+
+```tsx
+function Feed() {
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteFeed();
+  const sentinel = useRef(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
+    }, { rootMargin: '400px' });
+    io.observe(sentinel.current);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const items = data?.pages.flatMap((p) => p.items) ?? [];
+  return (
+    <>
+      {items.map((item) => <Post key={item.id} {...item} />)}
+      <div ref={sentinel} />
+    </>
+  );
+}
+```
+
+## قرارات التصميم
+
+- استخدم cursor pagination مش offset: بيفضل مستقر لما عناصر جديدة تتضاف.
+- اعمل virtualization للقوائم الطويلة.
+- ارجع مكان الـ scroll لما المستخدم يرجع.
+- شيل التكرار بالـ id وضيف زرار Load more وaria-live للـ accessibility.
+- تعامل مع الأخطاء بـ retry والغي الطلبات القديمة.

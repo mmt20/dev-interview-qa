@@ -1,0 +1,73 @@
+---
+title: Stack and queue
+summary: >-
+  A stack is last-in, first-out (LIFO): push and pop at one end. A queue is
+  first-in, first-out (FIFO): add at the back, remove from the front. They sit
+  behind the call stack, undo history and task scheduling.
+seniorInsight: >-
+  Array.shift is O(n) because every element moves. For large queues keep a head
+  index or use a linked list. The browser event loop itself is queues of tasks
+  processed in order.
+followUps:
+  - Where do stacks and queues appear in the browser?
+  - How would you build a queue from two stacks?
+  - What is the complexity of Array.shift?
+---
+
+A stack is last-in, first-out (LIFO): push and pop at one end. A queue is first-in, first-out (FIFO): add at the back, remove from the front. They sit behind the call stack, undo history and task scheduling.
+
+## Stack: balanced brackets
+
+```tsx
+function isBalanced(str) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const ch of str) {
+    if ('([{'.includes(ch)) stack.push(ch);
+    else if (pairs[ch]) {
+      if (stack.pop() !== pairs[ch]) return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+isBalanced('{[()]}');   // true
+isBalanced('{[(])}');   // false
+```
+
+## Undo and redo (stacks) and a task queue
+
+```tsx
+// Undo and redo with two stacks
+class History {
+  undoStack = [];
+  redoStack = [];
+  do(state) { this.undoStack.push(state); this.redoStack = []; }
+  undo() { const s = this.undoStack.pop(); if (s !== undefined) this.redoStack.push(s); return s; }
+  redo() { const s = this.redoStack.pop(); if (s !== undefined) this.undoStack.push(s); return s; }
+}
+
+// Queue: run async tasks one at a time
+class TaskQueue {
+  queue = [];
+  running = false;
+  add(task) { this.queue.push(task); this.run(); }
+  async run() {
+    if (this.running) return;
+    this.running = true;
+    while (this.queue.length) {
+      const task = this.queue.shift();   // O(n) on arrays, fine for small queues
+      await task();
+    }
+    this.running = false;
+  }
+}
+```
+
+## Comparison
+
+|  | Stack | Queue |
+| --- | --- | --- |
+| Order | Last in, first out | First in, first out |
+| Operations | push, pop | enqueue (push), dequeue (shift) |
+| Frontend uses | Call stack, undo and redo, DFS | Task scheduling, BFS, event queues |

@@ -1,0 +1,45 @@
+---
+title: Flexbox vs Grid
+summary: >-
+  Flexbox lays out items in one dimension (a row or a column). Grid lays out
+  items in two dimensions (rows and columns at the same time).
+seniorInsight: >-
+  They are not competitors: use Grid for the page layout and Flexbox inside the
+  components.
+followUps:
+  - How do you center a div both ways?
+  - 'What does minmax(240px, 1fr) do?'
+  - When would you use subgrid?
+---
+
+Flexbox lays out items in one dimension (a row or a column). Grid lays out items in two dimensions (rows and columns at the same time).
+
+## Flexbox: a navbar
+
+```css
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+```
+
+## Grid: a responsive card layout without media queries
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+```
+
+## Comparison
+
+|  | Flexbox | Grid |
+| --- | --- | --- |
+| Dimensions | One (row or column) | Two (rows and columns) |
+| Driven by | Content size | Layout you define |
+| Best for | Navbars, toolbars, centering, small components | Page layouts, card grids, dashboards |
+| Alignment | justify-content, align-items | Same, plus grid areas and tracks |

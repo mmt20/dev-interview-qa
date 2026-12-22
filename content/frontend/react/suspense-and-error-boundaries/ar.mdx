@@ -1,0 +1,72 @@
+---
+title: Suspense and error boundaries
+summary: >-
+  الـ Suspense بيعرض fallback لما جزء من الشجرة بيستنى (كود أو بيانات). الـ
+  error boundary بتمسك الأخطاء اللي بتحصل أثناء render الـ children وبتعرض
+  fallback بدل ما التطبيق كله يقع.
+seniorInsight: >-
+  ضيف الـ boundaries على مستوى الـ feature مش الـ root بس عشان widget مكسورة
+  متبيضش الصفحة. سجل كل خطأ وقدم retry واعمل reset للـ boundary مع التنقل. في
+  Next.js استخدم error.js.
+followUps:
+  - ليه الـ error boundaries لسه class components؟
+  - إزاي تتعامل مع أخطاء الـ async؟
+  - بتضيف الـ error boundaries في أنهي أماكن؟
+translationStatus: complete
+---
+
+الـ Suspense بيعرض fallback لما جزء من الشجرة بيستنى (كود أو بيانات). الـ error boundary بتمسك الأخطاء اللي بتحصل أثناء render الـ children وبتعرض fallback بدل ما التطبيق كله يقع.
+
+## An error boundary
+
+```tsx
+class ErrorBoundary extends React.Component {
+  state = { error: null };
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    reportError(error, info.componentStack);     // send to your monitoring tool
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div role="alert">
+          <p>Something went wrong.</p>
+          <button onClick={() => this.setState({ error: null })}>Try again</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+```
+
+## Suspense and an error boundary together
+
+```tsx
+const Chart = React.lazy(() => import('./Chart'));
+
+function Dashboard() {
+  return (
+    <ErrorBoundary>                              {/* catches render errors below */}
+      <Suspense fallback={<Spinner />}>          {/* shows while Chart loads */}
+        <Chart />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+// Not caught by error boundaries: event handlers, async code, server rendering errors.
+// Handle those with try/catch or your data library.
+```
+
+## ما لا تلتقطه Error Boundaries
+
+- أخطاء جوه الـ event handlers.
+- كود async زي setTimeout والـ promises.
+- أخطاء في الـ boundary نفسها.
+- أخطاء الـ SSR برا شجرة الـ client.
