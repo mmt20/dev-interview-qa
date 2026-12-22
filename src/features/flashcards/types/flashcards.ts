@@ -1,6 +1,7 @@
 import type { DifficultyLevel } from '@/types/content';
 
 export type RatingChoice = 'learning' | 'know';
+export type CardNavDirection = 'next' | 'prev' | 'none';
 
 export interface FlashcardItem {
   id: string;
@@ -12,6 +13,8 @@ export interface FlashcardItem {
   level: DifficultyLevel;
   title: string;
   summary: string;
+  seniorInsight?: string;
+  followUps?: string[];
   contentLocale: 'en' | 'ar';
   contentDir: 'ltr' | 'rtl';
   hasArabicTranslation: boolean;
@@ -43,5 +46,23 @@ export interface FlashcardLabels {
   knownCount: string;
   learningCount: string;
   progressLabel: string;
+  seniorInsight: string;
+  resetFilters: string;
+  previousCard: string;
+  nextCard: string;
+  deckBreakdown: string;
+  boxNew: string;
+  boxReviewing: string;
+  boxMastered: string;
+  sessionStats: string;
+  shortcutsTitle: string;
+  shortcutFlip: string;
+  shortcutNavigate: string;
+  promptLabel: string;
+  answerLabel: string;
+  hideAnswer: string;
+  detailedAnswer: string;
+  loadingDetails: string;
+  followUps: string;
   levelNames: Record<DifficultyLevel, string>;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -16,18 +18,22 @@ interface FilterOption {
 
 interface FlashcardFiltersProps {
   filters: FlashcardFilterState;
+  hasActiveFilters: boolean;
   trackOptions: FilterOption[];
   categoryOptions: FilterOption[];
   labels: FlashcardLabels;
   onChange: (next: FlashcardFilterState) => void;
+  onReset: () => void;
 }
 
 export function FlashcardFilters({
   filters,
+  hasActiveFilters,
   trackOptions,
   categoryOptions,
   labels,
   onChange,
+  onReset,
 }: FlashcardFiltersProps) {
   const trackLabelMap = new Map<string, string>([
     ['all', labels.trackAll],
@@ -45,12 +51,12 @@ export function FlashcardFilters({
   ]);
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Select
         value={filters.track}
         onValueChange={(value) => onChange({ ...filters, track: value ?? 'all', category: 'all' })}
       >
-        <SelectTrigger aria-label={labels.trackAll} className="min-w-36 bg-card text-xs">
+        <SelectTrigger aria-label={labels.trackAll} className="h-8 min-w-32 bg-card text-xs">
           <SelectValue>{trackLabelMap.get(filters.track) ?? labels.trackAll}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -67,7 +73,7 @@ export function FlashcardFilters({
         value={filters.category}
         onValueChange={(value) => onChange({ ...filters, category: value ?? 'all' })}
       >
-        <SelectTrigger aria-label={labels.categoryAll} className="min-w-40 bg-card text-xs">
+        <SelectTrigger aria-label={labels.categoryAll} className="h-8 min-w-36 bg-card text-xs">
           <SelectValue>{categoryLabelMap.get(filters.category) ?? labels.categoryAll}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -86,7 +92,7 @@ export function FlashcardFilters({
           onChange({ ...filters, level: (value ?? 'all') as FlashcardFilterState['level'] })
         }
       >
-        <SelectTrigger aria-label={labels.levelAll} className="min-w-32 bg-card text-xs">
+        <SelectTrigger aria-label={labels.levelAll} className="h-8 min-w-28 bg-card text-xs">
           <SelectValue>{levelLabelMap.get(filters.level) ?? labels.levelAll}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -97,14 +103,23 @@ export function FlashcardFilters({
         </SelectContent>
       </Select>
 
-      <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs text-muted-foreground transition-colors hover:border-(--border-strong) hover:text-foreground">
-        <input
-          type="checkbox"
-          checked={filters.unlearnedOnly}
-          onChange={(e) => onChange({ ...filters, unlearnedOnly: e.target.checked })}
-        />
-        <span>{labels.unlearnedOnly}</span>
-      </label>
+      <Button
+        type="button"
+        variant={filters.unlearnedOnly ? 'pill' : 'outline'}
+        size="sm"
+        aria-pressed={filters.unlearnedOnly}
+        onClick={() => onChange({ ...filters, unlearnedOnly: !filters.unlearnedOnly })}
+        className="rounded-full font-mono text-[0.7rem]"
+      >
+        {labels.unlearnedOnly}
+      </Button>
+
+      {hasActiveFilters ? (
+        <Button type="button" variant="ghost" size="sm" onClick={onReset} className="text-xs">
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+          <span>{labels.resetFilters}</span>
+        </Button>
+      ) : null}
     </div>
   );
 }

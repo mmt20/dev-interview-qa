@@ -1,5 +1,7 @@
 'use client';
 
+import { Card } from '@/components/ui/card';
+import type { Locale } from '@/config/locales';
 import { FlashcardDeck, type FlashcardItem, type FlashcardLabels } from '@/features/flashcards';
 import {
   ProgressBackupTrigger,
@@ -7,7 +9,6 @@ import {
   useProgress,
   type BackupModalLabels,
 } from '@/features/progress';
-import type { Locale } from '@/config/locales';
 import type { LeitnerBox } from '@/types/progress';
 
 interface FlashcardsStudioClientProps {
@@ -35,26 +36,25 @@ export function FlashcardsStudioClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
-        <div className="min-w-50 flex-1">
+    <FlashcardDeck
+      cards={cards}
+      locale={locale}
+      labels={labels}
+      learned={learned}
+      leitnerBoxes={leitnerBoxes}
+      onRateCard={handleRateCard}
+      sidebarTopSlot={
+        <Card className="space-y-4 p-4">
           <ProgressBar questionIds={validQuestionIds} completedLabel={completedLabel} />
-        </div>
-        <ProgressBackupTrigger
-          buttonLabel={backupButtonLabel}
-          validQuestionIds={validQuestionIds}
-          labels={backupLabels}
-        />
-      </div>
-
-      <FlashcardDeck
-        cards={cards}
-        locale={locale}
-        labels={labels}
-        learned={learned}
-        leitnerBoxes={leitnerBoxes}
-        onRateCard={handleRateCard}
-      />
-    </div>
+          <div className="flex justify-start">
+            <ProgressBackupTrigger
+              buttonLabel={backupButtonLabel}
+              validQuestionIds={validQuestionIds}
+              labels={backupLabels}
+            />
+          </div>
+        </Card>
+      }
+    />
   );
 }

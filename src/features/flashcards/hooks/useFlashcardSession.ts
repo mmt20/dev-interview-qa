@@ -8,7 +8,12 @@ import {
   filterFlashcards,
   LEITNER_MIN_BOX,
 } from '../engine/leitner';
-import type { FlashcardFilterState, FlashcardItem, RatingChoice } from '../types/flashcards';
+import type {
+  CardNavDirection,
+  FlashcardFilterState,
+  FlashcardItem,
+  RatingChoice,
+} from '../types/flashcards';
 import { useFlashcardKeyboard } from './useFlashcardKeyboard';
 
 const DEFAULT_FILTERS: FlashcardFilterState = {
@@ -64,6 +69,7 @@ interface SessionState {
   knownCount: number;
   learningCount: number;
   missedIds: string[];
+  navDirection: CardNavDirection;
 }
 
 interface UseFlashcardSessionOptions {
@@ -104,11 +110,13 @@ export function useFlashcardSession({
             knownCount: 0,
             learningCount: 0,
             missedIds: [],
+            navDirection: 'none',
           },
     [defaultQueue, filterKey, sessionState],
   );
 
-  const { queue, pointer, isFlipped, knownCount, learningCount, missedIds } = activeSession;
+  const { queue, pointer, isFlipped, knownCount, learningCount, missedIds, navDirection } =
+    activeSession;
 
   const trackOptions = useMemo(() => {
     const map = new Map<string, string>();
@@ -136,6 +144,7 @@ export function useFlashcardSession({
         knownCount: 0,
         learningCount: 0,
         missedIds: [],
+        navDirection: 'none',
       });
     },
     [leitnerBoxes],
@@ -166,6 +175,7 @@ export function useFlashcardSession({
         isFlipped: false,
         knownCount: rating === 'know' ? knownCount + 1 : knownCount,
         learningCount: rating === 'know' ? learningCount : learningCount + 1,
+        navDirection: 'next',
       });
     },
     [
@@ -195,6 +205,7 @@ export function useFlashcardSession({
         ...base,
         pointer: Math.max(0, base.pointer - 1),
         isFlipped: false,
+        navDirection: 'prev',
       };
     });
   }, [activeSession, filterKey]);
@@ -206,6 +217,7 @@ export function useFlashcardSession({
         ...base,
         pointer: Math.min(Math.max(0, base.queue.length - 1), base.pointer + 1),
         isFlipped: false,
+        navDirection: 'next',
       };
     });
   }, [activeSession, filterKey]);
@@ -227,23 +239,49 @@ export function useFlashcardSession({
     [cards, missedIds],
   );
 
+  const hasActiveFilters =
+    filters.track !== 'all' ||
+    filters.category !== 'all' ||
+    filters.level !== 'all' ||
+    filters.unlearnedOnly;
+
+  const activeDeckCards = useMemo(() => {
+    const seen = new Set<string>();
+    const unique: FlashcardItem[] = [];
+    for (const c of queue) {
+      if (!seen.has(c.id)) {
+        seen.add(c.id);
+        unique.push(c);
+      }
+    }
+    return unique;
+  }, [queue]);
+
   const pct = queue.length > 0 ? Math.min(100, Math.round((pointer / queue.length) * 100)) : 0;
 
   return {
     filters,
+    hasActiveFilters,
     queue,
+    activeDeckCards,
     pointer,
     isFlipped,
+    navDirection,
     knownCount,
     learningCount,
     currentCard,
     isComplete,
+    canGoPrev: pointer > 0,
+    canGoNext: pointer < queue.length - 1,
     trackOptions,
     categoryOptions,
     missedCards,
     pct,
     flip,
+    goPrev,
+    goNext,
     handleFilterChange,
+    resetFilters: () => handleFilterChange(DEFAULT_FILTERS),
     handleRate,
     reviewMissed: () => resetDeck(missedCards, filterKey),
     restart: () => resetDeck(filterFlashcards(cards, filters, learned), filterKey),

@@ -67,6 +67,8 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
       level: q.level,
       title: fm.title,
       summary: fm.summary,
+      seniorInsight: fm.seniorInsight,
+      followUps: fm.followUps,
       contentLocale: useAr ? 'ar' : 'en',
       contentDir: useAr ? 'rtl' : 'ltr',
       hasArabicTranslation: q.hasArabicTranslation,
@@ -79,7 +81,13 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
         items={[{ label: dict.study.home, href: `/${locale}` }, { label: dict.flashcards.title }]}
       />
 
-      <header className="mb-8 space-y-2 border-b border-border pb-6">
+      <header className="mb-6 space-y-2 border-b border-border pb-5">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+          <span>
+            Leitner · {cards.length} {dict.tracks.questionsLabel}
+          </span>
+        </div>
         <h1 className="text-3xl font-semibold tracking-tighter text-foreground sm:text-4xl">
           {dict.flashcards.title}
         </h1>
@@ -108,6 +116,24 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
           knownCount: dict.flashcards.knownCount,
           learningCount: dict.flashcards.learningCount,
           progressLabel: dict.flashcards.progressLabel,
+          seniorInsight: dict.study.seniorInsight,
+          resetFilters: dict.filters.resetFilters,
+          previousCard: dict.flashcards.previousCard,
+          nextCard: dict.flashcards.nextCard,
+          deckBreakdown: dict.flashcards.deckBreakdown,
+          boxNew: dict.flashcards.boxNew,
+          boxReviewing: dict.flashcards.boxReviewing,
+          boxMastered: dict.flashcards.boxMastered,
+          sessionStats: dict.flashcards.sessionStats,
+          shortcutsTitle: dict.flashcards.shortcutsTitle,
+          shortcutFlip: dict.flashcards.shortcutFlip,
+          shortcutNavigate: dict.flashcards.shortcutNavigate,
+          promptLabel: dict.flashcards.promptLabel,
+          answerLabel: dict.flashcards.answerLabel,
+          hideAnswer: dict.flashcards.hideAnswer,
+          detailedAnswer: dict.flashcards.detailedAnswer,
+          loadingDetails: dict.flashcards.loadingDetails,
+          followUps: dict.flashcards.followUps,
           levelNames: dict.levels,
         }}
         completedLabel={dict.progress.completed}

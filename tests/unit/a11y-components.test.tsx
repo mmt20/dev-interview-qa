@@ -124,6 +124,24 @@ const FLASHCARD_LABELS: FlashcardLabels = {
   knownCount: 'Known',
   learningCount: 'Learning',
   progressLabel: 'Card',
+  seniorInsight: 'Senior Insight',
+  resetFilters: 'Reset filters',
+  previousCard: 'Previous',
+  nextCard: 'Next',
+  deckBreakdown: 'Deck mastery',
+  boxNew: 'New',
+  boxReviewing: 'Reviewing',
+  boxMastered: 'Mastered',
+  sessionStats: 'This session',
+  shortcutsTitle: 'Shortcuts',
+  shortcutFlip: 'Flip card',
+  shortcutNavigate: 'Prev / Next',
+  promptLabel: 'Question',
+  answerLabel: 'Answer',
+  hideAnswer: 'Show question',
+  detailedAnswer: 'Detailed explanation',
+  loadingDetails: 'Loading detailed answer...',
+  followUps: 'Follow-up questions',
   levelNames: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
 };
 
@@ -138,6 +156,8 @@ const SAMPLE_CARDS: FlashcardItem[] = [
     level: 'mid',
     title: 'Closure',
     summary: 'An inner function retains access to its outer lexical scope.',
+    seniorInsight: 'Closures capture references to bindings, not frozen values.',
+    followUps: ['What causes a stale closure in React?'],
     contentLocale: 'en',
     contentDir: 'ltr',
     hasArabicTranslation: true,
@@ -160,7 +180,13 @@ describe('component interactions and accessibility', () => {
     expect(results.violations).toHaveLength(0);
   });
 
-  it('renders FlashcardDeck with flip + rate keyboard flow and zero axe violations', async () => {
+  it('renders FlashcardDeck with 3D flip, detailed answer, Senior Insight, Leitner breakdown, and zero axe violations', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => '# Closure\n\n## Code Example\n\n```js\nfunction demo() {}\n```\n',
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
     const onRateCard = vi.fn();
     const { container } = render(
       <FlashcardDeck
@@ -172,15 +198,41 @@ describe('component interactions and accessibility', () => {
         onRateCard={onRateCard}
       />,
     );
-    const results = await axe(container);
+    expect(container.querySelector('.flashcard-inner')).toHaveAttribute('data-flipped', 'false');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /unlearned only/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getByText('Deck mastery')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /know it/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /show answer\s*space/i })).toBeInTheDocument();
+
+    let results = await axe(container);
     expect(results.violations).toHaveLength(0);
 
     fireEvent.keyDown(window, { key: ' ' });
+    expect(container.querySelector('.flashcard-inner')).toHaveAttribute('data-flipped', 'true');
     expect(
       screen.getByText('An inner function retains access to its outer lexical scope.'),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('Closures capture references to bindings, not frozen values.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('What causes a stale closure in React?')).toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(screen.getByText('Detailed explanation')).toBeInTheDocument();
+      expect(screen.getByText('function demo() {}')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /know it/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /still learning/i })).toBeInTheDocument();
+
+    results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
     fireEvent.keyDown(window, { key: '2' });
     expect(onRateCard).toHaveBeenCalledWith('fe-js-closure', 1);
+    vi.unstubAllGlobals();
   });
 
   it('renders FallbackBanner and ReferencesList with zero axe violations', async () => {

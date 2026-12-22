@@ -111,9 +111,22 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
       'true',
     );
 
+    const mdRequests: string[] = [];
+    page.on('request', (req) => {
+      if (req.url().includes('/md/')) mdRequests.push(req.url());
+    });
     await page.goto('/en/flashcards');
+    await expect(page.getByText(/deck mastery/i)).toBeVisible();
+    await expect(page.locator('.flashcard-inner')).toHaveAttribute('data-flipped', 'false');
+    expect(mdRequests).toHaveLength(0);
+    await expect(page.getByRole('button', { name: /know it/i })).toHaveCount(0);
     await page.keyboard.press('Space');
-    await expect(page.getByRole('button', { name: /\[2\] know it/i })).toBeVisible();
+    await expect(page.locator('.flashcard-inner')).toHaveAttribute('data-flipped', 'true');
+    await expect(page.getByText(/detailed explanation/i)).toBeVisible();
+    await expect(page.locator('pre code').filter({ hasText: 'createCounter' })).toBeVisible();
+    await expect(page.getByText(/senior insight/i)).toBeVisible();
+    expect(mdRequests.some((u) => u.includes('/md/en/frontend/javascript/closure.md'))).toBe(true);
+    await expect(page.getByRole('button', { name: /know it/i })).toBeVisible();
     await page.keyboard.press('2');
     await expect(page.getByText(/card 2 \/ 154/i)).toBeVisible();
   });

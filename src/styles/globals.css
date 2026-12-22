@@ -242,3 +242,86 @@
     animation: none !important;
   }
 }
+
+.flashcard-scene {
+  perspective: 1200px;
+}
+
+.flashcard-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 720ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.flashcard-inner[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard-front {
+  transform: rotateY(0deg);
+  transition: visibility 0s linear 0s;
+}
+
+.flashcard-inner[data-flipped='true'] .flashcard-front {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 360ms;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 360ms;
+}
+
+.flashcard-inner[data-flipped='true'] .flashcard-back {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+@keyframes flashcardSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes flashcardSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.flashcard-enter-next {
+  animation: flashcardSlideNext 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flashcard-enter-prev {
+  animation: flashcardSlidePrev 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[dir='rtl'] .flashcard-enter-next {
+  animation-name: flashcardSlidePrev;
+}
+
+html[dir='rtl'] .flashcard-enter-prev {
+  animation-name: flashcardSlideNext;
+}
