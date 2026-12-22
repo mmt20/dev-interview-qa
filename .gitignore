@@ -4,6 +4,7 @@ node_modules/
 # Next.js build outputs
 .next/
 out/
+next-env.d.ts
 
 # Generated build metadata (zero repo mutation)
 .build/
