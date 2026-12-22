@@ -121,6 +121,8 @@
   "study": {
     "home": "الرئيسية",
     "onThisPage": "في هذه الصفحة",
+    "categoryQuestions": "في هذا القسم",
+    "openCategoryQuestions": "تصفح أسئلة القسم",
     "minRead": "دقيقة قراءة",
     "questionLabel": "السؤال",
     "ofLabel": "من",

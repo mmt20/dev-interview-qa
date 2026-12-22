@@ -1,10 +1,12 @@
 export { Breadcrumbs, type BreadcrumbItem } from './components/Breadcrumbs';
 export { Callout } from './components/Callout';
 export { CategoryQuestionList, type CategoryQuestionRow } from './components/CategoryQuestionList';
+export { CategorySidebarList, type CategorySidebarItem } from './components/CategorySidebarList';
 export { CodeBlock, type CodeBlockLabels } from './components/CodeBlock';
 export { EditOnGitHub } from './components/EditOnGitHub';
 export { FallbackBanner } from './components/FallbackBanner';
 export { FollowUpsList } from './components/FollowUpsList';
+export { MobileCategoryDrawer } from './components/MobileCategoryDrawer';
 export { PrevNextNav } from './components/PrevNextNav';
 export { QuestionActionsMenu, type QuestionActionsLabels } from './components/QuestionActionsMenu';
 export { ReferencesList } from './components/ReferencesList';

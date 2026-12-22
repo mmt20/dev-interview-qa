@@ -16,7 +16,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
 
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-foreground">
             <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />

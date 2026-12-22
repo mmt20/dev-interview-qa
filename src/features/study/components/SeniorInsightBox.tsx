@@ -11,16 +11,16 @@ interface SeniorInsightBoxProps {
 export function SeniorInsightBox({ heading, insight, dir, lang }: SeniorInsightBoxProps) {
   return (
     <Card
-      className="mt-10 border-s-2 border-s-(--brand) bg-card p-5"
+      className="mt-10 gap-0 rounded-lg border border-border bg-card p-5"
       role="region"
       aria-labelledby="senior-insight-heading"
     >
       <h2
         id="senior-insight-heading"
         tabIndex={-1}
-        className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.05em] text-brand"
+        className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground"
       >
-        <Lightbulb className="size-3.5 shrink-0" aria-hidden="true" />
+        <Lightbulb className="size-3.5 shrink-0 text-foreground" aria-hidden="true" />
         <span>{heading}</span>
       </h2>
       <p lang={lang} dir={dir} className="mt-2.5 text-sm leading-relaxed text-(--ink-secondary)">

@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+import { buttonVariants } from '@/components/ui/button';
 import { MarkLearnedButton } from '@/features/progress';
 import {
   Breadcrumbs,
@@ -19,6 +19,7 @@ import {
   ReferencesList,
   SeniorInsightBox,
   TableOfContents,
+  type CategorySidebarItem,
   type TocHeading,
 } from '@/features/study';
 import { SITE_CONFIG } from '@/config/site';
@@ -26,6 +27,7 @@ import { getAllQuestionParams, getCategoryBySlug, resolveQuestion } from '@/lib/
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { compileQuestionMdxWithToc } from '@/lib/mdx/compile';
 import { buildQuestionJsonLd, buildQuestionMetadata } from '@/lib/seo';
+import { CategorySidebarClient } from './CategorySidebarClient';
 
 export const dynamicParams = false;
 
@@ -50,6 +52,19 @@ function estimateReadingMinutes(markdown: string): number {
   return Math.max(1, Math.ceil(words / 200));
 }
 
+function splitLeadParagraph(markdown: string): { lead: string | null; rest: string } {
+  const trimmed = markdown.trimStart();
+  const match = /^([^\r\n][\s\S]*?)(?:\r?\n\r?\n)([\s\S]*)$/.exec(trimmed);
+  if (!match) {
+    return { lead: null, rest: markdown };
+  }
+  const candidate = match[1]?.trim() ?? '';
+  if (!candidate || /^(#|```|<|- |\* |\d+\.|>)/.test(candidate)) {
+    return { lead: null, rest: markdown };
+  }
+  return { lead: candidate, rest: match[2] ?? '' };
+}
+
 export default async function QuestionPage({ params }: QuestionPageProps) {
   const { locale, track, category, slug } = await params;
   if (!isLocale(locale)) notFound();
@@ -63,10 +78,25 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
   const readMinutes = estimateReadingMinutes(question.mdxBody);
 
   const categoryData = getCategoryBySlug(track, category);
+  const categoryHref = `/${locale}/${question.track.slug}/${question.category.slug}`;
   const questionIndex = categoryData
     ? categoryData.questions.findIndex((q) => q.id === question.meta.id) + 1
     : 0;
   const categoryTotal = categoryData?.questions.length ?? 0;
+
+  const sidebarItems: CategorySidebarItem[] = (categoryData?.questions ?? []).map((q, index) => {
+    const useAr = locale === 'ar' && q.arFrontmatter !== null;
+    const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
+    return {
+      id: q.id,
+      orderIndex: index + 1,
+      level: q.level,
+      href: `/${locale}/${q.track}/${q.category}/${q.slug}`,
+      title: fm.title,
+      contentLocale: useAr ? 'ar' : 'en',
+      contentDir: useAr ? 'rtl' : 'ltr',
+    };
+  });
 
   const hasInteractive = Object.keys(question.diagrams.interactive).length > 0;
   const hasSvg = Object.keys(question.diagrams.svg).length > 0;
@@ -142,11 +172,21 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
     return <CodeBlock labels={codeLabels} {...props} />;
   }
 
+  const { lead, rest } = splitLeadParagraph(question.mdxBody);
+  const compiledLead = lead
+    ? await compileQuestionMdxWithToc(lead, mdxComponents, CodeBlockSlot)
+    : null;
+  const LeadArticle = compiledLead?.Component ?? null;
+
   const { Component: MdxArticle, headings } = await compileQuestionMdxWithToc(
-    question.mdxBody,
+    lead ? rest : question.mdxBody,
     mdxComponents,
     CodeBlockSlot,
   );
+
+  const displayTags = question.meta.tags
+    .filter((tag) => tag.toLowerCase() !== question.meta.level)
+    .slice(0, 3);
 
   const tocItems: TocHeading[] = [
     ...headings,
@@ -163,7 +203,30 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
   const editFile = question.contentLocale === 'ar' ? 'ar.mdx' : 'en.mdx';
 
   return (
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-12">
+    <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[240px_minmax(0,1fr)_220px] xl:gap-10">
+      <aside
+        aria-label={dict.study.categoryQuestions}
+        className="hidden lg:block lg:border-e lg:border-(--border-subtle) lg:pe-5"
+      >
+        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pe-1">
+          <CategorySidebarClient
+            variant="desktop"
+            locale={locale}
+            items={sidebarItems}
+            currentQuestionId={question.meta.id}
+            questionIndex={questionIndex}
+            categoryTitle={catTitle}
+            categoryHref={categoryHref}
+            sectionLabel={dict.study.categoryQuestions}
+            openAriaLabel={dict.study.openCategoryQuestions}
+            learnedLabel={dict.progress.learned}
+            allLabel={dict.search.allTracks}
+            allLevelsAriaLabel={dict.filters.allLevels}
+            levelLabels={dict.levels}
+          />
+        </div>
+      </aside>
+
       <div className="min-w-0 max-w-[74ch]">
         <script
           type="application/ld+json"
@@ -172,19 +235,75 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
           }}
         />
 
+        <CategorySidebarClient
+          variant="mobile"
+          locale={locale}
+          items={sidebarItems}
+          currentQuestionId={question.meta.id}
+          questionIndex={questionIndex}
+          categoryTitle={catTitle}
+          categoryHref={categoryHref}
+          sectionLabel={dict.study.categoryQuestions}
+          openAriaLabel={dict.study.openCategoryQuestions}
+          learnedLabel={dict.progress.learned}
+          allLabel={dict.search.allTracks}
+          allLevelsAriaLabel={dict.filters.allLevels}
+          levelLabels={dict.levels}
+        />
+
         <Breadcrumbs
           items={[
             { label: dict.study.home, href: `/${locale}` },
             { label: trackTitle, href: `/${locale}/${question.track.slug}` },
             {
               label: catTitle,
-              href: `/${locale}/${question.track.slug}/${question.category.slug}`,
+              href: categoryHref,
             },
             { label: question.frontmatter.title },
           ]}
         />
 
-        <header className="mb-8 space-y-4 border-b border-border pb-6">
+        <header className="mb-6 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <h1 className="min-w-0 text-3xl leading-[1.12] font-semibold tracking-tighter text-foreground sm:text-4xl">
+              {question.frontmatter.title}
+            </h1>
+
+            <div className="ms-auto flex shrink-0 flex-wrap items-center justify-end gap-2 pt-0.5">
+              <QuestionActionsMenu
+                title={question.frontmatter.title}
+                trackTitle={trackTitle}
+                categoryTitle={catTitle}
+                canonicalUrl={`${SITE_CONFIG.baseUrl}/${locale}/${question.track.slug}/${question.category.slug}/${question.slug}`}
+                markdownPath={`/md/${locale}/${question.track.slug}/${question.category.slug}/${question.slug}.md`}
+                labels={{
+                  copyMarkdown: dict.study.copyMarkdown,
+                  markdownCopied: dict.study.markdownCopied,
+                  markdownFailed: dict.study.markdownFailed,
+                  moreActions: dict.study.moreActions,
+                  viewMarkdown: dict.study.viewMarkdown,
+                  openInChatGpt: dict.study.openInChatGpt,
+                  openInClaude: dict.study.openInClaude,
+                }}
+              />
+              <EditOnGitHub
+                label={dict.study.editOnGitHub}
+                contentRelativeDir={question.contentRelativeDir}
+                filename={editFile}
+              />
+            </div>
+          </div>
+
+          {LeadArticle ? (
+            <div
+              lang={question.contentLocale}
+              dir={question.contentDir}
+              className="mdx-prose max-w-2xl [&>p]:m-0 [&>p]:text-base [&>p]:leading-relaxed [&>p]:text-muted-foreground"
+            >
+              <LeadArticle />
+            </div>
+          ) : null}
+
           <div className="flex flex-wrap items-center gap-2">
             <LevelBadge level={question.meta.level} label={dict.levels[question.meta.level]} />
             <Badge variant="outline" className="text-[0.64rem]">
@@ -193,52 +312,11 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
                 {readMinutes} {dict.study.minRead}
               </span>
             </Badge>
-            {question.meta.tags.slice(0, 3).map((tag) => (
+            {displayTags.map((tag) => (
               <Badge key={tag} variant="secondary" className="text-[0.64rem]">
                 {tag}
               </Badge>
             ))}
-          </div>
-
-          <h1 className="text-3xl leading-[1.12] font-semibold tracking-tighter text-foreground sm:text-4xl">
-            {question.frontmatter.title}
-          </h1>
-
-          <p
-            lang={question.contentLocale}
-            dir={question.contentDir}
-            className="max-w-2xl text-base leading-relaxed text-muted-foreground"
-          >
-            {question.frontmatter.summary}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <MarkLearnedButton
-              questionId={question.meta.id}
-              markLabel={dict.progress.markLearned}
-              learnedLabel={dict.progress.learned}
-            />
-            <QuestionActionsMenu
-              title={question.frontmatter.title}
-              trackTitle={trackTitle}
-              categoryTitle={catTitle}
-              canonicalUrl={`${SITE_CONFIG.baseUrl}/${locale}/${question.track.slug}/${question.category.slug}/${question.slug}`}
-              markdownPath={`/md/${locale}/${question.track.slug}/${question.category.slug}/${question.slug}.md`}
-              labels={{
-                copyMarkdown: dict.study.copyMarkdown,
-                markdownCopied: dict.study.markdownCopied,
-                markdownFailed: dict.study.markdownFailed,
-                moreActions: dict.study.moreActions,
-                viewMarkdown: dict.study.viewMarkdown,
-                openInChatGpt: dict.study.openInChatGpt,
-                openInClaude: dict.study.openInClaude,
-              }}
-            />
-            <EditOnGitHub
-              label={dict.study.editOnGitHub}
-              contentRelativeDir={question.contentRelativeDir}
-              filename={editFile}
-            />
           </div>
         </header>
 
@@ -283,13 +361,50 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
           prevLabel={dict.study.previous}
           nextLabel={dict.study.next}
         />
+
+        <section
+          aria-label={catTitle}
+          className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 sm:p-5 xl:hidden"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {categoryTotal > 0 ? (
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground">
+                {dict.study.questionLabel} {questionIndex} {dict.study.ofLabel} {categoryTotal}
+              </span>
+            ) : null}
+            <MarkLearnedButton
+              questionId={question.meta.id}
+              markLabel={dict.progress.markLearned}
+              learnedLabel={dict.progress.learned}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={categoryHref}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <ArrowLeft className="size-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+              <span>
+                {dict.study.backToCategory} {catTitle}
+              </span>
+            </Link>
+            <Link
+              href={`/${locale}/flashcards?track=${question.track.slug}&category=${question.category.slug}`}
+              className={buttonVariants({ variant: 'pill', size: 'sm' })}
+            >
+              <Layers className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{dict.tracks.practiceFlashcards}</span>
+            </Link>
+          </div>
+        </section>
       </div>
 
-      <aside className="hidden xl:block">
-        <div className="sticky top-24 space-y-6">
-          <TableOfContents heading={dict.study.onThisPage} items={tocItems} />
-          <Separator />
-          <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+      <aside aria-label={dict.study.onThisPage} className="hidden xl:block">
+        <div className="sticky top-24 flex h-[calc(100vh-7.5rem)] flex-col justify-between gap-6">
+          <div className="min-h-0 flex-1 overflow-y-auto pe-1">
+            <TableOfContents heading={dict.study.onThisPage} items={tocItems} />
+          </div>
+          <div className="shrink-0 space-y-3 rounded-xl border border-border bg-card p-4">
             {categoryTotal > 0 ? (
               <p className="font-mono text-[0.7rem] uppercase tracking-[0.05em] text-muted-foreground">
                 {dict.study.questionLabel} {questionIndex} {dict.study.ofLabel} {categoryTotal}
@@ -302,7 +417,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
             />
             <div className="space-y-1.5 border-t border-border pt-3 text-xs">
               <Link
-                href={`/${locale}/${question.track.slug}/${question.category.slug}`}
+                href={categoryHref}
                 className="flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <ArrowLeft className="size-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />

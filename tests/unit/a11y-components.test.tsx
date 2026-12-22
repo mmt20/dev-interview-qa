@@ -22,8 +22,10 @@ import { InteractiveDiagram } from '@/features/diagrams';
 import { FlashcardDeck, type FlashcardItem, type FlashcardLabels } from '@/features/flashcards';
 import {
   CategoryQuestionList,
+  CategorySidebarList,
   CodeBlock,
   FallbackBanner,
+  MobileCategoryDrawer,
   QuestionActionsMenu,
   ReferencesList,
 } from '@/features/study';
@@ -424,5 +426,88 @@ describe('component interactions and accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /reset filters/i }));
     expect(screen.getByRole('link', { name: /closure/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /hoisting/i })).toBeInTheDocument();
+  });
+
+  it('renders CategorySidebarList and MobileCategoryDrawer with active link, level filter, learned count, and zero axe violations', async () => {
+    const sidebarItems = [
+      {
+        id: 'fe-js-closure',
+        orderIndex: 1,
+        level: 'mid' as const,
+        href: '/en/frontend/javascript/closure',
+        title: 'Closure',
+        contentLocale: 'en' as const,
+        contentDir: 'ltr' as const,
+      },
+      {
+        id: 'fe-js-event-loop',
+        orderIndex: 2,
+        level: 'senior' as const,
+        href: '/en/frontend/javascript/event-loop',
+        title: 'Event Loop',
+        contentLocale: 'en' as const,
+        contentDir: 'ltr' as const,
+      },
+    ];
+    const levelLabels = { junior: 'Junior', mid: 'Mid', senior: 'Senior' };
+
+    const { container, unmount } = render(
+      <CategorySidebarList
+        items={sidebarItems}
+        currentQuestionId="fe-js-event-loop"
+        categoryTitle="JavaScript"
+        categoryHref="/en/frontend/javascript"
+        navLabel="In this category"
+        learnedLabel="Learned"
+        allLabel="All"
+        allLevelsAriaLabel="All levels"
+        levelLabels={levelLabels}
+        learned={{ 'fe-js-closure': true }}
+      />,
+    );
+
+    expect(screen.getByText('1/2')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /event loop/i })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: /closure/i })).toHaveTextContent(/learned/i);
+    expect(screen.getByRole('button', { name: /junior/i })).toBeDisabled();
+
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /mid/i }));
+    expect(screen.getByRole('link', { name: /closure/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /event loop/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /^all/i }));
+    expect(screen.getByRole('link', { name: /event loop/i })).toBeInTheDocument();
+    unmount();
+
+    render(
+      <MobileCategoryDrawer
+        locale="en"
+        items={sidebarItems}
+        currentQuestionId="fe-js-event-loop"
+        questionIndex={2}
+        categoryTitle="JavaScript"
+        categoryHref="/en/frontend/javascript"
+        triggerLabel="In this category"
+        openAriaLabel="Browse category questions"
+        navLabel="In this category"
+        learnedLabel="Learned"
+        allLabel="All"
+        allLevelsAriaLabel="All levels"
+        levelLabels={levelLabels}
+        learned={{ 'fe-js-closure': true }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /browse category questions: javascript/i }));
+    const dialog = screen.getByRole('dialog', { name: 'In this category' });
+    expect(dialog).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: /closure/i }));
+    expect(screen.queryByRole('dialog', { name: 'In this category' })).toBeNull();
   });
 });

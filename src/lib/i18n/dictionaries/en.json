@@ -121,6 +121,8 @@
   "study": {
     "home": "Home",
     "onThisPage": "On this page",
+    "categoryQuestions": "In this category",
+    "openCategoryQuestions": "Browse category questions",
     "minRead": "min read",
     "questionLabel": "Question",
     "ofLabel": "of",

@@ -101,7 +101,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             />
           }
         />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8 xl:border-x xl:border-(--border-subtle)">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8 xl:border-x xl:border-(--border-subtle)">
           {children}
         </main>
         <SiteFooter locale={locale} />

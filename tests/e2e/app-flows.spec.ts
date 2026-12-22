@@ -91,12 +91,14 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
   test('progress persists across reloads and flashcards keyboard flow works', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/en/frontend/javascript/closure');
+    await expect(
+      page.locator('main header').getByRole('button', { name: /mark as learned|^learned$/i }),
+    ).toHaveCount(0);
     const markBtns = page.getByRole('button', { name: /mark as learned/i });
     await markBtns.first().click();
     const learnedBtns = page.getByRole('button', { name: /^learned$/i });
-    await expect(learnedBtns).toHaveCount(2);
-    await expect(learnedBtns.nth(0)).toHaveAttribute('aria-pressed', 'true');
-    await expect(learnedBtns.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(learnedBtns).toHaveCount(1);
+    await expect(learnedBtns.first()).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.getByRole('button', { name: /^learned$/i }).first()).toHaveAttribute(
       'aria-pressed',
@@ -305,8 +307,29 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/en/frontend/javascript/closure');
 
-    await expect(page.locator('aside').getByText(/question \d+ of \d+/i)).toBeVisible();
-    await expect(page.locator('header p.text-base')).toBeVisible();
+    const rightRail = page.locator('aside[aria-label="On this page"]');
+    const positionLabel = rightRail.getByText(/question \d+ of \d+/i);
+    await expect(positionLabel).toBeVisible();
+    await expect(rightRail.getByRole('link', { name: /back to javascript/i })).toBeVisible();
+    await expect(rightRail.getByRole('link', { name: /practice in flashcards/i })).toBeVisible();
+    const tocBox = await rightRail.locator('nav.toc-nav').boundingBox();
+    const cardBox = await positionLabel.boundingBox();
+    expect(tocBox && cardBox && cardBox.y > tocBox.y).toBe(true);
+    const leadParagraph = page
+      .locator('main')
+      .getByText(/A Closure is the combination of a function/i);
+    await expect(leadParagraph).toHaveCount(1);
+    const h1Box = await page.locator('main header h1').boundingBox();
+    const copyBox = await page.getByRole('button', { name: /copy markdown/i }).boundingBox();
+    expect(h1Box && copyBox && Math.abs(copyBox.y - h1Box.y) < 24 && copyBox.x > h1Box.x).toBe(
+      true,
+    );
+    const leadBox = await leadParagraph.boundingBox();
+    const metaBox = await page
+      .locator('main header')
+      .getByText(/min read/i)
+      .boundingBox();
+    expect(leadBox && metaBox && metaBox.y > leadBox.y).toBe(true);
 
     const toc = page.locator('nav.toc-nav');
     await expect(toc).toBeVisible();
@@ -349,6 +372,68 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     expect(violations).toEqual([]);
   });
 
+  test('category sidebar navigates between sibling questions, syncs learned count, and opens in mobile drawer', async ({
+    browser,
+  }) => {
+    const desktopCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await desktopCtx.newPage();
+    await page.goto('/en/frontend/javascript/event-loop');
+
+    const sidebar = page.locator('aside[aria-label="In this category"]');
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: /event loop/i })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(sidebar.getByText('0/21')).toBeVisible();
+
+    const filterGroup = sidebar.getByRole('group', { name: /all levels/i });
+    const filterButtons = filterGroup.getByRole('button');
+    await expect(filterButtons).toHaveCount(4);
+    const tops = await filterButtons.evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().top)),
+    );
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
+
+    const midBtn = sidebar.getByRole('button', { name: /^mid/i });
+    await midBtn.click();
+    await expect(midBtn).toHaveAttribute('aria-pressed', 'true');
+    const midCount = await sidebar.locator('ol li').count();
+    expect(midCount).toBeGreaterThan(0);
+    expect(midCount).toBeLessThan(21);
+
+    await sidebar.getByRole('button', { name: /^all/i }).click();
+    await expect(sidebar.locator('ol li')).toHaveCount(21);
+
+    await sidebar.getByRole('link', { name: /closure/i }).click();
+    await expect(page).toHaveURL(/\/en\/frontend\/javascript\/closure$/);
+    await expect(sidebar.getByRole('link', { name: /closure/i })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await page
+      .getByRole('button', { name: /mark as learned/i })
+      .first()
+      .click();
+    await expect(sidebar.getByText('1/21')).toBeVisible();
+    await desktopCtx.close();
+
+    const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const mobilePage = await mobileCtx.newPage();
+    await mobilePage.goto('/en/frontend/javascript/event-loop');
+
+    await expect(mobilePage.locator('aside[aria-label="In this category"]')).toBeHidden();
+    await mobilePage
+      .getByRole('button', { name: /browse category questions: javascript/i })
+      .click();
+    const drawer = mobilePage.getByRole('dialog', { name: 'In this category' });
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('link', { name: /closure/i }).click();
+    await expect(mobilePage).toHaveURL(/\/en\/frontend\/javascript\/closure$/);
+    await mobileCtx.close();
+  });
+
   test('has zero horizontal overflow at desktop and mobile viewports', async ({ browser }) => {
     for (const vp of [
       { width: 1280, height: 800 },
@@ -360,6 +445,7 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
         '/en',
         '/en/frontend',
         '/en/frontend/javascript',
+        '/en/frontend/javascript/event-loop',
         '/ar/frontend/javascript/closure',
         '/en/flashcards',
       ]) {
