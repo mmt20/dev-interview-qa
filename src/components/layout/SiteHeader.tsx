@@ -11,20 +11,20 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
   const dict = getDictionary(locale);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg)]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-20 border-b border-(--border-subtle) bg-(--bg)/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
         <Link
           href={`/${locale}`}
-          className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-[-0.02em] text-[var(--ink)]"
+          className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-[-0.02em] text-(--ink)"
         >
           <span>{dict.brand}</span>
-          <span className="rounded-full border border-[var(--border)] px-2 py-0.5 font-mono text-[0.65rem] font-medium text-[var(--muted)]">
+          <span className="rounded-full border border-(--border) px-2 py-0.5 font-mono text-[0.65rem] font-medium text-(--muted)">
             Q&amp;A
           </span>
         </Link>
         <nav className="flex items-center gap-2" aria-label="Primary">
           <div
-            className="flex overflow-hidden rounded-md border border-[var(--border-strong)]"
+            className="flex overflow-hidden rounded-md border border-(--border-strong)"
             role="group"
             aria-label={dict.localeSwitcher.label}
           >
@@ -33,8 +33,8 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
               aria-current={locale === 'en' ? 'page' : undefined}
               className={`px-2.5 py-1 font-mono text-[0.72rem] font-medium transition-colors ${
                 locale === 'en'
-                  ? 'bg-[var(--btn-active-bg)] text-[var(--btn-active-ink)]'
-                  : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
+                  ? 'bg-(--btn-active-bg) text-(--btn-active-ink)'
+                  : 'text-(--muted) hover:bg-(--surface-hover) hover:text-(--ink)'
               }`}
             >
               EN
@@ -44,8 +44,8 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
               aria-current={locale === 'ar' ? 'page' : undefined}
               className={`px-2.5 py-1 font-mono text-[0.72rem] font-medium transition-colors ${
                 locale === 'ar'
-                  ? 'bg-[var(--btn-active-bg)] text-[var(--btn-active-ink)]'
-                  : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
+                  ? 'bg-(--btn-active-bg) text-(--btn-active-ink)'
+                  : 'text-(--muted) hover:bg-(--surface-hover) hover:text-(--ink)'
               }`}
             >
               AR

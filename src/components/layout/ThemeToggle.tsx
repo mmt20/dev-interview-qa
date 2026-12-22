@@ -24,7 +24,7 @@ export function ThemeToggle({ label, lightLabel, darkLabel }: ThemeToggleProps) 
       type="button"
       onClick={handleToggle}
       aria-label={label}
-      className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)]"
+      className="cursor-pointer rounded-md border border-(--border-strong) bg-transparent px-3 py-1.5 text-xs font-medium text-(--ink) transition-colors hover:bg-(--surface-hover)"
     >
       <span className="theme-label-when-dark">{lightLabel}</span>
       <span className="theme-label-when-light">{darkLabel}</span>

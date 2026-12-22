@@ -15,14 +15,14 @@ export function SiteFooter({ locale }: SiteFooterProps) {
   const isLocal = buildInfo.commitSha === 'local-dev';
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg)]">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-[var(--muted)]">
+    <footer className="border-t border-(--border-subtle) bg-(--bg)">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-xs text-(--muted)">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a
             href={SITE_CONFIG.licenses.code.url}
             target="_blank"
             rel="noreferrer"
-            className="transition-colors hover:text-[var(--ink)]"
+            className="transition-colors hover:text-(--ink)"
           >
             {dict.footer.codeLicense}
           </a>
@@ -30,11 +30,11 @@ export function SiteFooter({ locale }: SiteFooterProps) {
             href={SITE_CONFIG.licenses.content.url}
             target="_blank"
             rel="noreferrer"
-            className="transition-colors hover:text-[var(--ink)]"
+            className="transition-colors hover:text-(--ink)"
           >
             {dict.footer.contentLicense}
           </a>
-          <Link href="/api/version" className="transition-colors hover:text-[var(--ink)]">
+          <Link href="/api/version" className="transition-colors hover:text-(--ink)">
             {dict.about.versionEndpoint}
           </Link>
         </div>
@@ -54,7 +54,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
               href={GITHUB_CONFIG.commitUrl(buildInfo.commitSha)}
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-[var(--border-strong)] underline-offset-2 transition-colors hover:text-[var(--ink)]"
+              className="underline decoration-(--border-strong) underline-offset-2 transition-colors hover:text-(--ink)"
             >
               {buildInfo.commitShortSha}
             </a>

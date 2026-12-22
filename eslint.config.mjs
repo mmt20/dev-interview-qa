@@ -123,6 +123,24 @@ const eslintConfig = [
       'no-restricted-globals': 'off',
     },
   },
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/\\[var\\(--/]',
+          message:
+            'Use Tailwind v4 canonical CSS variable syntax `(--token)` instead of `[var(--token)]`.',
+        },
+        {
+          selector: 'TemplateElement[value.raw=/\\[var\\(--/]',
+          message:
+            'Use Tailwind v4 canonical CSS variable syntax `(--token)` instead of `[var(--token)]`.',
+        },
+      ],
+    },
+  },
   prettierConfig,
 ];
 
