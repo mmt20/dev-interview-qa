@@ -56,6 +56,8 @@
   border-top: 1px solid var(--diagram-border);
   padding-top: 14px;
   background: transparent;
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 360px;
 }
 
 .dgt {

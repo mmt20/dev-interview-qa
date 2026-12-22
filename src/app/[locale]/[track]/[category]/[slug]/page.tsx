@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 import { LevelBadge } from '@/components/shared/LevelBadge';
-import { InteractiveDiagram, MermaidDiagram, SanitizedSvgScene } from '@/features/diagrams';
 import { MarkLearnedButton } from '@/features/progress';
 import {
   Breadcrumbs,
@@ -48,6 +47,10 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
   const trackTitle = (locale === 'ar' && question.track.title.ar) || question.track.title.en;
   const catTitle = (locale === 'ar' && question.category.title.ar) || question.category.title.en;
 
+  const hasInteractive = Object.keys(question.diagrams.interactive).length > 0;
+  const hasSvg = Object.keys(question.diagrams.svg).length > 0;
+  const hasMermaid = Object.keys(question.diagrams.mermaid).length > 0;
+
   const mdxComponents: Record<string, ComponentType<Record<string, unknown>>> = {
     Callout: (props) => (
       <Callout
@@ -57,15 +60,27 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
         {props.children as React.ReactNode}
       </Callout>
     ),
-    InteractiveDiagram: (props) => {
+  };
+
+  if (hasInteractive) {
+    const { InteractiveDiagram } =
+      await import('@/features/diagrams/components/InteractiveDiagram');
+    mdxComponents.InteractiveDiagram = function InteractiveDiagramSlot(
+      props: Record<string, unknown>,
+    ) {
       const file = typeof props.file === 'string' ? props.file : '';
       const spec = question.diagrams.interactive[file];
       if (!spec) return null;
       return (
         <InteractiveDiagram spec={spec} locale={question.uiLocale} labels={dict.study.diagram} />
       );
-    },
-    SvgDiagram: (props) => {
+    };
+  }
+
+  if (hasSvg) {
+    const { SanitizedSvgScene } =
+      await import('@/features/diagrams/renderers/svg/SanitizedSvgScene');
+    mdxComponents.SvgDiagram = function SvgDiagramSlot(props: Record<string, unknown>) {
       const file = typeof props.file === 'string' ? props.file : '';
       const sanitizedSvg = question.diagrams.svg[file];
       if (!sanitizedSvg) return null;
@@ -75,8 +90,12 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
           caption={typeof props.caption === 'string' ? props.caption : undefined}
         />
       );
-    },
-    MermaidDiagram: (props) => {
+    };
+  }
+
+  if (hasMermaid) {
+    const { MermaidDiagram } = await import('@/features/diagrams/renderers/mermaid/MermaidDiagram');
+    mdxComponents.MermaidDiagram = function MermaidDiagramSlot(props: Record<string, unknown>) {
       const file = typeof props.file === 'string' ? props.file : '';
       const definition = question.diagrams.mermaid[file];
       if (!definition) return null;
@@ -87,8 +106,8 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
           caption={typeof props.caption === 'string' ? props.caption : undefined}
         />
       );
-    },
-  };
+    };
+  }
 
   const MdxArticle = await compileQuestionMdx(question.mdxBody, mdxComponents);
   const jsonLd = buildQuestionJsonLd(question, question.category);

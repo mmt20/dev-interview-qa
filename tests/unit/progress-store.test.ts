@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   FutureSchemaVersionError,
-  mergeProgressSnapshots,
   migrateProgressPayload,
-  normalizeProgressSnapshot,
   previewProgressImport,
+} from '@/features/progress/store/progress-import';
+import {
+  mergeProgressSnapshots,
+  normalizeProgressSnapshot,
+  parseStoredProgress,
   pruneArchivedIds,
   replaceProgressSnapshot,
 } from '@/features/progress/store/progress-logic';
@@ -111,5 +114,38 @@ describe('progress store normalization, migration, and backup semantics', () => 
     const pruned = pruneArchivedIds(local, validIds);
     expect(pruned.learned).toEqual({ 'fe-js-a': false });
     expect(pruned.leitnerBoxes).toEqual({ 'fe-js-a': 1 });
+  });
+
+  it('parses localStorage snapshots with lightweight guards and drops malformed entries', () => {
+    const parsed = parseStoredProgress({
+      schemaVersion: 1,
+      learned: {
+        'fe-js-closure': true,
+        'invalid id': true,
+        'fe-js-bad': 'yes',
+      },
+      leitnerBoxes: {
+        'fe-js-closure': 1,
+        'fe-js-other': 2,
+        'fe-js-overflow': 9,
+      },
+    });
+
+    expect(parsed.learned).toEqual({
+      'fe-js-closure': true,
+      'fe-js-other': false,
+    });
+    expect(parsed.leitnerBoxes).toEqual({
+      'fe-js-closure': 3,
+      'fe-js-other': 2,
+    });
+
+    expect(
+      parseStoredProgress({
+        schemaVersion: 99,
+        learned: { 'fe-js-closure': true },
+        leitnerBoxes: { 'fe-js-closure': 3 },
+      }),
+    ).toEqual({ learned: {}, leitnerBoxes: {} });
   });
 });

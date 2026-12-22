@@ -1,20 +1,13 @@
 import {
   CURRENT_PROGRESS_SCHEMA_VERSION,
-  ProgressExportSchema,
   type LeitnerBox,
-  type ProgressExport,
-} from '@/schemas/progress-export.schema';
-import type { ImportPreview, ProgressSnapshot } from '@/types/progress';
+  type ProgressSnapshot,
+} from '@/types/progress';
 
 export const LEITNER_MIN_BOX: LeitnerBox = 0;
 export const LEITNER_MASTERED_BOX: LeitnerBox = 3;
 
-export class FutureSchemaVersionError extends Error {
-  constructor(foundVersion: number) {
-    super(`Unsupported future progress schemaVersion: ${foundVersion}`);
-    this.name = 'FutureSchemaVersionError';
-  }
-}
+const QUESTION_ID_PATTERN = /^(fe|be|do)-[a-z0-9]+-[a-z0-9-]+$/;
 
 export function createEmptySnapshot(): ProgressSnapshot {
   return { learned: {}, leitnerBoxes: {} };
@@ -25,18 +18,43 @@ function clampBox(value: number | undefined): LeitnerBox {
   return LEITNER_MIN_BOX;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /**
- * Validates and migrates raw parsed backup JSON before normalization.
+ * Lightweight Zod-free parser for same-origin localStorage snapshots.
+ * Untrusted backup JSON imports still use Zod via progress-import.ts inside the lazy BackupModal.
  */
-export function migrateProgressPayload(raw: unknown): ProgressExport {
-  if (typeof raw !== 'object' || raw === null) {
-    throw new Error('Progress payload must be a JSON object.');
-  }
-  const version = (raw as { schemaVersion?: unknown }).schemaVersion;
+export function parseStoredProgress(raw: unknown): ProgressSnapshot {
+  if (!isRecord(raw)) return createEmptySnapshot();
+  const version = raw.schemaVersion;
   if (typeof version === 'number' && version > CURRENT_PROGRESS_SCHEMA_VERSION) {
-    throw new FutureSchemaVersionError(version);
+    return createEmptySnapshot();
   }
-  return ProgressExportSchema.parse(raw);
+
+  const learned: Record<string, boolean> = {};
+  if (isRecord(raw.learned)) {
+    for (const [key, value] of Object.entries(raw.learned)) {
+      if (QUESTION_ID_PATTERN.test(key) && typeof value === 'boolean') {
+        learned[key] = value;
+      }
+    }
+  }
+
+  const leitnerBoxes: Record<string, LeitnerBox> = {};
+  if (isRecord(raw.leitnerBoxes)) {
+    for (const [key, value] of Object.entries(raw.leitnerBoxes)) {
+      if (
+        QUESTION_ID_PATTERN.test(key) &&
+        (value === 0 || value === 1 || value === 2 || value === 3)
+      ) {
+        leitnerBoxes[key] = value;
+      }
+    }
+  }
+
+  return normalizeProgressSnapshot({ learned, leitnerBoxes }).snapshot;
 }
 
 /**
@@ -77,54 +95,6 @@ export function normalizeProgressSnapshot(raw: ProgressSnapshot): {
   }
 
   return { snapshot: { learned, leitnerBoxes }, normalizedCount };
-}
-
-export function previewProgressImport(
-  local: ProgressSnapshot,
-  rawImported: unknown,
-  validIds: Set<string>,
-): ImportPreview {
-  const migrated = migrateProgressPayload(rawImported);
-  const { snapshot: normalizedLocal } = normalizeProgressSnapshot(local);
-  const { snapshot: normalizedImported, normalizedCount } = normalizeProgressSnapshot({
-    learned: migrated.learned,
-    leitnerBoxes: migrated.leitnerBoxes,
-  });
-
-  const importedIds = new Set([
-    ...Object.keys(normalizedImported.learned),
-    ...Object.keys(normalizedImported.leitnerBoxes),
-  ]);
-
-  const archivedIds: string[] = [];
-  let validCount = 0;
-  let newlyLearnedCount = 0;
-  let boxUpgradeCount = 0;
-
-  for (const id of importedIds) {
-    if (!validIds.has(id)) {
-      archivedIds.push(id);
-      continue;
-    }
-    validCount += 1;
-    const localBox = normalizedLocal.leitnerBoxes[id] ?? LEITNER_MIN_BOX;
-    const importedBox = normalizedImported.leitnerBoxes[id] ?? LEITNER_MIN_BOX;
-    if (importedBox > localBox) {
-      boxUpgradeCount += 1;
-    }
-    if (normalizedImported.learned[id] === true && normalizedLocal.learned[id] !== true) {
-      newlyLearnedCount += 1;
-    }
-  }
-
-  return {
-    validCount,
-    newlyLearnedCount,
-    boxUpgradeCount,
-    normalizedCount,
-    archivedIds,
-    normalizedSnapshot: normalizedImported,
-  };
 }
 
 export function mergeProgressSnapshots(

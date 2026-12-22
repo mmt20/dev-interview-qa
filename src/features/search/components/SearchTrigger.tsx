@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import type { Locale } from '@/config/locales';
+import { useLazyComponent } from '@/lib/utils/use-lazy-component';
+import { useSearchShortcut } from '../hooks/useSearchShortcut';
 import type { CommandPaletteLabels } from './CommandPalette';
 
 interface SearchTriggerProps {
@@ -11,41 +12,24 @@ interface SearchTriggerProps {
   labels: CommandPaletteLabels;
 }
 
-type PaletteComponent = ComponentType<{
-  locale: Locale;
-  labels: CommandPaletteLabels;
-  onClose: () => void;
-}>;
+const loadCommandPalette = () => import('./CommandPalette');
 
 export function SearchTrigger({ locale, triggerLabel, shortcutLabel, labels }: SearchTriggerProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [PaletteComp, setPaletteComp] = useState<PaletteComponent | null>(null);
+  const {
+    Component: PaletteComp,
+    isOpen,
+    open,
+    close,
+    toggle,
+  } = useLazyComponent(loadCommandPalette);
 
-  const openPalette = useCallback(async () => {
-    if (!PaletteComp) {
-      const mod = await import('./CommandPalette');
-      setPaletteComp(() => mod.default);
-    }
-    setIsOpen(true);
-  }, [PaletteComp]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        if (isOpen) setIsOpen(false);
-        else void openPalette();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, openPalette]);
+  useSearchShortcut(toggle);
 
   return (
     <>
       <button
         type="button"
-        onClick={() => void openPalette()}
+        onClick={() => void open()}
         className="flex cursor-pointer items-center gap-2 rounded-md border border-(--border-strong) bg-transparent px-2.5 py-1 text-xs text-(--muted) transition-colors hover:bg-(--surface-hover) hover:text-(--ink)"
       >
         <span>{triggerLabel}</span>
@@ -54,7 +38,7 @@ export function SearchTrigger({ locale, triggerLabel, shortcutLabel, labels }: S
         </kbd>
       </button>
       {isOpen && PaletteComp ? (
-        <PaletteComp locale={locale} labels={labels} onClose={() => setIsOpen(false)} />
+        <PaletteComp locale={locale} labels={labels} onClose={close} />
       ) : null}
     </>
   );

@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import type { Locale } from '@/config/locales';
 import type { DifficultyLevel } from '@/types/content';
+import { LEVEL_FILTER_OPTIONS, useLevelFilter } from '../hooks/useLevelFilter';
 
 export interface CategoryQuestionRow {
   id: string;
@@ -29,8 +29,6 @@ interface CategoryQuestionListProps {
   untranslatedBadge: string;
 }
 
-const LEVELS: Array<'all' | DifficultyLevel> = ['all', 'junior', 'mid', 'senior'];
-
 export function CategoryQuestionList({
   items,
   locale,
@@ -39,15 +37,12 @@ export function CategoryQuestionList({
   diagramBadge,
   untranslatedBadge,
 }: CategoryQuestionListProps) {
-  const [selectedLevel, setSelectedLevel] = useState<'all' | DifficultyLevel>('all');
-
-  const filtered =
-    selectedLevel === 'all' ? items : items.filter((item) => item.level === selectedLevel);
+  const { selectedLevel, setSelectedLevel, filtered } = useLevelFilter(items);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={allLevelsLabel}>
-        {LEVELS.map((lvl) => {
+        {LEVEL_FILTER_OPTIONS.map((lvl) => {
           const isActive = selectedLevel === lvl;
           const label = lvl === 'all' ? allLevelsLabel : levelLabels[lvl];
           return (
@@ -70,7 +65,7 @@ export function CategoryQuestionList({
 
       <ol className="space-y-3">
         {filtered.map((q) => (
-          <li key={q.id}>
+          <li key={q.id} className="question-list-item">
             <Link
               href={`/${locale}/${q.track}/${q.category}/${q.slug}`}
               className="block rounded-lg border border-(--border) bg-(--surface) p-5 transition-colors hover:border-(--border-strong)"

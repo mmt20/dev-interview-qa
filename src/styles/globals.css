@@ -51,6 +51,27 @@
   html[data-theme='light'] .theme-label-when-light {
     display: inline;
   }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.question-list-item:nth-child(n + 7) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 7.5rem;
 }
 
 .mdx-prose h2 {
@@ -76,6 +97,7 @@
 .mdx-prose p {
   margin: 0.75rem 0;
   color: var(--ink-secondary);
+  text-wrap: pretty;
 }
 
 .mdx-prose ul,
@@ -95,6 +117,7 @@
 
 .mdx-prose li {
   margin: 0.35rem 0;
+  text-wrap: pretty;
 }
 
 .mdx-prose :not(pre) > code {

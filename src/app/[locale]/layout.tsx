@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { notFound } from 'next/navigation';
@@ -28,7 +28,12 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   weight: ['400', '500', '600', '700'],
   variable: '--font-ibm-plex-arabic',
   display: 'swap',
+  preload: false,
 });
+
+export const viewport: Viewport = {
+  colorScheme: 'dark light',
+};
 
 export const dynamicParams = false;
 
@@ -59,14 +64,13 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
 
   const dir = getDirection(locale);
   const dict = getDictionary(locale);
+  const fontClasses =
+    locale === 'ar'
+      ? `${geist.variable} ${geistMono.variable} ${ibmPlexArabic.variable}`
+      : `${geist.variable} ${geistMono.variable}`;
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      className={`${geist.variable} ${geistMono.variable} ${ibmPlexArabic.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} dir={dir} className={fontClasses} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         {/* Same-origin beforeInteractive script (script-src 'self'): hoisted to <head> by Next.js, zero inline script, zero theme flash */}
         <Script src="/scripts/theme-init.js" strategy="beforeInteractive" />

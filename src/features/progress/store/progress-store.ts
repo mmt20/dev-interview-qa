@@ -1,17 +1,18 @@
 import {
   CURRENT_PROGRESS_SCHEMA_VERSION,
   PROGRESS_STORAGE_KEY,
+  type ImportMode,
   type LeitnerBox,
   type ProgressExport,
-} from '@/schemas/progress-export.schema';
-import type { ImportMode, ProgressSnapshot } from '@/types/progress';
+  type ProgressSnapshot,
+} from '@/types/progress';
 import {
   createEmptySnapshot,
   LEITNER_MASTERED_BOX,
   LEITNER_MIN_BOX,
   mergeProgressSnapshots,
-  migrateProgressPayload,
   normalizeProgressSnapshot,
+  parseStoredProgress,
   pruneArchivedIds,
   replaceProgressSnapshot,
 } from './progress-logic';
@@ -30,11 +31,7 @@ function readFromStorage(): ProgressSnapshot {
     const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) return createEmptySnapshot();
     const parsed = JSON.parse(raw) as unknown;
-    const migrated = migrateProgressPayload(parsed);
-    return normalizeProgressSnapshot({
-      learned: migrated.learned,
-      leitnerBoxes: migrated.leitnerBoxes,
-    }).snapshot;
+    return parseStoredProgress(parsed);
   } catch {
     return createEmptySnapshot();
   }

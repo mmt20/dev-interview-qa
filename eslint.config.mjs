@@ -108,7 +108,7 @@ const eslintConfig = [
         {
           name: 'localStorage',
           message:
-            'Direct localStorage access is restricted to src/features/progress/store/ and ThemeToggle.tsx.',
+            'Direct localStorage access is restricted to src/features/progress/store/ and src/lib/utils/theme-storage.ts.',
         },
       ],
     },
@@ -116,7 +116,7 @@ const eslintConfig = [
   {
     files: [
       'src/features/progress/store/**/*.ts',
-      'src/components/layout/ThemeToggle.tsx',
+      'src/lib/utils/theme-storage.ts',
       'public/scripts/theme-init.js',
     ],
     rules: {

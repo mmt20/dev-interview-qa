@@ -3,6 +3,8 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { ModalDialog } from '@/components/ui/ModalDialog';
 import { InteractiveDiagram } from '@/features/diagrams';
 import { FlashcardDeck, type FlashcardItem, type FlashcardLabels } from '@/features/flashcards';
 import { FallbackBanner, ReferencesList } from '@/features/study';
@@ -186,5 +188,28 @@ describe('component interactions and accessibility', () => {
     expect(screen.getByRole('link', { name: 'MDN Web Docs' })).toBeInTheDocument();
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders ModalDialog as native <dialog> without redundant ARIA modal attributes', () => {
+    const onClose = vi.fn();
+    render(
+      <ModalDialog open onClose={onClose} ariaLabel="Search dialog">
+        <p>Dialog body</p>
+      </ModalDialog>,
+    );
+    const dialog = screen.getByLabelText('Search dialog');
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(dialog).not.toHaveAttribute('role');
+    expect(dialog).not.toHaveAttribute('aria-modal');
+    expect(dialog).toHaveAttribute('closedby', 'any');
+  });
+
+  it('delegates ThemeToggle clicks to theme-storage and persists data-theme', () => {
+    document.documentElement.dataset.theme = 'dark';
+    window.localStorage.removeItem('theme');
+    render(<ThemeToggle label="Toggle color theme" lightLabel="Light" darkLabel="Dark" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem('theme')).toBe('light');
   });
 });

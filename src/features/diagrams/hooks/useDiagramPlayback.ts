@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 
 const AUTO_PLAY_INTERVAL_MS = 1700;
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -19,6 +19,10 @@ function getReducedMotionServerSnapshot(): boolean {
   return false;
 }
 
+interface ContentVisibilityEvent extends Event {
+  skipped?: boolean;
+}
+
 export interface DiagramPlaybackState {
   currentStep: number;
   isPaused: boolean;
@@ -27,7 +31,10 @@ export interface DiagramPlaybackState {
   togglePause: () => void;
 }
 
-export function useDiagramPlayback(totalSteps: number): DiagramPlaybackState {
+export function useDiagramPlayback(
+  totalSteps: number,
+  containerRef?: RefObject<HTMLElement | null>,
+): DiagramPlaybackState {
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -35,18 +42,52 @@ export function useDiagramPlayback(totalSteps: number): DiagramPlaybackState {
   );
   const [currentStep, setCurrentStep] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
+  const [isOffscreen, setIsOffscreen] = useState(false);
 
   const isPaused = userPaused || prefersReducedMotion;
 
   useEffect(() => {
-    if (isPaused || totalSteps <= 1) {
+    const node = containerRef?.current;
+    if (!node || typeof document === 'undefined') return;
+
+    const supportsContentVisibility = 'contentVisibility' in document.documentElement.style;
+    if (supportsContentVisibility) {
+      const handleStateChange = (event: Event) => {
+        const cvEvent = event as ContentVisibilityEvent;
+        if (typeof cvEvent.skipped === 'boolean') {
+          setIsOffscreen(cvEvent.skipped);
+        }
+      };
+      node.addEventListener('contentvisibilityautostatechange', handleStateChange);
+      return () => {
+        node.removeEventListener('contentvisibilityautostatechange', handleStateChange);
+      };
+    }
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) setIsOffscreen(!entry.isIntersecting);
+        },
+        { rootMargin: '200px' },
+      );
+      observer.observe(node);
+      return () => observer.disconnect();
+    }
+
+    return undefined;
+  }, [containerRef]);
+
+  useEffect(() => {
+    if (isPaused || isOffscreen || totalSteps <= 1) {
       return;
     }
     const timer = window.setInterval(() => {
       setCurrentStep((prev) => (prev + 1) % totalSteps);
     }, AUTO_PLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [isPaused, totalSteps]);
+  }, [isPaused, isOffscreen, totalSteps]);
 
   const selectStep = useCallback(
     (index: number) => {

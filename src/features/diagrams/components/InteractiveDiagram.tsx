@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import type { Locale } from '@/config/locales';
 import type { InteractiveDiagramSpec } from '@/schemas/diagram.schema';
 import { useDiagramPlayback } from '../hooks/useDiagramPlayback';
@@ -19,11 +20,12 @@ interface InteractiveDiagramProps {
 }
 
 export function InteractiveDiagram({ spec, locale, labels }: InteractiveDiagramProps) {
+  const figureRef = useRef<HTMLElement>(null);
   const flattened = spec.lanes.flatMap((lane) =>
     lane.steps.map((step, localIdx) => ({ step, localNumber: localIdx + 1 })),
   );
   const { currentStep, isPaused, prefersReducedMotion, selectStep, togglePause } =
-    useDiagramPlayback(flattened.length);
+    useDiagramPlayback(flattened.length, figureRef);
 
   const activeEntry = flattened[currentStep] ?? flattened[0];
   const activeTitle = activeEntry
@@ -44,7 +46,7 @@ export function InteractiveDiagram({ spec, locale, labels }: InteractiveDiagramP
   }, []);
 
   return (
-    <figure className="dg" aria-label={ariaLabel}>
+    <figure ref={figureRef} className="dg" aria-label={ariaLabel}>
       <div className="dgt">
         <span className="dgn">{labels.label}</span>
         <button

@@ -1,10 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRef } from 'react';
+import { ModalDialog } from '@/components/ui/ModalDialog';
 import type { Locale } from '@/config/locales';
-import { SearchIndexFileSchema, type SearchIndexEntry } from '@/schemas/search-index.schema';
-import { searchEntries } from '../hooks/useFuzzySearch';
+import { useCommandPalette } from '../hooks/useCommandPalette';
 import { ResultRow } from './ResultRow';
 
 export interface CommandPaletteLabels {
@@ -21,84 +20,26 @@ interface CommandPaletteProps {
 }
 
 export default function CommandPalette({ locale, labels, onClose }: CommandPaletteProps) {
-  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState('');
-  const [entries, setEntries] = useState<SearchIndexEntry[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    let cancelled = false;
-    fetch(`/search/search-index.${locale}.json`)
-      .then((res) => res.json())
-      .then((raw: unknown) => {
-        if (cancelled) return;
-        const parsed = SearchIndexFileSchema.safeParse(raw);
-        if (parsed.success) {
-          setEntries(parsed.data.entries);
-        }
-      })
-      .catch(() => {
-        // Keep empty list gracefully on transient fetch error.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [locale]);
-
-  const results = useMemo(() => searchEntries(entries, query), [entries, query]);
-  const safeActiveIndex = Math.min(activeIndex, Math.max(0, results.length - 1));
-
-  function navigateTo(entry: SearchIndexEntry) {
-    onClose();
-    router.push(`/${locale}/${entry.track}/${entry.category}/${entry.slug}`);
-  }
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      } else if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        setActiveIndex((prev) => Math.min(Math.max(0, results.length - 1), prev + 1));
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        setActiveIndex((prev) => Math.max(0, prev - 1));
-      } else if (event.key === 'Enter' && results[safeActiveIndex]) {
-        event.preventDefault();
-        const target = results[safeActiveIndex];
-        if (target) {
-          onClose();
-          router.push(`/${locale}/${target.track}/${target.category}/${target.slug}`);
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [locale, onClose, results, router, safeActiveIndex]);
+  const { query, results, safeActiveIndex, setActiveIndex, handleQueryChange, navigateTo } =
+    useCommandPalette({ locale, inputRef, onClose });
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={labels.resultsLabel}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-20"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <ModalDialog
+      open
+      onClose={onClose}
+      ariaLabel={labels.resultsLabel}
+      placement="top"
+      panelClassName="max-w-xl"
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-xl border border-(--border-strong) bg-(--surface) shadow-2xl">
+      <div className="w-full overflow-hidden rounded-xl border border-(--border-strong) bg-(--surface) shadow-2xl">
         <div className="flex items-center gap-2 border-b border-(--border) px-4 py-3">
           <input
             ref={inputRef}
+            autoFocus
             type="search"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActiveIndex(0);
-            }}
+            onChange={(e) => handleQueryChange(e.target.value)}
             placeholder={labels.placeholder}
             className="w-full bg-transparent text-sm text-(--ink) placeholder:text-(--muted) focus:outline-none"
           />
@@ -130,6 +71,6 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
           )}
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 }
