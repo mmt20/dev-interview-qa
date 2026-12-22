@@ -24,7 +24,7 @@ export function FlipCard({ card, box, isFlipped, locale, labels, onFlip }: FlipC
         type="button"
         onClick={onFlip}
         aria-pressed={isFlipped}
-        className="flex min-h-[280px] w-full cursor-pointer flex-col justify-between rounded-xl border border-border bg-card p-6 text-start transition-colors hover:border-(--border-strong)"
+        className="flex min-h-70 w-full cursor-pointer flex-col justify-between rounded-xl border border-border bg-card p-6 text-start transition-colors hover:border-(--border-strong)"
       >
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[0.7rem] text-muted-foreground">
@@ -41,7 +41,7 @@ export function FlipCard({ card, box, isFlipped, locale, labels, onFlip }: FlipC
         <div className="my-8 w-full">
           {!isFlipped ? (
             <div className="text-center">
-              <p className="text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+              <p className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {card.title}
               </p>
               <p className="mt-3 text-xs text-muted-foreground">{labels.flipHint}</p>

@@ -122,8 +122,18 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     page,
   }) => {
     await page.goto('/en/frontend');
-    await expect(page.locator('dl').getByText('118')).toBeVisible();
-    const trackPracticeLink = page.getByRole('link', { name: /practice in flashcards/i });
+    const main = page.locator('main');
+    await expect(main.locator('dl').getByText('118')).toBeVisible();
+    const catSearch = main.getByRole('searchbox', { name: /filter categories in this track/i });
+    await catSearch.fill('Closure');
+    await expect(main.getByRole('link', { name: /javascript/i }).first()).toBeVisible();
+    await expect(main.getByRole('link', { name: /^02|react/i })).toHaveCount(0);
+    await catSearch.fill('');
+    await main.getByRole('button', { name: /with diagrams/i }).click();
+    await expect(main.getByText(/showing \d+\/16/i)).toBeVisible();
+    await main.getByRole('button', { name: /^all\s*16/i }).click();
+    await expect(main.getByText('Showing 16/16')).toBeVisible();
+    const trackPracticeLink = main.getByRole('link', { name: /practice in flashcards/i });
     await expect(trackPracticeLink).toHaveAttribute('href', '/en/flashcards?track=frontend');
     await trackPracticeLink.click();
     await expect(page).toHaveURL(/\/en\/flashcards\?track=frontend$/);
@@ -148,6 +158,42 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await page.getByRole('button', { name: /reset filters/i }).click();
     await expect(searchInput).toHaveValue('');
     await expect(page.locator('li.question-list-item').first()).toBeVisible();
+
+    await page.goto('/en/frontend/testing');
+    const testingMain = page.locator('main');
+    await expect(testingMain.locator('dl').getByText('4')).toBeVisible();
+    await expect(testingMain.getByRole('link', { name: /start studying/i })).toBeVisible();
+    const unlearnedBtn = testingMain.getByRole('button', { name: /unlearned only/i });
+    await unlearnedBtn.click();
+    await expect(unlearnedBtn).toHaveAttribute('aria-pressed', 'true');
+    const catNav = testingMain.getByRole('navigation', { name: /category pagination/i });
+    await expect(catNav).toBeVisible();
+    await expect(catNav.getByRole('link').first()).toBeVisible();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/en/backend/http-api-design');
+    const backendSidebar = page.getByRole('navigation', { name: /track topics/i });
+    await expect(backendSidebar).toBeVisible();
+    await expect(backendSidebar.getByRole('link', { name: /http & api design/i })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(backendSidebar.getByRole('link', { name: /databases & storage/i })).toBeVisible();
+
+    const apiMain = page.locator('main');
+    await expect(apiMain.locator('dl').getByText(/est\. time/i)).toBeVisible();
+    await expect(apiMain.locator('dl').getByText(/diagrams/i)).toHaveCount(0);
+    await expect(apiMain.locator('li.question-list-item').first()).toContainText(/min read/i);
+
+    const apiPagination = apiMain.getByRole('navigation', { name: /category pagination/i });
+    await expect(apiPagination.getByRole('link', { name: /back to track/i })).toHaveAttribute(
+      'href',
+      '/en/backend',
+    );
+    await expect(apiPagination.getByRole('link', { name: /databases & storage/i })).toHaveAttribute(
+      'href',
+      '/en/backend/databases-storage',
+    );
   });
 
   test('search index loads strictly on demand with filters, quick jumps, and highlights', async ({
@@ -489,6 +535,8 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
         '/ar',
         '/en/frontend',
         '/en/frontend/javascript',
+        '/en/frontend/testing',
+        '/en/backend/http-api-design',
         '/en/frontend/javascript/event-loop',
         '/ar/frontend/javascript/closure',
         '/en/flashcards',

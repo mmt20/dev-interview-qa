@@ -64,7 +64,7 @@ export function MobileCategoryDrawer({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side={locale === 'ar' ? 'right' : 'left'}
-          className="flex w-[300px] max-w-[85vw] flex-col p-0"
+          className="flex w-75 max-w-[85vw] flex-col p-0"
         >
           <SheetHeader className="border-b border-border px-4 py-3">
             <SheetTitle className="font-mono text-xs uppercase tracking-[0.06em]">

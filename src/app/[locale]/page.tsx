@@ -191,10 +191,7 @@ export default async function HomePage({ params }: HomePageProps) {
       </section>
 
       <section aria-labelledby="pillars-heading" className="space-y-5">
-        <h2
-          id="pillars-heading"
-          className="text-xl font-semibold tracking-[-0.025em] text-foreground"
-        >
+        <h2 id="pillars-heading" className="text-xl font-semibold tracking-tight text-foreground">
           {dict.hero.pillarsHeading}
         </h2>
 
@@ -217,10 +214,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <section aria-labelledby="tracks-heading" className="space-y-5">
         <div className="flex items-end justify-between gap-4">
-          <h2
-            id="tracks-heading"
-            className="text-xl font-semibold tracking-[-0.025em] text-foreground"
-          >
+          <h2 id="tracks-heading" className="text-xl font-semibold tracking-tight text-foreground">
             {dict.tracks.heading}
           </h2>
           <span className="font-mono text-[0.7rem] text-muted-foreground">
@@ -305,14 +299,14 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className="space-y-1">
             <h2
               id="featured-heading"
-              className="text-xl font-semibold tracking-[-0.025em] text-foreground"
+              className="text-xl font-semibold tracking-tight text-foreground"
             >
               {dict.hero.featuredTitle}
             </h2>
             <p className="text-sm text-muted-foreground">{dict.hero.featuredSubtitle}</p>
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featuredQuestions.map((q) => {
               const useAr = locale === 'ar' && q.arFrontmatter !== null;
               const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
@@ -320,7 +314,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 <Link
                   key={q.id}
                   href={`/${locale}/${q.track}/${q.category}/${q.slug}`}
-                  className="group flex flex-col justify-between gap-3 bg-card p-5 transition-colors hover:bg-secondary/60"
+                  className="group flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-5 transition-colors hover:border-(--border-strong) hover:bg-secondary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -360,13 +354,13 @@ export default async function HomePage({ params }: HomePageProps) {
         <Card className="p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.05em] text-muted-foreground">
+              <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-wider text-muted-foreground">
                 <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
                 <span>{dict.contribute.eyebrow}</span>
               </p>
               <h2
                 id="contribute-heading"
-                className="text-xl font-semibold tracking-[-0.025em] text-foreground"
+                className="text-xl font-semibold tracking-tight text-foreground"
               >
                 {dict.contribute.heading}
               </h2>

@@ -1,14 +1,20 @@
-import { ArrowRight, Layers } from 'lucide-react';
+import { Database, Layers, Layout, Terminal } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ProgressBar } from '@/features/progress';
-import { Breadcrumbs } from '@/features/study';
+import {
+  Breadcrumbs,
+  type TrackCategoryCardItem,
+  type TrackQuestionTarget,
+} from '@/features/study';
 import { getAllQuestions, getAllTrackParams, getTrackBySlug } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildTrackMetadata } from '@/lib/seo';
+import { TrackCategoryGridClient } from './TrackCategoryGridClient';
+import { TrackContinueCtaClient } from './TrackContinueCtaClient';
 
 export const dynamicParams = false;
 
@@ -19,6 +25,12 @@ export function generateStaticParams() {
 interface TrackPageProps {
   params: Promise<{ locale: string; track: string }>;
 }
+
+const TRACK_ICONS = {
+  frontend: Layout,
+  backend: Database,
+  devops: Terminal,
+};
 
 export async function generateMetadata({ params }: TrackPageProps): Promise<Metadata> {
   const { locale, track: trackSlug } = await params;
@@ -38,6 +50,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
   const dict = getDictionary(locale);
   const trackTitle = (locale === 'ar' && track.config.title.ar) || track.config.title.en;
   const trackDesc = (locale === 'ar' && track.config.description.ar) || track.config.description.en;
+  const TrackIcon = TRACK_ICONS[track.config.slug as keyof typeof TRACK_ICONS] ?? Layout;
   const trackQuestions = getAllQuestions().filter((q) => q.track === track.config.slug);
   const trackQuestionIds = trackQuestions.map((q) => q.id);
   const trackDiagramCount = trackQuestions.filter((q) => q.hasDiagram).length;
@@ -46,7 +59,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
   let midCount = 0;
   let seniorCount = 0;
 
-  const categoryQuestionIds = new Map<string, string[]>();
+  const questionsByCategory = new Map<string, typeof trackQuestions>();
   const categoryDiagramCounts = new Map<string, number>();
 
   for (const q of trackQuestions) {
@@ -54,138 +67,157 @@ export default async function TrackPage({ params }: TrackPageProps) {
     else if (q.level === 'mid') midCount += 1;
     else seniorCount += 1;
 
-    const existing = categoryQuestionIds.get(q.category) ?? [];
-    existing.push(q.id);
-    categoryQuestionIds.set(q.category, existing);
+    const existing = questionsByCategory.get(q.category) ?? [];
+    existing.push(q);
+    questionsByCategory.set(q.category, existing);
 
     if (q.hasDiagram) {
       categoryDiagramCounts.set(q.category, (categoryDiagramCounts.get(q.category) ?? 0) + 1);
     }
   }
 
+  const trackTargets: TrackQuestionTarget[] = [];
+  const categoryItems: TrackCategoryCardItem[] = track.categories.map((cat, index) => {
+    const catTitle = (locale === 'ar' && cat.config.title.ar) || cat.config.title.en;
+    const catQuestions = questionsByCategory.get(cat.config.slug) ?? [];
+    const hasArPreview =
+      locale === 'ar' && catQuestions.slice(0, 3).some((q) => q.arFrontmatter !== null);
+
+    const previewTitles = catQuestions.slice(0, 3).map((q) => {
+      const useAr = locale === 'ar' && q.arFrontmatter !== null;
+      const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
+      return fm.title;
+    });
+
+    for (const q of catQuestions) {
+      const useAr = locale === 'ar' && q.arFrontmatter !== null;
+      const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
+      trackTargets.push({
+        id: q.id,
+        href: `/${locale}/${q.track}/${q.category}/${q.slug}`,
+        title: fm.title,
+      });
+    }
+
+    return {
+      slug: cat.config.slug,
+      orderIndex: index + 1,
+      href: `/${locale}/${track.config.slug}/${cat.config.slug}`,
+      title: catTitle,
+      questionCount: cat.questionCount,
+      questionIds: catQuestions.map((q) => q.id),
+      diagramCount: categoryDiagramCounts.get(cat.config.slug) ?? 0,
+      levels: cat.levels,
+      previewTitles,
+      contentLocale: hasArPreview ? 'ar' : 'en',
+      contentDir: hasArPreview ? 'rtl' : 'ltr',
+    };
+  });
+
   return (
-    <div>
-      <Breadcrumbs
-        items={[{ label: dict.study.home, href: `/${locale}` }, { label: trackTitle }]}
-      />
+    <div className="space-y-10">
+      <div>
+        <Breadcrumbs
+          items={[{ label: dict.study.home, href: `/${locale}` }, { label: trackTitle }]}
+        />
 
-      <header className="mb-10 space-y-5 border-b border-border pb-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-tighter text-foreground sm:text-4xl">
-              {trackTitle}
-            </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">{trackDesc}</p>
-          </div>
-          {trackQuestionIds.length > 0 ? (
-            <Link
-              href={`/${locale}/flashcards?track=${track.config.slug}`}
-              className={buttonVariants({ variant: 'pill', size: 'sm' })}
-            >
-              <Layers className="size-3.5" aria-hidden="true" />
-              <span>{dict.tracks.practiceFlashcards}</span>
-            </Link>
-          ) : null}
-        </div>
+        <section className="grid gap-8 border-b border-border pb-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-muted-foreground">
+              <TrackIcon className="size-3.5 text-brand" aria-hidden="true" />
+              <span>{dict.tracks.trackEyebrow}</span>
+            </div>
 
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
-          <div className="bg-card px-4 py-3">
-            <dt className="font-mono text-[0.66rem] uppercase tracking-[0.06em] text-muted-foreground">
-              {dict.tracks.questionsLabel}
-            </dt>
-            <dd className="mt-1 font-mono text-lg font-semibold text-foreground">
-              {track.questionCount}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3">
-            <dt className="font-mono text-[0.66rem] uppercase tracking-[0.06em] text-muted-foreground">
-              {dict.tracks.categoriesLabel}
-            </dt>
-            <dd className="mt-1 font-mono text-lg font-semibold text-foreground">
-              {track.categoryCount}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3">
-            <dt className="font-mono text-[0.66rem] uppercase tracking-[0.06em] text-muted-foreground">
-              {dict.tracks.diagramsLabel}
-            </dt>
-            <dd className="mt-1 font-mono text-lg font-semibold text-foreground">
-              {trackDiagramCount}
-            </dd>
-          </div>
-          <div className="bg-card px-4 py-3">
-            <dt className="font-mono text-[0.66rem] uppercase tracking-[0.06em] text-muted-foreground">
-              J / M / S
-            </dt>
-            <dd className="mt-1 font-mono text-sm font-semibold text-foreground sm:text-base">
-              {juniorCount} · {midCount} · {seniorCount}
-            </dd>
-          </div>
-        </dl>
+            <div className="space-y-3">
+              <h1 className="text-4xl leading-[1.06] font-semibold tracking-tighter text-foreground sm:text-5xl">
+                {trackTitle}
+              </h1>
+              <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+                {trackDesc}
+              </p>
+            </div>
 
-        {trackQuestionIds.length > 0 ? (
-          <div className="max-w-md pt-1">
-            <ProgressBar questionIds={trackQuestionIds} completedLabel={dict.progress.completed} />
-          </div>
-        ) : null}
-      </header>
-
-      <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-        {track.categories.map((cat, index) => {
-          const catTitle = (locale === 'ar' && cat.config.title.ar) || cat.config.title.en;
-          const catQIds = categoryQuestionIds.get(cat.config.slug) ?? [];
-          const catDiagrams = categoryDiagramCounts.get(cat.config.slug) ?? 0;
-          const diagramText =
-            catDiagrams === 1 ? dict.tracks.diagramSingular : dict.tracks.diagramsLabel;
-          return (
-            <Link
-              key={cat.config.slug}
-              href={`/${locale}/${track.config.slug}/${cat.config.slug}`}
-              className="group flex flex-col justify-between gap-4 bg-card p-5 transition-colors hover:bg-secondary/60"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[0.68rem] text-muted-foreground">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  {catDiagrams > 0 ? (
-                    <Badge variant="brand" className="text-[0.62rem]">
-                      {catDiagrams} {diagramText}
-                    </Badge>
-                  ) : null}
-                </div>
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-base font-semibold tracking-[-0.02em] text-foreground group-hover:text-brand">
-                    {catTitle}
-                  </h2>
-                  <ArrowRight
-                    className="mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
+            {trackQuestionIds.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <TrackContinueCtaClient
+                  questions={trackTargets}
+                  startLabel={dict.hero.startStudying}
+                  continueLabel={dict.tracks.continueStudying}
+                  reviewLabel={dict.tracks.reviewTrack}
+                />
+                <Link
+                  href={`/${locale}/flashcards?track=${track.config.slug}`}
+                  className={buttonVariants({ variant: 'outline', size: 'lg' })}
+                >
+                  <Layers className="size-4" aria-hidden="true" />
+                  <span>{dict.tracks.practiceFlashcards}</span>
+                </Link>
               </div>
+            ) : null}
+          </div>
 
-              <div className="space-y-3 border-t border-border pt-3">
-                {catQIds.length > 0 ? (
-                  <ProgressBar questionIds={catQIds} completedLabel={dict.progress.completed} />
-                ) : null}
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.68rem] text-muted-foreground">
-                  <span>
-                    {cat.questionCount > 0
-                      ? `${cat.questionCount} ${dict.tracks.questionsLabel}`
-                      : dict.tracks.comingSoon}
-                  </span>
-                  {cat.questionCount > 0 ? (
-                    <span>
-                      J:{cat.levels.junior} · M:{cat.levels.mid} · S:{cat.levels.senior}
-                    </span>
-                  ) : null}
-                </div>
+          <Card className="gap-0 overflow-hidden p-0">
+            <dl className="grid grid-cols-2 gap-px border-b border-border bg-border font-mono">
+              <div className="bg-card px-4 py-3.5">
+                <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                  {dict.tracks.questionsLabel}
+                </dt>
+                <dd className="mt-1 text-xl font-semibold text-foreground">
+                  {track.questionCount}
+                </dd>
               </div>
-            </Link>
-          );
-        })}
+              <div className="bg-card px-4 py-3.5">
+                <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                  {dict.tracks.categoriesLabel}
+                </dt>
+                <dd className="mt-1 text-xl font-semibold text-foreground">
+                  {track.categoryCount}
+                </dd>
+              </div>
+              <div className="bg-card px-4 py-3.5">
+                <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                  {dict.tracks.diagramsLabel}
+                </dt>
+                <dd className="mt-1 text-xl font-semibold text-brand">{trackDiagramCount}</dd>
+              </div>
+              <div className="bg-card px-4 py-3.5">
+                <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                  J / M / S
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-foreground sm:text-base">
+                  {juniorCount} · {midCount} · {seniorCount}
+                </dd>
+              </div>
+            </dl>
+
+            {trackQuestionIds.length > 0 ? (
+              <div className="p-5">
+                <ProgressBar
+                  questionIds={trackQuestionIds}
+                  completedLabel={dict.progress.completed}
+                />
+              </div>
+            ) : null}
+          </Card>
+        </section>
       </div>
+
+      <TrackCategoryGridClient
+        items={categoryItems}
+        searchPlaceholder={dict.tracks.filterCategoriesPlaceholder}
+        searchAriaLabel={dict.tracks.filterCategoriesAriaLabel}
+        allLabel={dict.tracks.allCategories}
+        withDiagramsLabel={dict.tracks.withDiagrams}
+        incompleteLabel={dict.tracks.incompleteOnly}
+        showingLabel={dict.tracks.categoriesShowing}
+        emptyLabel={dict.tracks.emptyFilteredCategories}
+        resetLabel={dict.filters.resetFilters}
+        completedLabel={dict.progress.completed}
+        questionsLabel={dict.tracks.questionsLabel}
+        comingSoonLabel={dict.tracks.comingSoon}
+        diagramsLabel={dict.tracks.diagramsLabel}
+        diagramSingularLabel={dict.tracks.diagramSingular}
+      />
     </div>
   );
 }

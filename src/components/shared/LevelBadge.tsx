@@ -6,22 +6,21 @@ interface LevelBadgeProps {
   label: string;
 }
 
-const LEVEL_VARIANT: Record<DifficultyLevel, 'outline' | 'brand' | 'secondary'> = {
+const LEVEL_VARIANT: Record<DifficultyLevel, 'outline' | 'secondary' | 'brand'> = {
   junior: 'outline',
-  mid: 'brand',
-  senior: 'secondary',
+  mid: 'secondary',
+  senior: 'brand',
+};
+
+const LEVEL_CLASS: Record<DifficultyLevel, string> = {
+  junior: 'font-mono text-[0.65rem] uppercase text-muted-foreground',
+  mid: 'border-border font-mono text-[0.65rem] uppercase text-foreground',
+  senior: 'font-mono text-[0.65rem] uppercase',
 };
 
 export function LevelBadge({ level, label }: LevelBadgeProps) {
   return (
-    <Badge
-      variant={LEVEL_VARIANT[level]}
-      className={
-        level === 'senior'
-          ? 'border-(--border-strong) font-mono text-[0.65rem] uppercase text-foreground'
-          : 'font-mono text-[0.65rem] uppercase'
-      }
-    >
+    <Badge variant={LEVEL_VARIANT[level]} className={LEVEL_CLASS[level]}>
       {label}
     </Badge>
   );

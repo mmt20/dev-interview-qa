@@ -23,7 +23,12 @@ import {
   type TocHeading,
 } from '@/features/study';
 import { SITE_CONFIG } from '@/config/site';
-import { getAllQuestionParams, getCategoryBySlug, resolveQuestion } from '@/lib/content';
+import {
+  estimateReadingMinutes,
+  getAllQuestionParams,
+  getCategoryBySlug,
+  resolveQuestion,
+} from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { compileQuestionMdxWithToc } from '@/lib/mdx/compile';
 import { buildQuestionJsonLd, buildQuestionMetadata } from '@/lib/seo';
@@ -45,11 +50,6 @@ export async function generateMetadata({ params }: QuestionPageProps): Promise<M
   const question = resolveQuestion(locale, track, category, slug);
   if (!question) return {};
   return buildQuestionMetadata(question);
-}
-
-function estimateReadingMinutes(markdown: string): number {
-  const words = markdown.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(words / 200));
 }
 
 function splitLeadParagraph(markdown: string): { lead: string | null; rest: string } {
@@ -368,7 +368,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
         >
           <div className="flex flex-wrap items-center gap-3">
             {categoryTotal > 0 ? (
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.05em] text-muted-foreground">
+              <span className="font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {dict.study.questionLabel} {questionIndex} {dict.study.ofLabel} {categoryTotal}
               </span>
             ) : null}
@@ -406,7 +406,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
           </div>
           <div className="shrink-0 space-y-3 rounded-xl border border-border bg-card p-4">
             {categoryTotal > 0 ? (
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.05em] text-muted-foreground">
+              <p className="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">
                 {dict.study.questionLabel} {questionIndex} {dict.study.ofLabel} {categoryTotal}
               </p>
             ) : null}

@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Circle, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Clock, Search } from 'lucide-react';
 import Link from 'next/link';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +25,7 @@ export interface CategoryQuestionRow {
   contentDir: 'ltr' | 'rtl';
   hasDiagram: boolean;
   showUntranslatedBadge: boolean;
+  readMinutes?: number;
 }
 
 interface CategoryQuestionListProps {
@@ -43,6 +44,7 @@ interface CategoryQuestionListProps {
   levelLabels: Record<DifficultyLevel, string>;
   diagramBadge: string;
   untranslatedBadge: string;
+  minReadLabel?: string;
   learned?: Record<string, boolean>;
   onToggleLearned?: (questionId: string) => void;
 }
@@ -65,6 +67,7 @@ export function CategoryQuestionList({
   levelLabels,
   diagramBadge,
   untranslatedBadge,
+  minReadLabel = 'min read',
   learned = EMPTY_LEARNED,
   onToggleLearned,
 }: CategoryQuestionListProps) {
@@ -81,9 +84,9 @@ export function CategoryQuestionList({
   } = useLevelFilter(items, learned);
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3">
-        <div className="relative">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-xs">
           <Search
             className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -98,49 +101,51 @@ export function CategoryQuestionList({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={allLevelsLabel}>
             {LEVEL_FILTER_OPTIONS.map((lvl) => {
               const isActive = selectedLevel === lvl;
+              const count = counts[lvl];
               const label = lvl === 'all' ? allLevelsLabel : levelLabels[lvl];
               return (
                 <Button
                   key={lvl}
+                  type="button"
                   variant={isActive ? 'pill' : 'outline'}
                   size="sm"
+                  disabled={lvl !== 'all' && count === 0}
                   onClick={() => setSelectedLevel(lvl)}
                   aria-pressed={isActive}
                   className="rounded-full font-mono text-[0.7rem]"
                 >
                   <span>{label}</span>
-                  <span className={isActive ? 'opacity-80' : 'text-(--muted-subtle)'}>
-                    {counts[lvl]}
-                  </span>
+                  <span className={isActive ? 'opacity-80' : 'text-(--muted-subtle)'}>{count}</span>
                 </Button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-(--border-strong) hover:text-foreground">
-              <input
-                type="checkbox"
-                checked={unlearnedOnly}
-                onChange={(e) => setUnlearnedOnly(e.target.checked)}
-              />
-              <span>{unlearnedOnlyLabel}</span>
-            </label>
-            <span className="font-mono text-[0.7rem] text-muted-foreground">
-              {showingLabel} {filtered.length}/{items.length}
-            </span>
-          </div>
+          <Button
+            type="button"
+            variant={unlearnedOnly ? 'pill' : 'outline'}
+            size="sm"
+            aria-pressed={unlearnedOnly}
+            onClick={() => setUnlearnedOnly(!unlearnedOnly)}
+            className="rounded-full font-mono text-[0.7rem]"
+          >
+            {unlearnedOnlyLabel}
+          </Button>
+
+          <span className="ms-1 font-mono text-[0.7rem] text-muted-foreground">
+            {showingLabel} {filtered.length}/{items.length}
+          </span>
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <Card className="flex flex-col items-start gap-3 p-6 text-sm text-muted-foreground">
           <p>{emptyFilteredLabel}</p>
-          <Button variant="outline" size="sm" onClick={resetFilters}>
+          <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
             {resetFiltersLabel}
           </Button>
         </Card>
@@ -151,10 +156,14 @@ export function CategoryQuestionList({
             const toggleLabel = isLearned
               ? `${unmarkLearnedActionLabel}: ${q.title}`
               : `${markLearnedActionLabel}: ${q.title}`;
+            const displayTags = q.tags.filter((tag) => tag.toLowerCase() !== q.level).slice(0, 3);
+
             return (
               <li
                 key={q.id}
-                className="question-list-item flex items-start gap-3 p-4 transition-colors hover:bg-secondary/60 sm:p-5"
+                className={`question-list-item flex items-start gap-3 p-4 transition-colors hover:bg-secondary/60 sm:p-5 ${
+                  isLearned ? 'bg-secondary/20' : ''
+                }`}
               >
                 <div className="flex shrink-0 items-center gap-2 pt-0.5">
                   <span className="w-6 font-mono text-[0.7rem] text-muted-foreground">
@@ -187,7 +196,11 @@ export function CategoryQuestionList({
                   className="group min-w-0 flex-1"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[0.98rem] font-semibold tracking-[-0.02em] text-foreground transition-colors group-hover:text-brand">
+                    <h2
+                      className={`text-[0.98rem] font-semibold tracking-tight transition-colors group-hover:text-brand ${
+                        isLearned ? 'text-muted-foreground' : 'text-foreground'
+                      }`}
+                    >
                       {q.title}
                     </h2>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -202,6 +215,10 @@ export function CategoryQuestionList({
                         </Badge>
                       ) : null}
                       <LevelBadge level={q.level} label={levelLabels[q.level]} />
+                      <ArrowRight
+                        className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-brand group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
                   <p
@@ -211,13 +228,25 @@ export function CategoryQuestionList({
                   >
                     {q.summary}
                   </p>
-                  {q.tags.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {q.tags.slice(0, 3).map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-[0.62rem]">
-                          {tag}
-                        </Badge>
-                      ))}
+                  {q.readMinutes || displayTags.length > 0 ? (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      {q.readMinutes ? (
+                        <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-muted-foreground">
+                          <Clock className="size-3" aria-hidden="true" />
+                          <span>
+                            {q.readMinutes} {minReadLabel}
+                          </span>
+                        </span>
+                      ) : null}
+                      {displayTags.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {displayTags.map((tag) => (
+                            <Badge key={tag} variant="secondary" className="text-[0.62rem]">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   ) : null}
                 </Link>

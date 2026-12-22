@@ -27,6 +27,11 @@ import {
 const CONTENT_DIR = path.join(process.cwd(), 'content');
 const TRACKS_PATH = path.join(CONTENT_DIR, 'tracks.json');
 
+export function estimateReadingMinutes(markdown: string): number {
+  const words = markdown.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
 export interface QuestionListItem {
   id: string;
   track: TrackConfig['slug'];
@@ -37,6 +42,7 @@ export interface QuestionListItem {
   tags: string[];
   hasArabicTranslation: boolean;
   hasDiagram: boolean;
+  readMinutes: { en: number; ar: number | null };
   enFrontmatter: LocalizedFrontmatter;
   arFrontmatter: LocalizedFrontmatter | null;
   meta: QuestionMeta;
@@ -47,6 +53,8 @@ export interface CategorySummary {
   trackSlug: TrackConfig['slug'];
   questionCount: number;
   arabicCount: number;
+  diagramCount: number;
+  questionIds: string[];
   levels: Record<DifficultyLevel, number>;
 }
 
@@ -160,6 +168,10 @@ function loadAllRecords(): InternalQuestionRecord[] {
           tags: meta.tags,
           hasArabicTranslation: arFrontmatter !== null,
           hasDiagram: meta.diagrams.length > 0,
+          readMinutes: {
+            en: estimateReadingMinutes(enParsed.content),
+            ar: arBody !== null ? estimateReadingMinutes(arBody) : null,
+          },
           enFrontmatter,
           arFrontmatter,
           meta,
@@ -189,6 +201,7 @@ export function getAllQuestions(): QuestionListItem[] {
     tags: rec.tags,
     hasArabicTranslation: rec.hasArabicTranslation,
     hasDiagram: rec.hasDiagram,
+    readMinutes: rec.readMinutes,
     enFrontmatter: rec.enFrontmatter,
     arFrontmatter: rec.arFrontmatter,
     meta: rec.meta,
@@ -207,15 +220,19 @@ export function getTrackSummaries(): TrackSummary[] {
         const catRecords = trackRecords.filter((r) => r.category === category.slug);
         const levels: Record<DifficultyLevel, number> = { junior: 0, mid: 0, senior: 0 };
         let arabicCount = 0;
+        let diagramCount = 0;
         for (const r of catRecords) {
           levels[r.level] += 1;
           if (r.hasArabicTranslation) arabicCount += 1;
+          if (r.hasDiagram) diagramCount += 1;
         }
         return {
           config: category,
           trackSlug: track.slug,
           questionCount: catRecords.length,
           arabicCount,
+          diagramCount,
+          questionIds: catRecords.map((r) => r.id),
           levels,
         };
       });

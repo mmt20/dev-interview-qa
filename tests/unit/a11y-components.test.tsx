@@ -23,13 +23,18 @@ import { InteractiveDiagram } from '@/features/diagrams';
 import { FlashcardDeck, type FlashcardItem, type FlashcardLabels } from '@/features/flashcards';
 import { HeaderProgressChip } from '@/features/progress';
 import {
+  CategoryPrevNextNav,
   CategoryQuestionList,
   CategorySidebarList,
   CodeBlock,
   FallbackBanner,
   MobileCategoryDrawer,
+  MobileTrackTopicsDrawer,
   QuestionActionsMenu,
   ReferencesList,
+  TrackCategoryGrid,
+  TrackContinueCta,
+  TrackTopicsSidebar,
 } from '@/features/study';
 import type { InteractiveDiagramSpec } from '@/schemas/diagram.schema';
 
@@ -366,11 +371,12 @@ describe('component interactions and accessibility', () => {
             level: 'mid',
             title: 'Closure',
             summary: 'Inner function retains outer lexical scope.',
-            tags: ['scope', 'functions'],
+            tags: ['scope', 'mid', 'functions'],
             contentLocale: 'en',
             contentDir: 'ltr',
             hasDiagram: true,
             showUntranslatedBadge: false,
+            readMinutes: 2,
           },
           {
             id: 'fe-js-hoisting',
@@ -386,6 +392,7 @@ describe('component interactions and accessibility', () => {
             contentDir: 'ltr',
             hasDiagram: false,
             showUntranslatedBadge: false,
+            readMinutes: 1,
           },
         ]}
         locale="en"
@@ -412,6 +419,18 @@ describe('component interactions and accessibility', () => {
     expect(unmarkBtn.closest('a')).toBeNull();
     fireEvent.click(unmarkBtn);
     expect(onToggleLearned).toHaveBeenCalledWith('fe-js-closure');
+
+    // Duplicate level tag ('mid') is excluded next to the Mid LevelBadge
+    expect(screen.queryByText('mid')).toBeNull();
+    expect(screen.getByText('2 min read')).toBeInTheDocument();
+    expect(screen.getByText('1 min read')).toBeInTheDocument();
+    // Empty level filter pill ('Senior 0') is disabled
+    expect(screen.getByRole('button', { name: /senior/i })).toBeDisabled();
+    // Unlearned only is rendered as a button toggle
+    expect(screen.getByRole('button', { name: /unlearned only/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
 
     const results = await axe(container);
     expect(results.violations).toHaveLength(0);
@@ -550,6 +569,228 @@ describe('component interactions and accessibility', () => {
     expect(link).toHaveTextContent('Flashcards');
     expect(link).toHaveTextContent('0/2');
     const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders TrackContinueCta and TrackCategoryGrid with smart CTA, topic filter, diagrams toggle, single progress tracks, and zero axe violations', async () => {
+    const targets = [
+      { id: 'fe-js-closure', href: '/en/frontend/javascript/closure', title: 'Closure' },
+      { id: 'fe-js-event-loop', href: '/en/frontend/javascript/event-loop', title: 'Event Loop' },
+    ];
+
+    const { unmount } = render(
+      <TrackContinueCta
+        questions={targets}
+        learned={{}}
+        startLabel="Start studying"
+        continueLabel="Continue studying"
+        reviewLabel="Review track"
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Start studying' })).toHaveAttribute(
+      'href',
+      '/en/frontend/javascript/closure',
+    );
+    unmount();
+
+    const { unmount: unmountContinue } = render(
+      <TrackContinueCta
+        questions={targets}
+        learned={{ 'fe-js-closure': true }}
+        startLabel="Start studying"
+        continueLabel="Continue studying"
+        reviewLabel="Review track"
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Continue studying' })).toHaveAttribute(
+      'href',
+      '/en/frontend/javascript/event-loop',
+    );
+    unmountContinue();
+
+    const { container } = render(
+      <TrackCategoryGrid
+        items={[
+          {
+            slug: 'javascript',
+            orderIndex: 1,
+            href: '/en/frontend/javascript',
+            title: 'JavaScript',
+            questionCount: 2,
+            questionIds: ['fe-js-closure', 'fe-js-event-loop'],
+            diagramCount: 2,
+            levels: { junior: 0, mid: 1, senior: 1 },
+            previewTitles: ['Closure', 'Event Loop'],
+            contentLocale: 'en',
+            contentDir: 'ltr',
+          },
+          {
+            slug: 'css',
+            orderIndex: 2,
+            href: '/en/frontend/css',
+            title: 'CSS',
+            questionCount: 1,
+            questionIds: ['fe-css-grid'],
+            diagramCount: 0,
+            levels: { junior: 1, mid: 0, senior: 0 },
+            previewTitles: ['CSS Grid vs Flexbox'],
+            contentLocale: 'en',
+            contentDir: 'ltr',
+          },
+        ]}
+        learned={{ 'fe-css-grid': true }}
+        searchPlaceholder="Filter categories or topics..."
+        searchAriaLabel="Filter categories in this track"
+        allLabel="All"
+        withDiagramsLabel="With diagrams"
+        incompleteLabel="Incomplete"
+        showingLabel="Showing"
+        emptyLabel="No categories match the current filters."
+        resetLabel="Reset filters"
+        completedLabel="completed"
+        questionsLabel="questions"
+        comingSoonLabel="Coming soon"
+        diagramsLabel="diagrams"
+        diagramSingularLabel="diagram"
+      />,
+    );
+
+    expect(container.querySelectorAll('[data-slot="progress-track"]')).toHaveLength(2);
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /with diagrams/i }));
+    expect(screen.getByRole('link', { name: /javascript/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /css/i })).toBeNull();
+
+    const search = screen.getByRole('searchbox', { name: /filter categories in this track/i });
+    fireEvent.change(search, { target: { value: 'Closure' } });
+    expect(screen.getByRole('link', { name: /javascript/i })).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: 'zzzz-no-match' } });
+    expect(screen.getByText(/no categories match/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /reset filters/i }));
+    expect(screen.getByRole('link', { name: /css/i })).toBeInTheDocument();
+  });
+
+  it('renders CategoryPrevNextNav with sibling links and fallbackTrack and zero axe violations', async () => {
+    const { container, rerender } = render(
+      <CategoryPrevNextNav
+        prev={{ href: '/en/frontend/security', title: 'Security', questionCount: 9 }}
+        next={{ href: '/en/frontend/tooling', title: 'Tooling', questionCount: 4 }}
+        prevLabel="Previous category"
+        nextLabel="Next category"
+        questionsLabel="questions"
+        ariaLabel="Category pagination"
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: /security/i })).toHaveAttribute(
+      'href',
+      '/en/frontend/security',
+    );
+    expect(screen.getByRole('link', { name: /tooling/i })).toHaveAttribute(
+      'href',
+      '/en/frontend/tooling',
+    );
+    let results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
+    rerender(
+      <CategoryPrevNextNav
+        prev={null}
+        next={{
+          href: '/en/backend/databases-storage',
+          title: 'Databases & Storage',
+          questionCount: 5,
+        }}
+        prevLabel="Previous category"
+        nextLabel="Next category"
+        questionsLabel="questions"
+        ariaLabel="Category pagination"
+        fallbackTrack={{
+          href: '/en/backend',
+          title: 'Backend',
+          label: 'Back to track',
+          categoryCount: 5,
+          categoriesLabel: 'categories',
+        }}
+      />,
+    );
+    expect(screen.getByRole('link', { name: /back to track/i })).toHaveAttribute(
+      'href',
+      '/en/backend',
+    );
+    expect(screen.getByRole('link', { name: /databases & storage/i })).toHaveAttribute(
+      'href',
+      '/en/backend/databases-storage',
+    );
+    results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders TrackTopicsSidebar and MobileTrackTopicsDrawer with active state, learned counts, and zero axe violations', async () => {
+    const topicItems = [
+      {
+        slug: 'http-api-design',
+        orderIndex: 1,
+        href: '/en/backend/http-api-design',
+        title: 'HTTP & API Design',
+        questionCount: 2,
+        questionIds: ['be-api-1', 'be-api-2'],
+        diagramCount: 0,
+      },
+      {
+        slug: 'databases-storage',
+        orderIndex: 2,
+        href: '/en/backend/databases-storage',
+        title: 'Databases & Storage',
+        questionCount: 1,
+        questionIds: ['be-db-1'],
+        diagramCount: 1,
+      },
+    ];
+
+    const { container } = render(
+      <div>
+        <TrackTopicsSidebar
+          items={topicItems}
+          currentCategorySlug="http-api-design"
+          trackTitle="Backend"
+          trackHref="/en/backend"
+          navLabel="Track topics"
+          completedLabel="completed"
+          learned={{ 'be-api-1': true, 'be-db-1': true }}
+        />
+        <MobileTrackTopicsDrawer
+          locale="en"
+          items={topicItems}
+          currentCategorySlug="http-api-design"
+          currentCategoryTitle="HTTP & API Design"
+          currentIndex={1}
+          trackTitle="Backend"
+          trackHref="/en/backend"
+          triggerLabel="Track topics"
+          openAriaLabel="Browse track topics"
+          navLabel="Track topics"
+          completedLabel="completed"
+          learned={{ 'be-api-1': true, 'be-db-1': true }}
+        />
+      </div>,
+    );
+
+    const activeLink = screen.getByRole('link', { name: /http & api design/i });
+    expect(activeLink).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('2/3')).toBeInTheDocument();
+    expect(activeLink).toHaveTextContent('1/2');
+
+    let results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /browse track topics: backend/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    results = await axe(dialog);
     expect(results.violations).toHaveLength(0);
   });
 });
