@@ -1,5 +1,10 @@
 {
   "brand": "dev-interview-qa",
+  "nav": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "devops": "DevOps"
+  },
   "hero": {
     "eyebrow": "Open-Source Interview Prep",
     "title": "Structured technical interview Q&A for engineers.",
@@ -12,7 +17,54 @@
     "backend": "Backend",
     "backendDesc": "HTTP & API design, databases, caching, authentication, messaging, and reliability.",
     "devops": "DevOps",
-    "devopsDesc": "Docker, Kubernetes, CI/CD, networking, Linux fundamentals, IaC, and observability."
+    "devopsDesc": "Docker, Kubernetes, CI/CD, networking, Linux fundamentals, IaC, and observability.",
+    "categoriesLabel": "categories",
+    "questionsLabel": "questions",
+    "comingSoon": "Coming in Phase 4",
+    "browseTrack": "Browse track",
+    "emptyCategory": "Curated questions for this category are scheduled for Phase 4."
+  },
+  "levels": {
+    "junior": "Junior",
+    "mid": "Mid",
+    "senior": "Senior"
+  },
+  "study": {
+    "home": "Home",
+    "seniorInsight": "Senior Insight",
+    "followUps": "Follow-up Questions",
+    "references": "References",
+    "previous": "Previous",
+    "next": "Next",
+    "editOnGitHub": "Edit on GitHub",
+    "interactiveDiagram": "Interactive Diagram",
+    "diagram": {
+      "label": "Diagram",
+      "play": "Play",
+      "pause": "Pause"
+    },
+    "diagramStepsLabel": "steps",
+    "diagramPreviewNote": "Interactive playback and animated scene sync arrive in Phase 3.",
+    "diagramBadge": "Diagram",
+    "untranslatedBadge": "EN",
+    "callout": {
+      "info": "Note",
+      "tip": "Tip",
+      "warning": "Warning"
+    },
+    "referenceTypes": {
+      "official-docs": "Official Docs",
+      "spec": "Spec",
+      "paper": "Paper",
+      "article": "Article",
+      "book": "Book"
+    },
+    "fallbackBanner": {
+      "title": "English content",
+      "body": "This answer is currently shown in English because an Arabic translation has not been contributed yet.",
+      "translateCta": "Translate on GitHub",
+      "folderCta": "Question folder"
+    }
   },
   "about": {
     "heading": "About & Build Provenance",

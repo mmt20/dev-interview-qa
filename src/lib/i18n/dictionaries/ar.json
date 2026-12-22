@@ -1,5 +1,10 @@
 {
   "brand": "dev-interview-qa",
+  "nav": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "devops": "DevOps"
+  },
   "hero": {
     "eyebrow": "مراجعة مقابلات تقنية مفتوحة المصدر",
     "title": "أسئلة وأجوبة منظمة لمقابلات هندسة البرمجيات.",
@@ -12,7 +17,54 @@
     "backend": "Backend",
     "backendDesc": "تصميم HTTP وAPIs وقواعد البيانات والـ caching والمصادقة والرسائل والاعتمادية.",
     "devops": "DevOps",
-    "devopsDesc": "Docker وKubernetes وCI/CD والشبكات وأساسيات Linux وIaC والمراقبة."
+    "devopsDesc": "Docker وKubernetes وCI/CD والشبكات وأساسيات Linux وIaC والمراقبة.",
+    "categoriesLabel": "أقسام",
+    "questionsLabel": "سؤال",
+    "comingSoon": "قريبًا في المرحلة 4",
+    "browseTrack": "تصفح المسار",
+    "emptyCategory": "الأسئلة المنتقاة لهذا القسم مجدولة للمرحلة 4."
+  },
+  "levels": {
+    "junior": "مبتدئ",
+    "mid": "متوسط",
+    "senior": "متقدم"
+  },
+  "study": {
+    "home": "الرئيسية",
+    "seniorInsight": "رؤية Senior",
+    "followUps": "أسئلة متابعة محتملة",
+    "references": "المراجع",
+    "previous": "السابق",
+    "next": "التالي",
+    "editOnGitHub": "تعديل على GitHub",
+    "interactiveDiagram": "مخطط تفاعلي",
+    "diagram": {
+      "label": "مخطط توضيحي",
+      "play": "تشغيل",
+      "pause": "إيقاف"
+    },
+    "diagramStepsLabel": "خطوات",
+    "diagramPreviewNote": "التشغيل التفاعلي والرسوم المتحركة المتزامنة ستتوفر في المرحلة 3.",
+    "diagramBadge": "مخطط",
+    "untranslatedBadge": "EN",
+    "callout": {
+      "info": "ملاحظة",
+      "tip": "نصيحة",
+      "warning": "تحذير"
+    },
+    "referenceTypes": {
+      "official-docs": "توثيق رسمي",
+      "spec": "مواصفة قياسية",
+      "paper": "ورقة علمية",
+      "article": "مقال",
+      "book": "كتاب"
+    },
+    "fallbackBanner": {
+      "title": "المحتوى باللغة الإنجليزية",
+      "body": "الإجابة أدناه معروضة باللغة الإنجليزية وليست ترجمة عربية، لأن الترجمة العربية لهذا السؤال لم تُضف بعد.",
+      "translateCta": "ترجم على GitHub",
+      "folderCta": "مجلد السؤال"
+    }
   },
   "about": {
     "heading": "عن المشروع وبيانات البناء",

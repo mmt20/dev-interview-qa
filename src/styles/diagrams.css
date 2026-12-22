@@ -1,51 +1,312 @@
-:root {
-  --diagram-bg: var(--bg);
-  --diagram-surface: var(--surface);
-  --diagram-border: #777777;
-  --diagram-ink: #c4c4c4;
-  --diagram-muted: var(--muted);
-  --diagram-accent: var(--accent);
+/* Trusted CSS tokens & monochrome Geist interactive diagram styles
+ * Aligned with source Frontend Interview Q&A.html (dark & light themes) */
+:root,
+:root[data-theme='dark'] {
+  --diagram-bg: #000000;
+  --diagram-surface: #0a0a0a;
+  --diagram-border: #1f1f1f;
+  --diagram-ink: #ededed;
+  --diagram-muted: #a1a1a1;
+  --diagram-accent: #3291ff;
   --diagram-c1: #777777;
   --diagram-c2: #777777;
   --diagram-c3: #777777;
   --diagram-c4: #777777;
+
+  --diagram-stroke: #777777;
+  --diagram-win-stroke: #222222;
+  --diagram-conn-stroke: #555555;
+  --diagram-text: #c4c4c4;
+  --diagram-text-active: #ffffff;
+  --diagram-active-fill: rgba(50, 145, 255, 0.07);
+  --diagram-chip-border: #262626;
+  --diagram-chip-ink: #9a9a9a;
+  --diagram-browser-bar: #1c1c1c;
+  --diagram-browser-dot: #3a3a3a;
+  --diagram-dot-fill: #3291ff;
 }
 
 :root[data-theme='light'] {
-  --diagram-border: #8f8f8f;
-  --diagram-ink: #333333;
-  --diagram-c1: #8f8f8f;
-  --diagram-c2: #8f8f8f;
-  --diagram-c3: #8f8f8f;
-  --diagram-c4: #8f8f8f;
+  --diagram-bg: #ffffff;
+  --diagram-surface: #fafafa;
+  --diagram-border: #eaeaea;
+  --diagram-ink: #111111;
+  --diagram-muted: #666666;
+  --diagram-accent: #0070f3;
+  --diagram-c1: #666666;
+  --diagram-c2: #666666;
+  --diagram-c3: #666666;
+  --diagram-c4: #666666;
+
+  --diagram-stroke: #777777;
+  --diagram-win-stroke: #d4d4d4;
+  --diagram-conn-stroke: #b0b0b0;
+  --diagram-text: #333333;
+  --diagram-text-active: #000000;
+  --diagram-active-fill: rgba(0, 112, 243, 0.07);
+  --diagram-chip-border: #eaeaea;
+  --diagram-chip-ink: #666666;
+  --diagram-browser-bar: #e5e5e5;
+  --diagram-browser-dot: #b5b5b5;
+  --diagram-dot-fill: #0070f3;
 }
 
-.diagram-node {
+.dg {
+  margin: 2rem 0;
+  border-top: 1px solid var(--diagram-border);
+  padding-top: 14px;
+  background: transparent;
+}
+
+.dgt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.dgn {
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--diagram-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.dgv {
+  margin-bottom: 16px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  direction: ltr;
+}
+
+.dgv svg {
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  margin: 0 auto;
+  display: block;
+}
+
+.dgv rect {
+  rx: 5px;
+}
+
+.dgv .p,
+.dgv .c1,
+.dgv .c2,
+.dgv .c3,
+.dgv .c4 {
   fill: none;
-  stroke: var(--diagram-border);
+  stroke: var(--diagram-stroke);
   stroke-width: 1;
+  transition:
+    stroke 0.3s ease,
+    stroke-width 0.3s ease,
+    fill 0.3s ease;
+}
+
+.dgv .win {
+  fill: none;
+  stroke: var(--diagram-win-stroke);
+  stroke-width: 1;
+}
+
+.dgv .conn {
+  fill: none;
+  stroke: var(--diagram-conn-stroke);
+  stroke-width: 1;
+}
+
+.dgv .browser-bar {
+  fill: var(--diagram-browser-bar);
+  stroke: none;
+}
+
+.dgv .browser-dot {
+  fill: var(--diagram-browser-dot);
+  stroke: none;
+}
+
+.dgv text {
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 400;
+  fill: var(--diagram-text);
+  transition: fill 0.3s ease;
+}
+
+.dgv .m {
+  font-size: 8.5px;
+  fill: var(--diagram-muted);
+}
+
+.dgv .mono {
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  font-size: 9.5px;
+}
+
+.dgv .a {
+  fill: none;
+  stroke: var(--diagram-stroke);
+  stroke-width: 1;
+  transition:
+    stroke 0.3s ease,
+    stroke-width 0.3s ease;
+}
+
+.dgv g[data-s]:not([data-s='']):not(.on) {
+  opacity: 0.85;
+}
+
+.dgv g.on {
+  opacity: 1;
+}
+
+.dgv g.on > .p,
+.dgv g.on > .a {
+  stroke: var(--diagram-accent);
+  stroke-width: 1.8;
+}
+
+.dgv g.on > .p {
+  fill: var(--diagram-active-fill);
+}
+
+.dgv g.on > text {
+  fill: var(--diagram-text-active);
+}
+
+.dgv .dot {
+  display: none;
+  fill: var(--diagram-dot-fill);
+}
+
+.dgv g.on .dot {
+  display: inline;
+}
+
+.dgl {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dgr .dgn {
+  margin-bottom: 8px;
+}
+
+.dgs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.dgc {
+  flex: 1 1 0;
+  min-width: 84px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--diagram-chip-border);
+  border-radius: 0;
+  padding: 10px 0 0;
+  color: var(--diagram-chip-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.dgc:hover {
+  color: var(--diagram-ink);
+}
+
+.dgc i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--diagram-chip-ink);
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.dgc span {
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+.dgc.on {
+  border-top-color: var(--diagram-accent);
+  color: var(--diagram-ink);
+}
+
+.dgc.on i {
+  color: var(--diagram-accent);
+}
+
+.dgx {
+  margin-top: 14px;
+  padding-top: 8px;
+  min-height: 56px;
+  text-align: start;
+}
+
+.dgx b {
+  display: block;
+  color: var(--diagram-ink);
+  font-size: 0.92rem;
+  unicode-bidi: plaintext;
+}
+
+.dgx p {
+  margin: 4px 0 0;
+  color: var(--diagram-muted);
+  font-size: 0.85rem;
+  unicode-bidi: plaintext;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dgv .dot {
+    display: none !important;
+  }
+}
+
+/* Trusted classes for sanitized custom standalone SVGs (Blueprint §5.2) */
+.diagram-node {
+  fill: var(--diagram-surface);
+  stroke: var(--diagram-border);
 }
 
 .diagram-arrow {
   fill: none;
-  stroke: var(--diagram-border);
-  stroke-width: 1;
+  stroke: var(--diagram-accent);
 }
 
 .diagram-label {
   fill: var(--diagram-ink);
-  font-size: 9.5px;
-  font-weight: 400;
 }
 
 .diagram-muted {
   fill: var(--diagram-muted);
-  font-size: 8.5px;
 }
 
 .diagram-mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 9.5px;
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
 .tone-c1 {
@@ -62,10 +323,4 @@
 
 .tone-c4 {
   stroke: var(--diagram-c4);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .diagram-dot {
-    display: none !important;
-  }
 }

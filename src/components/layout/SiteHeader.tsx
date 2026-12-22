@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Locale } from '@/config/locales';
 import { getDictionary } from '@/lib/i18n';
+import { LocaleSwitcher } from './LocaleSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
 interface SiteHeaderProps {
@@ -22,35 +23,28 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             Q&amp;A
           </span>
         </Link>
-        <nav className="flex items-center gap-2" aria-label="Primary">
-          <div
-            className="flex overflow-hidden rounded-md border border-(--border-strong)"
-            role="group"
-            aria-label={dict.localeSwitcher.label}
-          >
+        <nav className="flex items-center gap-3" aria-label="Primary">
+          <div className="hidden items-center gap-1 sm:flex">
             <Link
-              href="/en"
-              aria-current={locale === 'en' ? 'page' : undefined}
-              className={`px-2.5 py-1 font-mono text-[0.72rem] font-medium transition-colors ${
-                locale === 'en'
-                  ? 'bg-(--btn-active-bg) text-(--btn-active-ink)'
-                  : 'text-(--muted) hover:bg-(--surface-hover) hover:text-(--ink)'
-              }`}
+              href={`/${locale}/frontend`}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-(--muted) transition-colors hover:bg-(--surface-hover) hover:text-(--ink)"
             >
-              EN
+              {dict.nav.frontend}
             </Link>
             <Link
-              href="/ar"
-              aria-current={locale === 'ar' ? 'page' : undefined}
-              className={`px-2.5 py-1 font-mono text-[0.72rem] font-medium transition-colors ${
-                locale === 'ar'
-                  ? 'bg-(--btn-active-bg) text-(--btn-active-ink)'
-                  : 'text-(--muted) hover:bg-(--surface-hover) hover:text-(--ink)'
-              }`}
+              href={`/${locale}/backend`}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-(--muted) transition-colors hover:bg-(--surface-hover) hover:text-(--ink)"
             >
-              AR
+              {dict.nav.backend}
+            </Link>
+            <Link
+              href={`/${locale}/devops`}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-(--muted) transition-colors hover:bg-(--surface-hover) hover:text-(--ink)"
+            >
+              {dict.nav.devops}
             </Link>
           </div>
+          <LocaleSwitcher locale={locale} label={dict.localeSwitcher.label} />
           <ThemeToggle
             label={dict.theme.toggleLabel}
             lightLabel={dict.theme.light}

@@ -1,10 +1,19 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBuildInfo } from '@/lib/build-info';
+import { getTrackSummaries } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
+import { buildHomeMetadata } from '@/lib/seo';
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  return buildHomeMetadata(locale);
 }
 
 export default async function HomePage({ params }: HomePageProps) {
@@ -16,12 +25,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   const dict = getDictionary(locale);
   const buildInfo = getBuildInfo();
-
-  const tracks = [
-    { key: 'frontend', title: dict.tracks.frontend, description: dict.tracks.frontendDesc },
-    { key: 'backend', title: dict.tracks.backend, description: dict.tracks.backendDesc },
-    { key: 'devops', title: dict.tracks.devops, description: dict.tracks.devopsDesc },
-  ];
+  const trackSummaries = getTrackSummaries();
 
   return (
     <div className="space-y-12">
@@ -40,17 +44,35 @@ export default async function HomePage({ params }: HomePageProps) {
           {dict.tracks.heading}
         </h2>
         <div className="grid gap-3 md:grid-cols-3">
-          {tracks.map((track) => (
-            <article
-              key={track.key}
-              className="rounded-lg border border-(--border) bg-(--surface) p-5 transition-colors hover:border-(--border-strong)"
-            >
-              <h3 className="text-base font-semibold tracking-[-0.02em] text-(--ink)">
-                {track.title}
-              </h3>
-              <p className="mt-2 text-sm text-(--muted)">{track.description}</p>
-            </article>
-          ))}
+          {trackSummaries.map((track) => {
+            const title = (locale === 'ar' && track.config.title.ar) || track.config.title.en;
+            const description =
+              (locale === 'ar' && track.config.description.ar) || track.config.description.en;
+            return (
+              <Link
+                key={track.config.slug}
+                href={`/${locale}/${track.config.slug}`}
+                className="group flex flex-col justify-between rounded-lg border border-(--border) bg-(--surface) p-5 transition-colors hover:border-(--border-strong)"
+              >
+                <div>
+                  <h3 className="text-base font-semibold tracking-[-0.02em] text-(--ink)">
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-sm text-(--muted)">{description}</p>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-(--border) pt-3 font-mono text-[0.7rem] text-(--muted)">
+                  <span>
+                    {track.questionCount > 0
+                      ? `${track.questionCount} ${dict.tracks.questionsLabel} · ${track.categoryCount} ${dict.tracks.categoriesLabel}`
+                      : dict.tracks.comingSoon}
+                  </span>
+                  <span className="text-(--accent) transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

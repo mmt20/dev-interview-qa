@@ -1,9 +1,35 @@
-/* Build-time dual-theme Shiki overrides activated in Phase 2 */
-pre[data-theme] {
-  overflow-x: auto;
-  border-radius: 0.75rem;
-  background-color: var(--code-bg);
-  color: var(--code-ink);
+/* Build-time dual-theme Shiki rules (zero injected <style> tags; compatible with style-src-elem 'self') */
+figure[data-rehype-pretty-code-figure] {
+  margin: 1.25rem 0;
   direction: ltr;
   text-align: left;
+}
+
+pre[data-theme] {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--code-bg);
+  padding: 1rem 1.125rem;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  direction: ltr;
+  text-align: left;
+}
+
+pre[data-theme] code {
+  display: grid;
+  font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+}
+
+code[data-theme] span {
+  color: var(--shiki-dark);
+}
+
+:root[data-theme='light'] code[data-theme] span {
+  color: var(--shiki-light);
+}
+
+[data-line] {
+  min-height: 1.25em;
 }
