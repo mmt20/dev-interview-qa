@@ -1,5 +1,7 @@
 'use client';
 
+import { Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useLazyComponent } from '@/lib/utils/use-lazy-component';
 import type { BackupModalLabels } from './BackupModal';
 
@@ -20,13 +22,10 @@ export function ProgressBackupTrigger({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => void open()}
-        className="cursor-pointer rounded-md border border-(--border-strong) bg-transparent px-3 py-1.5 text-xs font-medium text-(--ink) transition-colors hover:bg-(--surface-hover)"
-      >
-        {buttonLabel}
-      </button>
+      <Button variant="outline" size="default" onClick={() => void open()}>
+        <Download className="size-3.5" aria-hidden="true" />
+        <span>{buttonLabel}</span>
+      </Button>
       {isOpen && ModalComp ? (
         <ModalComp
           title={buttonLabel}

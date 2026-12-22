@@ -24,6 +24,7 @@ for (const locale of LOCALES) {
       summary: fm.summary,
       tags: q.tags,
       hasTranslation: q.hasArabicTranslation,
+      hasDiagram: q.hasDiagram,
     };
   });
 

@@ -15,6 +15,7 @@ export const SearchIndexEntrySchema = z.object({
   summary: z.string().min(1),
   tags: z.array(z.string().min(1)),
   hasTranslation: z.boolean(),
+  hasDiagram: z.boolean(),
 });
 
 export const SearchIndexFileSchema = z.object({

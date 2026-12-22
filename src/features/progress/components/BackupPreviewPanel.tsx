@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import type { ImportMode, ImportPreview } from '@/types/progress';
 
 export interface BackupPreviewLabels {
@@ -35,33 +36,33 @@ export function BackupPreviewPanel({
   onApply,
 }: BackupPreviewPanelProps) {
   return (
-    <div className="space-y-3 rounded-md border border-(--border) bg-(--bg) p-4 text-xs">
-      <p className="font-semibold text-(--ink)">{labels.previewTitle}</p>
-      <dl className="grid grid-cols-2 gap-2 text-(--muted)">
+    <div className="space-y-3 rounded-md border border-border bg-background p-4 text-xs">
+      <p className="font-semibold text-foreground">{labels.previewTitle}</p>
+      <dl className="grid grid-cols-2 gap-2 text-muted-foreground">
         <div>
           <dt>{labels.validIdsLabel}</dt>
-          <dd className="font-mono text-(--ink)">{preview.validCount}</dd>
+          <dd className="font-mono text-foreground">{preview.validCount}</dd>
         </div>
         <div>
           <dt>{labels.newlyLearnedLabel}</dt>
-          <dd className="font-mono text-(--ink)">{preview.newlyLearnedCount}</dd>
+          <dd className="font-mono text-foreground">{preview.newlyLearnedCount}</dd>
         </div>
         <div>
           <dt>{labels.boxUpgradesLabel}</dt>
-          <dd className="font-mono text-(--ink)">{preview.boxUpgradeCount}</dd>
+          <dd className="font-mono text-foreground">{preview.boxUpgradeCount}</dd>
         </div>
         <div>
           <dt>{labels.normalizedLabel}</dt>
-          <dd className="font-mono text-(--ink)">{preview.normalizedCount}</dd>
+          <dd className="font-mono text-foreground">{preview.normalizedCount}</dd>
         </div>
         <div>
           <dt>{labels.archivedLabel}</dt>
-          <dd className="font-mono text-(--ink)">{preview.archivedIds.length}</dd>
+          <dd className="font-mono text-foreground">{preview.archivedIds.length}</dd>
         </div>
       </dl>
 
-      <fieldset className="space-y-2 border-t border-(--border) pt-3">
-        <label className="flex cursor-pointer items-center gap-2 text-(--ink)">
+      <fieldset className="space-y-2 border-t border-border pt-3">
+        <label className="flex cursor-pointer items-center gap-2 text-foreground">
           <input
             type="radio"
             name="import-mode"
@@ -70,7 +71,7 @@ export function BackupPreviewPanel({
           />
           <span>{labels.mergeMode}</span>
         </label>
-        <label className="flex cursor-pointer items-center gap-2 text-(--ink)">
+        <label className="flex cursor-pointer items-center gap-2 text-foreground">
           <input
             type="radio"
             name="import-mode"
@@ -92,14 +93,14 @@ export function BackupPreviewPanel({
         </label>
       ) : null}
 
-      <button
-        type="button"
+      <Button
+        variant="default"
+        size="sm"
         disabled={mode === 'replace' && !confirmReplace}
         onClick={onApply}
-        className="cursor-pointer rounded-md bg-(--btn-active-bg) px-3 py-1.5 text-xs font-medium text-(--btn-active-ink) disabled:cursor-not-allowed disabled:opacity-40"
       >
         {labels.applyImport}
-      </button>
+      </Button>
     </div>
   );
 }

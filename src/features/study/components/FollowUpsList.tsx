@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/card';
+
 interface FollowUpsListProps {
   heading: string;
   items: string[];
@@ -11,13 +13,11 @@ export function FollowUpsList({ heading, items, dir, lang }: FollowUpsListProps)
   }
 
   return (
-    <section
-      aria-labelledby="follow-ups-heading"
-      className="mt-8 rounded-lg border border-(--border) bg-(--surface) p-5"
-    >
+    <Card className="mt-8 p-5" role="region" aria-labelledby="follow-ups-heading">
       <h2
         id="follow-ups-heading"
-        className="text-base font-semibold tracking-[-0.02em] text-(--ink)"
+        tabIndex={-1}
+        className="text-base font-semibold tracking-[-0.02em] text-foreground"
       >
         {heading}
       </h2>
@@ -30,6 +30,6 @@ export function FollowUpsList({ heading, items, dir, lang }: FollowUpsListProps)
           <li key={item}>{item}</li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

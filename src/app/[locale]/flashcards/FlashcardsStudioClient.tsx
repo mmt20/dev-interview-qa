@@ -36,7 +36,7 @@ export function FlashcardsStudioClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-(--border) bg-(--surface) p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
         <div className="min-w-[200px] flex-1">
           <ProgressBar questionIds={validQuestionIds} completedLabel={completedLabel} />
         </div>

@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
 export interface BreadcrumbItem {
@@ -13,22 +14,23 @@ interface BreadcrumbsProps {
 export function Breadcrumbs({ items, ariaLabel = 'Breadcrumb' }: BreadcrumbsProps) {
   return (
     <nav aria-label={ariaLabel} className="mb-6">
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs text-(--muted)">
+      <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
             <li key={`${item.label}-${idx}`} className="flex items-center gap-1.5">
               {idx > 0 ? (
-                <span aria-hidden="true" className="text-(--border-strong)">
-                  /
-                </span>
+                <ChevronRight
+                  className="size-3 shrink-0 text-(--border-strong) rtl:rotate-180"
+                  aria-hidden="true"
+                />
               ) : null}
               {item.href && !isLast ? (
-                <Link href={item.href} className="transition-colors hover:text-(--ink)">
+                <Link href={item.href} className="transition-colors hover:text-foreground">
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={isLast ? 'page' : undefined} className="text-(--ink-secondary)">
+                <span aria-current={isLast ? 'page' : undefined} className="text-foreground">
                   {item.label}
                 </span>
               )}

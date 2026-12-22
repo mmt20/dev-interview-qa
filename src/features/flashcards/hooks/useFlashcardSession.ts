@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import type { LeitnerBox } from '@/types/progress';
 import {
   applyFlashcardRating,
@@ -18,6 +18,54 @@ const DEFAULT_FILTERS: FlashcardFilterState = {
   unlearnedOnly: false,
 };
 
+const EMPTY_SUBSCRIBE = () => () => {};
+
+function getClientSearch(): string {
+  return typeof window === 'undefined' ? '' : window.location.search;
+}
+
+function getServerSearch(): string {
+  return '';
+}
+
+function toFilterKey(filters: FlashcardFilterState): string {
+  return `${filters.track}|${filters.category}|${filters.level}|${filters.unlearnedOnly}`;
+}
+
+function parseInitialFilters(search: string, cards: FlashcardItem[]): FlashcardFilterState {
+  if (!search) return DEFAULT_FILTERS;
+  const params = new URLSearchParams(search);
+  const rawTrack = params.get('track');
+  const rawCategory = params.get('category');
+
+  const validTrack = rawTrack && cards.some((card) => card.track === rawTrack) ? rawTrack : 'all';
+  const validCategory =
+    rawCategory &&
+    cards.some(
+      (card) =>
+        card.category === rawCategory && (validTrack === 'all' || card.track === validTrack),
+    )
+      ? rawCategory
+      : 'all';
+
+  return {
+    track: validTrack,
+    category: validCategory,
+    level: 'all',
+    unlearnedOnly: false,
+  };
+}
+
+interface SessionState {
+  key: string;
+  queue: FlashcardItem[];
+  pointer: number;
+  isFlipped: boolean;
+  knownCount: number;
+  learningCount: number;
+  missedIds: string[];
+}
+
 interface UseFlashcardSessionOptions {
   cards: FlashcardItem[];
   learned: Record<string, boolean>;
@@ -31,13 +79,36 @@ export function useFlashcardSession({
   leitnerBoxes,
   onRateCard,
 }: UseFlashcardSessionOptions) {
-  const [filters, setFilters] = useState<FlashcardFilterState>(DEFAULT_FILTERS);
-  const [queue, setQueue] = useState<FlashcardItem[]>(() => cards);
-  const [pointer, setPointer] = useState(0);
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [knownCount, setKnownCount] = useState(0);
-  const [learningCount, setLearningCount] = useState(0);
-  const [missedIds, setMissedIds] = useState<string[]>([]);
+  const urlSearch = useSyncExternalStore(EMPTY_SUBSCRIBE, getClientSearch, getServerSearch);
+  const urlInitialFilters = useMemo(
+    () => parseInitialFilters(urlSearch, cards),
+    [cards, urlSearch],
+  );
+  const [userFilters, setUserFilters] = useState<FlashcardFilterState | null>(null);
+  const filters = userFilters ?? urlInitialFilters;
+  const filterKey = toFilterKey(filters);
+
+  const defaultQueue = useMemo(() => filterFlashcards(cards, filters, {}), [cards, filters]);
+
+  const [sessionState, setSessionState] = useState<SessionState | null>(null);
+
+  const activeSession = useMemo<SessionState>(
+    () =>
+      sessionState && sessionState.key === filterKey
+        ? sessionState
+        : {
+            key: filterKey,
+            queue: defaultQueue,
+            pointer: 0,
+            isFlipped: false,
+            knownCount: 0,
+            learningCount: 0,
+            missedIds: [],
+          },
+    [defaultQueue, filterKey, sessionState],
+  );
+
+  const { queue, pointer, isFlipped, knownCount, learningCount, missedIds } = activeSession;
 
   const trackOptions = useMemo(() => {
     const map = new Map<string, string>();
@@ -56,21 +127,24 @@ export function useFlashcardSession({
   }, [cards, filters.track]);
 
   const resetDeck = useCallback(
-    (source: FlashcardItem[]) => {
-      setQueue(buildWeightedDeck(source, leitnerBoxes));
-      setPointer(0);
-      setIsFlipped(false);
-      setKnownCount(0);
-      setLearningCount(0);
-      setMissedIds([]);
+    (source: FlashcardItem[], targetKey: string) => {
+      setSessionState({
+        key: targetKey,
+        queue: buildWeightedDeck(source, leitnerBoxes),
+        pointer: 0,
+        isFlipped: false,
+        knownCount: 0,
+        learningCount: 0,
+        missedIds: [],
+      });
     },
     [leitnerBoxes],
   );
 
   const handleFilterChange = useCallback(
     (next: FlashcardFilterState) => {
-      setFilters(next);
-      resetDeck(filterFlashcards(cards, next, learned));
+      setUserFilters(next);
+      resetDeck(filterFlashcards(cards, next, learned), toFilterKey(next));
     },
     [cards, learned, resetDeck],
   );
@@ -84,30 +158,64 @@ export function useFlashcardSession({
       const box = leitnerBoxes[currentCard.id] ?? LEITNER_MIN_BOX;
       const transition = applyFlashcardRating(queue, pointer, box, rating, missedIds);
       onRateCard(currentCard.id, transition.nextBox);
-      setQueue(transition.nextQueue);
-      setPointer(transition.nextPointer);
-      setMissedIds(transition.nextMissed);
-      setIsFlipped(false);
-      if (rating === 'know') setKnownCount((c) => c + 1);
-      else setLearningCount((c) => c + 1);
+      setSessionState({
+        key: filterKey,
+        queue: transition.nextQueue,
+        pointer: transition.nextPointer,
+        missedIds: transition.nextMissed,
+        isFlipped: false,
+        knownCount: rating === 'know' ? knownCount + 1 : knownCount,
+        learningCount: rating === 'know' ? learningCount : learningCount + 1,
+      });
     },
-    [currentCard, leitnerBoxes, missedIds, onRateCard, pointer, queue],
+    [
+      currentCard,
+      filterKey,
+      knownCount,
+      learningCount,
+      leitnerBoxes,
+      missedIds,
+      onRateCard,
+      pointer,
+      queue,
+    ],
   );
 
-  const flip = useCallback(() => setIsFlipped((prev) => !prev), []);
+  const flip = useCallback(() => {
+    setSessionState((prev) => {
+      const base = prev && prev.key === filterKey ? prev : activeSession;
+      return { ...base, isFlipped: !base.isFlipped };
+    });
+  }, [activeSession, filterKey]);
+
+  const goPrev = useCallback(() => {
+    setSessionState((prev) => {
+      const base = prev && prev.key === filterKey ? prev : activeSession;
+      return {
+        ...base,
+        pointer: Math.max(0, base.pointer - 1),
+        isFlipped: false,
+      };
+    });
+  }, [activeSession, filterKey]);
+
+  const goNext = useCallback(() => {
+    setSessionState((prev) => {
+      const base = prev && prev.key === filterKey ? prev : activeSession;
+      return {
+        ...base,
+        pointer: Math.min(Math.max(0, base.queue.length - 1), base.pointer + 1),
+        isFlipped: false,
+      };
+    });
+  }, [activeSession, filterKey]);
 
   useFlashcardKeyboard({
     enabled: Boolean(currentCard),
     isFlipped,
     onFlip: flip,
-    onPrev: () => {
-      setPointer((p) => Math.max(0, p - 1));
-      setIsFlipped(false);
-    },
-    onNext: () => {
-      setPointer((p) => Math.min(Math.max(0, queue.length - 1), p + 1));
-      setIsFlipped(false);
-    },
+    onPrev: goPrev,
+    onNext: goNext,
     onRate: handleRate,
   });
 
@@ -137,7 +245,7 @@ export function useFlashcardSession({
     flip,
     handleFilterChange,
     handleRate,
-    reviewMissed: () => resetDeck(missedCards),
-    restart: () => resetDeck(filterFlashcards(cards, filters, learned)),
+    reviewMissed: () => resetDeck(missedCards, filterKey),
+    restart: () => resetDeck(filterFlashcards(cards, filters, learned), filterKey),
   };
 }

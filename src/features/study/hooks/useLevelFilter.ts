@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { DifficultyLevel } from '@/types/content';
 
 export const LEVEL_FILTER_OPTIONS: Array<'all' | DifficultyLevel> = [
@@ -10,17 +10,69 @@ export const LEVEL_FILTER_OPTIONS: Array<'all' | DifficultyLevel> = [
   'senior',
 ];
 
-export function useLevelFilter<T extends { level: DifficultyLevel }>(items: T[]) {
-  const [selectedLevel, setSelectedLevel] = useState<'all' | DifficultyLevel>('all');
+export interface LevelFilterItem {
+  id: string;
+  level: DifficultyLevel;
+  title?: string;
+  summary?: string;
+  tags?: string[];
+}
 
-  const filtered = useMemo(
-    () => (selectedLevel === 'all' ? items : items.filter((item) => item.level === selectedLevel)),
-    [items, selectedLevel],
-  );
+export function useLevelFilter<T extends LevelFilterItem>(
+  items: T[],
+  learned: Record<string, boolean> = {},
+) {
+  const [selectedLevel, setSelectedLevel] = useState<'all' | DifficultyLevel>('all');
+  const [unlearnedOnly, setUnlearnedOnly] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const counts = useMemo(() => {
+    const result: Record<'all' | DifficultyLevel, number> = {
+      all: items.length,
+      junior: 0,
+      mid: 0,
+      senior: 0,
+    };
+    for (const item of items) {
+      result[item.level] += 1;
+    }
+    return result;
+  }, [items]);
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+
+  const filtered = useMemo(() => {
+    return items.filter((item) => {
+      if (selectedLevel !== 'all' && item.level !== selectedLevel) return false;
+      if (unlearnedOnly && learned[item.id] === true) return false;
+      if (trimmedQuery.length > 0) {
+        const haystack = [item.title ?? '', item.summary ?? '', ...(item.tags ?? [])]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(trimmedQuery)) return false;
+      }
+      return true;
+    });
+  }, [items, learned, selectedLevel, trimmedQuery, unlearnedOnly]);
+
+  const hasActiveFilters = selectedLevel !== 'all' || unlearnedOnly || trimmedQuery.length > 0;
+
+  const resetFilters = useCallback(() => {
+    setSelectedLevel('all');
+    setUnlearnedOnly(false);
+    setSearchQuery('');
+  }, []);
 
   return {
     selectedLevel,
     setSelectedLevel,
+    unlearnedOnly,
+    setUnlearnedOnly,
+    searchQuery,
+    setSearchQuery,
+    hasActiveFilters,
+    resetFilters,
+    counts,
     filtered,
   };
 }

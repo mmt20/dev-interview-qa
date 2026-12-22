@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { Button } from '@/components/ui/button';
 import type { Locale } from '@/config/locales';
 import type { InteractiveDiagramSpec } from '@/schemas/diagram.schema';
 import { useDiagramPlayback } from '../hooks/useDiagramPlayback';
@@ -49,13 +50,9 @@ export function InteractiveDiagram({ spec, locale, labels }: InteractiveDiagramP
     <figure ref={figureRef} className="dg" aria-label={ariaLabel}>
       <div className="dgt">
         <span className="dgn">{labels.label}</span>
-        <button
-          type="button"
-          onClick={togglePause}
-          className="cursor-pointer rounded-md border border-(--border-strong) bg-transparent px-3 py-1 text-xs font-medium text-(--ink) transition-colors hover:bg-(--surface-hover)"
-        >
+        <Button variant="outline" size="sm" onClick={togglePause}>
           {isPaused ? labels.play : labels.pause}
-        </button>
+        </Button>
       </div>
 
       {spec.scene.kind === 'primitives' ? (

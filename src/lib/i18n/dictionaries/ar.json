@@ -4,12 +4,22 @@
     "frontend": "Frontend",
     "backend": "Backend",
     "devops": "DevOps",
-    "flashcards": "البطاقات"
+    "flashcards": "البطاقات",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "menuLabel": "قائمة التنقل",
+    "githubRepo": "مستودع GitHub"
   },
   "hero": {
     "eyebrow": "مراجعة مقابلات تقنية مفتوحة المصدر",
     "title": "أسئلة وأجوبة منظمة لمقابلات هندسة البرمجيات.",
-    "subtitle": "منصة دراسة ثابتة ومعتمدة على Git تغطي Frontend وBackend وDevOps — بالإنجليزية أولًا مع دعم كامل للعربية واتجاه RTL."
+    "subtitle": "منصة دراسة ثابتة ومعتمدة على Git تغطي Frontend وBackend وDevOps — بالإنجليزية أولًا مع دعم كامل للعربية واتجاه RTL.",
+    "startStudying": "ابدأ المذاكرة",
+    "featuredTitle": "مخططات تفاعلية وشروحات متعمقة",
+    "featuredSubtitle": "استكشف أبرز الأسئلة المزودة بمخططات تفاعلية خطوة بخطوة.",
+    "statsQuestions": "سؤال",
+    "statsTracks": "مسارات",
+    "statsBilingual": "EN / AR"
   },
   "tracks": {
     "heading": "المسارات",
@@ -21,6 +31,9 @@
     "devopsDesc": "Docker وKubernetes وCI/CD والشبكات وأساسيات Linux وIaC والمراقبة.",
     "categoriesLabel": "أقسام",
     "questionsLabel": "سؤال",
+    "diagramsLabel": "مخططات",
+    "diagramSingular": "مخطط",
+    "practiceFlashcards": "تدرّب بالبطاقات",
     "comingSoon": "قريبًا في المرحلة 4",
     "browseTrack": "تصفح المسار",
     "emptyCategory": "الأسئلة المنتقاة لهذا القسم مجدولة للمرحلة 4."
@@ -31,15 +44,34 @@
     "senior": "متقدم"
   },
   "filters": {
-    "allLevels": "كل المستويات"
+    "allLevels": "كل المستويات",
+    "unlearnedOnly": "غير المكتملة فقط",
+    "learnedBadge": "مكتمل",
+    "showingLabel": "عرض",
+    "searchPlaceholder": "تصفية الأسئلة في هذا القسم...",
+    "searchAriaLabel": "تصفية الأسئلة في هذا القسم",
+    "emptyFiltered": "لا توجد أسئلة تطابق التصفية الحالية.",
+    "resetFilters": "إعادة ضبط التصفية",
+    "markLearnedAction": "تحديد كمكتمل",
+    "unmarkLearnedAction": "إلغاء التحديد كمكتمل"
   },
   "search": {
     "trigger": "بحث",
-    "shortcut": "Ctrl K",
+    "shortcut": "/",
     "placeholder": "ابحث في الأسئلة والوسوم والمسارات...",
     "empty": "لا توجد نتائج مطابقة.",
     "close": "إغلاق البحث",
-    "resultsLabel": "نتائج البحث"
+    "resultsLabel": "نتائج البحث",
+    "allTracks": "الكل",
+    "allLevels": "كل المستويات",
+    "diagramsOnly": "بمخطط",
+    "recentSearches": "عمليات بحث أخيرة",
+    "clearRecent": "مسح",
+    "quickJumps": "انتقال سريع",
+    "resultsCount": "نتيجة",
+    "navigateHint": "تنقل",
+    "openHint": "فتح",
+    "closeHint": "إغلاق"
   },
   "progress": {
     "markLearned": "تحديد كمكتمل",
@@ -88,6 +120,21 @@
   },
   "study": {
     "home": "الرئيسية",
+    "onThisPage": "في هذه الصفحة",
+    "minRead": "دقيقة قراءة",
+    "questionLabel": "السؤال",
+    "ofLabel": "من",
+    "backToCategory": "العودة إلى",
+    "copyCode": "نسخ الكود",
+    "copied": "تم النسخ",
+    "copyFailed": "فشل النسخ",
+    "copyMarkdown": "نسخ Markdown",
+    "markdownCopied": "تم نسخ Markdown",
+    "markdownFailed": "فشل النسخ",
+    "moreActions": "خيارات إضافية للسؤال",
+    "viewMarkdown": "عرض كـ Markdown",
+    "openInChatGpt": "فتح في ChatGPT",
+    "openInClaude": "فتح في Claude",
     "seniorInsight": "رؤية Senior",
     "followUps": "أسئلة متابعة محتملة",
     "references": "المراجع",

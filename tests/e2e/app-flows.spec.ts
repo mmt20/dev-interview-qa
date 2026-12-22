@@ -31,12 +31,22 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
-    await page.getByRole('button', { name: /toggle color theme/i }).click();
+    await page.getByRole('button', { name: /^light$/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('link', { name: 'AR', exact: true }).click();
+    const lightCursor = await page
+      .getByRole('button', { name: /^light$/i })
+      .evaluate((el) => getComputedStyle(el).cursor);
+    const switcherCursor = await page
+      .getByRole('button', { name: /switch language/i })
+      .evaluate((el) => getComputedStyle(el).cursor);
+    expect(lightCursor).toBe('pointer');
+    expect(switcherCursor).toBe('pointer');
+
+    await page.getByRole('button', { name: /switch language/i }).click();
+    await page.getByRole('menuitem', { name: 'AR' }).click();
     await expect(page).toHaveURL(/\/ar\/frontend\/javascript\/closure$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -66,7 +76,7 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 
-    const banner = page.locator('[role="status"]');
+    const banner = page.locator('div[role="status"]').filter({ hasText: /الإنجليزية/ });
     await expect(banner).toBeVisible();
     await expect(banner.locator('a[href*="filename=ar.mdx"]')).toBeVisible();
 
@@ -79,15 +89,16 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
   });
 
   test('progress persists across reloads and flashcards keyboard flow works', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/en/frontend/javascript/closure');
-    const markBtn = page.getByRole('button', { name: /mark as learned/i });
-    await markBtn.click();
-    await expect(page.getByRole('button', { name: /learned/i })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const markBtns = page.getByRole('button', { name: /mark as learned/i });
+    await markBtns.first().click();
+    const learnedBtns = page.getByRole('button', { name: /^learned$/i });
+    await expect(learnedBtns).toHaveCount(2);
+    await expect(learnedBtns.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(learnedBtns.nth(1)).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
-    await expect(page.getByRole('button', { name: /learned/i })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: /^learned$/i }).first()).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -99,7 +110,41 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(page.getByText(/card 2 \/ 154/i)).toBeVisible();
   });
 
-  test('search index loads strictly on demand when Command Palette opens', async ({ page }) => {
+  test('track metric strip, flashcards deep-link, and category inline search/toggle work', async ({
+    page,
+  }) => {
+    await page.goto('/en/frontend');
+    await expect(page.locator('dl').getByText('118')).toBeVisible();
+    const trackPracticeLink = page.getByRole('link', { name: /practice in flashcards/i });
+    await expect(trackPracticeLink).toHaveAttribute('href', '/en/flashcards?track=frontend');
+    await trackPracticeLink.click();
+    await expect(page).toHaveURL(/\/en\/flashcards\?track=frontend$/);
+    await expect(page.getByText(/card 1 \/ 118/i)).toBeVisible();
+
+    await page.goto('/en/frontend/javascript');
+    const searchInput = page.getByRole('searchbox', {
+      name: /filter questions in this category/i,
+    });
+    await searchInput.fill('Closure');
+    await expect(page.locator('li.question-list-item').first()).toContainText(/closure/i);
+
+    const inlineToggle = page.getByRole('button', { name: /mark as learned: closure/i });
+    await inlineToggle.click();
+    await expect(page.getByRole('button', { name: /mark as unlearned: closure/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await searchInput.fill('zzzz-nonexistent-query');
+    await expect(page.getByText(/no questions match the current filters/i)).toBeVisible();
+    await page.getByRole('button', { name: /reset filters/i }).click();
+    await expect(searchInput).toHaveValue('');
+    await expect(page.locator('li.question-list-item').first()).toBeVisible();
+  });
+
+  test('search index loads strictly on demand with filters, quick jumps, and highlights', async ({
+    page,
+  }) => {
     const requestedUrls: string[] = [];
     page.on('request', (req) => requestedUrls.push(req.url()));
 
@@ -107,32 +152,35 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     expect(requestedUrls.some((u) => u.includes('search-index.en.json'))).toBe(false);
 
     await page.keyboard.press('Control+k');
-    const dialog = page.locator('dialog[open]');
+    const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).not.toHaveAttribute('role');
-    await expect(dialog).not.toHaveAttribute('aria-modal');
+    await expect(dialog.getByText(/quick jumps/i)).toBeVisible();
 
     const input = page.getByRole('searchbox');
     await expect(input).toBeVisible();
     await input.fill('Closure');
     await expect(page.getByRole('option', { name: /closure/i }).first()).toBeVisible();
+    await expect(page.locator('mark').first()).toContainText(/closure/i);
     expect(requestedUrls.some((u) => u.includes('search-index.en.json'))).toBe(true);
 
-    // Native <input type="search"> clears non-empty text on first Escape, then closes dialog on second Escape
-    await page.keyboard.press('Escape');
-    await expect(input).toHaveValue('');
-    await expect(page.locator('dialog[open]')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    // Track filter narrows results
+    await dialog.getByRole('button', { name: 'Backend' }).click();
+    await expect(dialog.getByText(/no matching questions found/i)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Frontend' }).click();
+    await expect(page.getByRole('option', { name: /closure/i }).first()).toBeVisible();
 
-    // Backdrop click light-dismisses native modal dialog
+    // Escape closes Base UI Dialog cleanly when focus is on a filter button
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    // Backdrop click light-dismisses Base UI modal dialog
     await page.keyboard.press('Control+k');
-    await expect(page.locator('dialog[open]')).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
     await page.mouse.click(10, 10);
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('BackupModal opens as native dialog and color-scheme tracks data-theme', async ({
+  test('BackupModal opens as official Dialog and color-scheme tracks data-theme', async ({
     page,
   }) => {
     await page.goto('/en');
@@ -145,18 +193,26 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     );
     expect(darkScheme).toBe('dark');
 
-    await page.getByRole('button', { name: /toggle color theme/i }).click();
+    await page.getByRole('button', { name: /^light$/i }).click();
     const lightScheme = await page.evaluate(
       () => getComputedStyle(document.documentElement).colorScheme,
     );
     expect(lightScheme).toBe('light');
 
+    // Every rendered Progress primitive contains strictly one track (no doubled bar)
+    const trackCounts = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-slot="progress"]')].map(
+        (el) => el.querySelectorAll('[data-slot="progress-track"]').length,
+      ),
+    );
+    expect(trackCounts.length).toBeGreaterThan(0);
+    expect(trackCounts.every((c) => c === 1)).toBe(true);
+
     await page.getByRole('button', { name: /progress backup/i }).click();
-    const dialog = page.locator('dialog[open]');
+    const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).not.toHaveAttribute('role');
     await page.keyboard.press('Escape');
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('keeps Zod, Arabic fonts, and Mermaid runtime out of unnecessary bundles', () => {
@@ -200,6 +256,99 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     expect(backupChunk).toContain('ZodError');
   });
 
+  test('Mobile Drawer navigates cleanly on 390x844 viewport', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto('/en');
+
+    await page.getByRole('button', { name: /open menu/i }).click();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('link', { name: 'Frontend' }).click();
+    await expect(page).toHaveURL(/\/en\/frontend$/);
+    await context.close();
+  });
+
+  test('slash shortcut opens CommandPalette without hijacking typing inside input', async ({
+    page,
+  }) => {
+    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.keyboard.press('/');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    const input = page.getByRole('searchbox');
+    await input.type('http/2');
+    await expect(input).toHaveValue('http/2');
+    await expect(dialog).toBeVisible();
+  });
+
+  test('question page renders TOC, CodeBlock, static Markdown, ChatGPT/Claude menu, and zero CSP violations', async ({
+    page,
+  }) => {
+    const violations: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.text().toLowerCase().includes('content security policy')) {
+        violations.push(msg.text());
+      }
+    });
+    await page.addInitScript(() => {
+      window.addEventListener('securitypolicyviolation', (e) => {
+        (window as unknown as { __cspViolations?: string[] }).__cspViolations ??= [];
+        (window as unknown as { __cspViolations?: string[] }).__cspViolations!.push(
+          `${e.effectiveDirective}:${e.blockedURI}`,
+        );
+      });
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/en/frontend/javascript/closure');
+
+    await expect(page.locator('aside').getByText(/question \d+ of \d+/i)).toBeVisible();
+    await expect(page.locator('header p.text-base')).toBeVisible();
+
+    const toc = page.locator('nav.toc-nav');
+    await expect(toc).toBeVisible();
+    expect(await toc.locator('a').count()).toBeGreaterThan(0);
+
+    const copyBtn = page.locator('.code-block-shell button[aria-label^="Copy code"]').first();
+    await expect(copyBtn).toBeVisible();
+    await copyBtn.click();
+    await expect(copyBtn).toBeEnabled();
+    await expect(page.locator('.code-block-shell [role="status"]').first()).toContainText(
+      /copied/i,
+    );
+
+    // Markdown + AI actions menu
+    await page.getByRole('button', { name: /more question actions/i }).click();
+    const viewMd = page.getByRole('menuitem', { name: /view as markdown/i });
+    const chatGpt = page.getByRole('menuitem', { name: /open in chatgpt/i });
+    const claude = page.getByRole('menuitem', { name: /open in claude/i });
+    await expect(viewMd).toHaveAttribute('href', '/md/en/frontend/javascript/closure.md');
+    await expect(chatGpt).toHaveAttribute('href', /^https:\/\/chatgpt\.com\/\?q=/);
+    await expect(claude).toHaveAttribute('href', /^https:\/\/claude\.ai\/new\?q=/);
+    await page.keyboard.press('Escape');
+
+    // Static .md endpoint returns HTTP 200 without HTML page CSP
+    const mdResp = await page.request.get('/md/en/frontend/javascript/closure.md');
+    expect(mdResp.status()).toBe(200);
+    const mdText = await mdResp.text();
+    expect(mdText).toContain('## Senior Insight');
+
+    // Flashcard Select opens without CSP violation
+    await page.goto('/en/flashcards');
+    await page.getByRole('combobox', { name: /all tracks/i }).click();
+    await expect(page.getByRole('option', { name: 'Frontend' })).toBeVisible();
+    await page.getByRole('option', { name: 'Frontend' }).click();
+
+    const runtimeViolations = await page.evaluate(
+      () => (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+    );
+    expect(runtimeViolations).toEqual([]);
+    expect(violations).toEqual([]);
+  });
+
   test('has zero horizontal overflow at desktop and mobile viewports', async ({ browser }) => {
     for (const vp of [
       { width: 1280, height: 800 },
@@ -207,7 +356,13 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     ]) {
       const ctx = await browser.newContext({ viewport: vp });
       const page = await ctx.newPage();
-      for (const route of ['/en', '/ar/frontend/javascript/closure', '/en/flashcards']) {
+      for (const route of [
+        '/en',
+        '/en/frontend',
+        '/en/frontend/javascript',
+        '/ar/frontend/javascript/closure',
+        '/en/flashcards',
+      ]) {
         await page.goto(route, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth + 1,

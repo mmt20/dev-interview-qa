@@ -3,17 +3,47 @@
 @import './diagrams.css';
 @import './shiki.css';
 
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+}
+
 @layer base {
   html {
-    background-color: var(--bg);
-    color: var(--ink);
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg);
-    color: var(--ink);
+    background-color: var(--background);
+    color: var(--foreground);
     font-family:
       var(--font-geist),
       -apple-system,
@@ -36,7 +66,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
@@ -49,7 +79,14 @@
   }
 
   html[data-theme='light'] .theme-label-when-light {
-    display: inline;
+    display: inline-flex;
+  }
+
+  html:not([data-theme='light']) .theme-pill-dark,
+  html[data-theme='light'] .theme-pill-light {
+    background-color: var(--secondary);
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
 
   h1,
@@ -57,16 +94,21 @@
   h3 {
     text-wrap: balance;
   }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }
 
-dialog:modal {
-  overscroll-behavior: contain;
+.toc-nav {
+  scroll-target-group: auto;
 }
 
-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.75);
-  overflow: hidden;
-  overscroll-behavior: contain;
+.toc-nav a:is(:target-current, .target-current) {
+  color: var(--foreground);
+  font-weight: 600;
+  border-inline-start-color: var(--brand);
 }
 
 .question-list-item:nth-child(n + 7) {
@@ -74,13 +116,21 @@ dialog::backdrop {
   contain-intrinsic-block-size: auto 7.5rem;
 }
 
+.mdx-prose h2,
+.mdx-prose h3,
+#senior-insight-heading,
+#follow-ups-heading,
+#references-heading {
+  scroll-margin-top: 5.5rem;
+}
+
 .mdx-prose h2 {
-  margin-top: 2rem;
+  margin-top: 2.25rem;
   margin-bottom: 0.75rem;
   font-size: 1.15rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--ink);
+  color: var(--foreground);
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -91,7 +141,7 @@ dialog::backdrop {
   margin-bottom: 0.5rem;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--foreground);
 }
 
 .mdx-prose p {
@@ -123,10 +173,10 @@ dialog::backdrop {
 .mdx-prose :not(pre) > code {
   border-radius: 0.3rem;
   border: 1px solid var(--border);
-  background-color: var(--surface);
+  background-color: var(--card);
   padding: 0.1rem 0.35rem;
   font-size: 0.85em;
-  color: var(--ink);
+  color: var(--foreground);
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -148,13 +198,13 @@ dialog::backdrop {
 }
 
 .mdx-prose th {
-  background-color: var(--surface);
+  background-color: var(--card);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--foreground);
 }
 
 .mdx-prose a {
-  color: var(--accent);
+  color: var(--brand);
   text-decoration: none;
 }
 

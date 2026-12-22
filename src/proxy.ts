@@ -86,7 +86,7 @@ export const config = {
   matcher: [
     {
       source:
-        '/((?!api|_next/static|_next/image|scripts|fonts|search|favicon\\.ico|robots\\.txt|sitemap\\.xml|[^/]+/[^/]+/[^/]+/[^/]+/opengraph-image).*)',
+        '/((?!api|_next/static|_next/image|scripts|fonts|search|md|favicon\\.ico|robots\\.txt|sitemap\\.xml|[^/]+/[^/]+/[^/]+/[^/]+/opengraph-image).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

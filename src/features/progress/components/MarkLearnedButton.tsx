@@ -1,5 +1,7 @@
 'use client';
 
+import { Check, Circle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useProgress } from '../hooks/useProgress';
 
 interface MarkLearnedButtonProps {
@@ -13,17 +15,21 @@ export function MarkLearnedButton({ questionId, markLabel, learnedLabel }: MarkL
   const isLearned = learned[questionId] === true;
 
   return (
-    <button
-      type="button"
+    <Button
+      variant={isLearned ? 'secondary' : 'outline'}
+      size="sm"
       onClick={() => toggleLearned(questionId)}
       aria-pressed={isLearned}
-      className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-        isLearned
-          ? 'border-(--accent) bg-(--accent-soft) text-(--accent)'
-          : 'border-(--border-strong) bg-transparent text-(--ink) hover:bg-(--surface-hover)'
-      }`}
+      className={
+        isLearned ? 'border border-(--brand)/40 bg-(--brand-soft) text-brand hover:opacity-90' : ''
+      }
     >
-      {isLearned ? `✓ ${learnedLabel}` : markLabel}
-    </button>
+      {isLearned ? (
+        <Check className="size-3.5" aria-hidden="true" />
+      ) : (
+        <Circle className="size-3" aria-hidden="true" />
+      )}
+      <span>{isLearned ? learnedLabel : markLabel}</span>
+    </Button>
   );
 }

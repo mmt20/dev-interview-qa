@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import type { FlashcardFilterState, FlashcardLabels } from '../types/flashcards';
 
 interface FilterOption {
@@ -22,49 +29,75 @@ export function FlashcardFilters({
   labels,
   onChange,
 }: FlashcardFiltersProps) {
+  const trackLabelMap = new Map<string, string>([
+    ['all', labels.trackAll],
+    ...trackOptions.map((o): [string, string] => [o.value, o.label]),
+  ]);
+  const categoryLabelMap = new Map<string, string>([
+    ['all', labels.categoryAll],
+    ...categoryOptions.map((o): [string, string] => [o.value, o.label]),
+  ]);
+  const levelLabelMap = new Map<string, string>([
+    ['all', labels.levelAll],
+    ['junior', labels.levelNames.junior],
+    ['mid', labels.levelNames.mid],
+    ['senior', labels.levelNames.senior],
+  ]);
+
   return (
     <div className="mb-6 flex flex-wrap items-center gap-2">
-      <select
-        aria-label={labels.trackAll}
+      <Select
         value={filters.track}
-        onChange={(e) => onChange({ ...filters, track: e.target.value, category: 'all' })}
-        className="rounded-md border border-(--border-strong) bg-(--surface) px-3 py-1.5 text-xs text-(--ink)"
+        onValueChange={(value) => onChange({ ...filters, track: value ?? 'all', category: 'all' })}
       >
-        <option value="all">{labels.trackAll}</option>
-        {trackOptions.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger aria-label={labels.trackAll} className="min-w-36 bg-card text-xs">
+          <SelectValue>{trackLabelMap.get(filters.track) ?? labels.trackAll}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{labels.trackAll}</SelectItem>
+          {trackOptions.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-      <select
-        aria-label={labels.categoryAll}
+      <Select
         value={filters.category}
-        onChange={(e) => onChange({ ...filters, category: e.target.value })}
-        className="rounded-md border border-(--border-strong) bg-(--surface) px-3 py-1.5 text-xs text-(--ink)"
+        onValueChange={(value) => onChange({ ...filters, category: value ?? 'all' })}
       >
-        <option value="all">{labels.categoryAll}</option>
-        {categoryOptions.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger aria-label={labels.categoryAll} className="min-w-40 bg-card text-xs">
+          <SelectValue>{categoryLabelMap.get(filters.category) ?? labels.categoryAll}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{labels.categoryAll}</SelectItem>
+          {categoryOptions.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-      <select
-        aria-label={labels.levelAll}
+      <Select
         value={filters.level}
-        onChange={(e) => onChange({ ...filters, level: e.target.value })}
-        className="rounded-md border border-(--border-strong) bg-(--surface) px-3 py-1.5 text-xs text-(--ink)"
+        onValueChange={(value) =>
+          onChange({ ...filters, level: (value ?? 'all') as FlashcardFilterState['level'] })
+        }
       >
-        <option value="all">{labels.levelAll}</option>
-        <option value="junior">{labels.levelNames.junior}</option>
-        <option value="mid">{labels.levelNames.mid}</option>
-        <option value="senior">{labels.levelNames.senior}</option>
-      </select>
+        <SelectTrigger aria-label={labels.levelAll} className="min-w-32 bg-card text-xs">
+          <SelectValue>{levelLabelMap.get(filters.level) ?? labels.levelAll}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{labels.levelAll}</SelectItem>
+          <SelectItem value="junior">{labels.levelNames.junior}</SelectItem>
+          <SelectItem value="mid">{labels.levelNames.mid}</SelectItem>
+          <SelectItem value="senior">{labels.levelNames.senior}</SelectItem>
+        </SelectContent>
+      </Select>
 
-      <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-(--border) px-3 py-1.5 text-xs text-(--ink-secondary)">
+      <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 text-xs text-muted-foreground transition-colors hover:border-(--border-strong) hover:text-foreground">
         <input
           type="checkbox"
           checked={filters.unlearnedOnly}

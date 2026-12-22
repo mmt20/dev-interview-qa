@@ -10,6 +10,7 @@ const eslintConfig = [
       '.build/**',
       'node_modules/**',
       'public/search/**',
+      'public/md/**',
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
@@ -108,7 +109,7 @@ const eslintConfig = [
         {
           name: 'localStorage',
           message:
-            'Direct localStorage access is restricted to src/features/progress/store/ and src/lib/utils/theme-storage.ts.',
+            'Direct localStorage access is restricted to src/features/progress/store/ and src/lib/utils/{theme-storage,search-history}.ts.',
         },
       ],
     },
@@ -117,6 +118,7 @@ const eslintConfig = [
     files: [
       'src/features/progress/store/**/*.ts',
       'src/lib/utils/theme-storage.ts',
+      'src/lib/utils/search-history.ts',
       'public/scripts/theme-init.js',
     ],
     rules: {

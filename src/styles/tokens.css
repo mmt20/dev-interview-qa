@@ -1,46 +1,86 @@
-/* Default dark palette aligned with Frontend Interview Q&A.html (Geist minimalist) */
+/* Vercel Geist monochrome design system + electric-blue functional accent
+ * Full shadcn/ui semantic variables with backward-compatible project aliases */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --surface-hover: #111111;
-  --ink: #ededed;
-  --ink-secondary: #d4d4d4;
-  --muted: #a1a1a1;
-  --muted-subtle: #707070;
+  --background: #000000;
+  --foreground: #ededed;
+  --card: #0a0a0a;
+  --card-foreground: #ededed;
+  --popover: #0a0a0a;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #000000;
+  --secondary: #141414;
+  --secondary-foreground: #ededed;
+  --muted: #141414;
+  --muted-foreground: #a1a1a1;
+  --accent: #171717;
+  --accent-foreground: #ededed;
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
   --border: #262626;
-  --border-subtle: #1f1f1f;
-  --border-strong: #333333;
-  --accent: #3291ff;
-  --accent-soft: rgba(50, 145, 255, 0.12);
-  --btn-active-bg: #ededed;
-  --btn-active-ink: #000000;
+  --border-subtle: #1c1c1c;
+  --border-strong: #383838;
+  --input: #262626;
+  --ring: #3291ff;
+  --brand: #3291ff;
+  --brand-soft: rgba(50, 145, 255, 0.12);
+  --radius: 0.5rem;
+
+  /* Backward-compatible aliases used by shiki.css and legacy rules */
+  --bg: var(--background);
+  --surface: var(--card);
+  --surface-hover: var(--secondary);
+  --ink: var(--foreground);
+  --ink-secondary: #d4d4d4;
+  --muted-subtle: #707070;
+  --btn-active-bg: var(--primary);
+  --btn-active-ink: var(--primary-foreground);
   --code-bg: #0a0a0a;
   --code-ink: #d4d4d4;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #ffffff;
-  --surface: #fafafa;
-  --surface-hover: #f2f2f2;
-  --ink: #111111;
-  --ink-secondary: #333333;
-  --muted: #666666;
-  --muted-subtle: #888888;
-  --border: #eaeaea;
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #fafafa;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #111111;
+  --muted: #f4f4f5;
+  --muted-foreground: #666666;
+  --accent: #f2f2f2;
+  --accent-foreground: #111111;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
   --border-subtle: #efefef;
   --border-strong: #d4d4d4;
-  --accent: #0070f3;
-  --accent-soft: rgba(0, 112, 243, 0.08);
-  --btn-active-bg: #111111;
-  --btn-active-ink: #ffffff;
+  --input: #e5e5e5;
+  --ring: #0070f3;
+  --brand: #0070f3;
+  --brand-soft: rgba(0, 112, 243, 0.08);
+
+  /* Backward-compatible aliases */
+  --bg: var(--background);
+  --surface: var(--card);
+  --surface-hover: var(--secondary);
+  --ink: var(--foreground);
+  --ink-secondary: #333333;
+  --muted-subtle: #888888;
+  --btn-active-bg: var(--primary);
+  --btn-active-ink: var(--primary-foreground);
   --code-bg: #fafafa;
   --code-ink: #111111;
 }
 
 :root {
-  accent-color: var(--accent);
-  scrollbar-color: var(--border-strong) var(--bg);
+  accent-color: var(--brand);
+  scrollbar-color: var(--border-strong) var(--background);
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Progress } from '@/components/ui/progress';
 import { useProgress } from '../hooks/useProgress';
 
 interface ProgressBarProps {
@@ -20,25 +21,13 @@ export function ProgressBar({ questionIds, completedLabel }: ProgressBarProps) {
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 font-mono text-[0.72rem] text-(--muted)">
+      <div className="flex items-center justify-between gap-2 font-mono text-[0.7rem] text-muted-foreground">
         <span>
           {done} / {total} {completedLabel}
         </span>
-        <span>{pct}%</span>
+        <span className="text-foreground">{pct}%</span>
       </div>
-      <div
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`${done} of ${total} ${completedLabel}`}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-(--border)"
-      >
-        <div
-          className="h-full bg-(--accent) transition-[width] duration-300"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
+      <Progress value={pct} aria-label={`${done} of ${total} ${completedLabel}`} />
     </div>
   );
 }

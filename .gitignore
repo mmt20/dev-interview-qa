@@ -9,8 +9,9 @@ next-env.d.ts
 # Generated build metadata (zero repo mutation)
 .build/
 
-# Generated static search indexes
+# Generated static search indexes & Markdown exports
 public/search/
+public/md/
 
 # Testing & coverage
 coverage/

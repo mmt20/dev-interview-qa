@@ -1,3 +1,5 @@
+import { ExternalLink } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import type { Reference } from '@/schemas/question-meta.schema';
 
 interface ReferencesListProps {
@@ -12,27 +14,32 @@ export function ReferencesList({ heading, references, typeLabels }: ReferencesLi
   }
 
   return (
-    <section aria-labelledby="references-heading" className="mt-10 border-t border-(--border) pt-6">
+    <section aria-labelledby="references-heading" className="mt-10 border-t border-border pt-6">
       <h2
         id="references-heading"
-        className="text-base font-semibold tracking-[-0.02em] text-(--ink)"
+        tabIndex={-1}
+        className="text-base font-semibold tracking-[-0.02em] text-foreground"
       >
         {heading}
       </h2>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
         {references.map((ref) => (
-          <li key={ref.url} className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+          <li
+            key={ref.url}
+            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm transition-colors hover:bg-secondary/60"
+          >
             <a
               href={ref.url}
               target="_blank"
               rel="noreferrer"
-              className="text-(--accent) hover:underline"
+              className="inline-flex items-center gap-1.5 text-brand hover:underline"
             >
-              {ref.title}
+              <span>{ref.title}</span>
+              <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
             </a>
-            <span className="rounded-full border border-(--border) px-2 py-0.5 font-mono text-[0.65rem] text-(--muted)">
+            <Badge variant="outline" className="text-[0.62rem]">
               {typeLabels[ref.type]}
-            </span>
+            </Badge>
           </li>
         ))}
       </ul>

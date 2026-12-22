@@ -86,11 +86,24 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 empty: dict.search.empty,
                 close: dict.search.close,
                 resultsLabel: dict.search.resultsLabel,
+                allTracks: dict.search.allTracks,
+                allLevels: dict.search.allLevels,
+                diagramsOnly: dict.search.diagramsOnly,
+                recentSearches: dict.search.recentSearches,
+                clearRecent: dict.search.clearRecent,
+                quickJumps: dict.search.quickJumps,
+                resultsCount: dict.search.resultsCount,
+                navigateHint: dict.search.navigateHint,
+                openHint: dict.search.openHint,
+                closeHint: dict.search.closeHint,
+                levelNames: dict.levels,
               }}
             />
           }
         />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8 xl:border-x xl:border-(--border-subtle)">
+          {children}
+        </main>
         <SiteFooter locale={locale} />
       </body>
     </html>

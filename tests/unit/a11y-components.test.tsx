@@ -4,10 +4,29 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { ModalDialog } from '@/components/ui/ModalDialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Kbd } from '@/components/ui/kbd';
+import { Progress } from '@/components/ui/progress';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { InteractiveDiagram } from '@/features/diagrams';
 import { FlashcardDeck, type FlashcardItem, type FlashcardLabels } from '@/features/flashcards';
-import { FallbackBanner, ReferencesList } from '@/features/study';
+import {
+  CategoryQuestionList,
+  CodeBlock,
+  FallbackBanner,
+  QuestionActionsMenu,
+  ReferencesList,
+} from '@/features/study';
 import type { InteractiveDiagramSpec } from '@/schemas/diagram.schema';
 
 beforeEach(() => {
@@ -190,26 +209,220 @@ describe('component interactions and accessibility', () => {
     expect(results.violations).toHaveLength(0);
   });
 
-  it('renders ModalDialog as native <dialog> without redundant ARIA modal attributes', () => {
-    const onClose = vi.fn();
-    render(
-      <ModalDialog open onClose={onClose} ariaLabel="Search dialog">
-        <p>Dialog body</p>
-      </ModalDialog>,
+  it('renders official shadcn/ui Dialog and Sheet with accessible roles', () => {
+    const { unmount } = render(
+      <Dialog open onOpenChange={vi.fn()}>
+        <DialogContent>
+          <DialogTitle>Search dialog</DialogTitle>
+          <p>Dialog body</p>
+        </DialogContent>
+      </Dialog>,
     );
-    const dialog = screen.getByLabelText('Search dialog');
-    expect(dialog.tagName).toBe('DIALOG');
-    expect(dialog).not.toHaveAttribute('role');
-    expect(dialog).not.toHaveAttribute('aria-modal');
-    expect(dialog).toHaveAttribute('closedby', 'any');
+    expect(screen.getByRole('dialog', { name: 'Search dialog' })).toBeInTheDocument();
+    unmount();
+
+    render(
+      <Sheet open onOpenChange={vi.fn()}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Mobile navigation</SheetTitle>
+          </SheetHeader>
+          <nav aria-label="Sheet links">
+            <a href="#frontend">Frontend</a>
+          </nav>
+        </SheetContent>
+      </Sheet>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Mobile navigation' })).toBeInTheDocument();
   });
 
   it('delegates ThemeToggle clicks to theme-storage and persists data-theme', () => {
     document.documentElement.dataset.theme = 'dark';
     window.localStorage.removeItem('theme');
     render(<ThemeToggle label="Toggle color theme" lightLabel="Light" darkLabel="Dark" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Toggle color theme' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(window.localStorage.getItem('theme')).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it('renders official shadcn/ui primitives (Card, Button, Badge, Kbd, Progress, Select) with zero axe violations', async () => {
+    const { container } = render(
+      <div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Study Card</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Button variant="pill">Start</Button>
+              <Badge variant="brand">Diagram</Badge>
+              <Kbd>/</Kbd>
+            </div>
+            <Progress value={42} aria-label="Overall progress" />
+            <Select defaultValue="all">
+              <SelectTrigger aria-label="Filter track">
+                <SelectValue>All tracks</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All tracks</SelectItem>
+                <SelectItem value="frontend">Frontend</SelectItem>
+              </SelectContent>
+            </Select>
+          </CardContent>
+        </Card>
+      </div>,
+    );
+
+    expect(container.querySelectorAll('[data-slot="progress-track"]')).toHaveLength(1);
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders QuestionActionsMenu with Copy Markdown split control and sr-only status', async () => {
+    const { container } = render(
+      <QuestionActionsMenu
+        title="Closure"
+        trackTitle="Frontend"
+        categoryTitle="JavaScript"
+        canonicalUrl="https://dev-interview-qa.example.com/en/frontend/javascript/closure"
+        markdownPath="/md/en/frontend/javascript/closure.md"
+        labels={{
+          copyMarkdown: 'Copy Markdown',
+          markdownCopied: 'Markdown copied',
+          markdownFailed: 'Copy failed',
+          moreActions: 'More question actions',
+          viewMarkdown: 'View as Markdown',
+          openInChatGpt: 'Open in ChatGPT',
+          openInClaude: 'Open in Claude',
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /copy markdown/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /more question actions/i })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveClass('sr-only');
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders CodeBlock with sibling live region, copies text, never disables button, and passes axe', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const { container } = render(
+      <CodeBlock
+        data-language="ts"
+        labels={{ copyCode: 'Copy code', copied: 'Copied', copyFailed: 'Copy failed' }}
+      >
+        <code>const answer = 42;</code>
+      </CodeBlock>,
+    );
+
+    const button = screen.getByRole('button', { name: /copy code \(ts\)/i });
+    const status = screen.getByRole('status');
+    expect(button.contains(status)).toBe(false);
+
+    // jsdom does not implement innerText cleanly; provide it for the pre element
+    const pre = container.querySelector('pre');
+    if (pre) {
+      Object.defineProperty(pre, 'innerText', {
+        configurable: true,
+        value: 'const answer = 42;',
+      });
+    }
+
+    fireEvent.click(button);
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('const answer = 42;');
+      expect(status).toHaveTextContent('Copied');
+    });
+    expect(button).not.toBeDisabled();
+
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders CategoryQuestionList with inline search, reset empty state, sibling toggle button, and zero axe violations', async () => {
+    const onToggleLearned = vi.fn();
+    const { container } = render(
+      <CategoryQuestionList
+        items={[
+          {
+            id: 'fe-js-closure',
+            orderIndex: 1,
+            track: 'frontend',
+            category: 'javascript',
+            slug: 'closure',
+            level: 'mid',
+            title: 'Closure',
+            summary: 'Inner function retains outer lexical scope.',
+            tags: ['scope', 'functions'],
+            contentLocale: 'en',
+            contentDir: 'ltr',
+            hasDiagram: true,
+            showUntranslatedBadge: false,
+          },
+          {
+            id: 'fe-js-hoisting',
+            orderIndex: 2,
+            track: 'frontend',
+            category: 'javascript',
+            slug: 'hoisting',
+            level: 'junior',
+            title: 'Hoisting',
+            summary: 'Declarations are processed before execution.',
+            tags: ['execution-context'],
+            contentLocale: 'en',
+            contentDir: 'ltr',
+            hasDiagram: false,
+            showUntranslatedBadge: false,
+          },
+        ]}
+        locale="en"
+        allLevelsLabel="All levels"
+        unlearnedOnlyLabel="Unlearned only"
+        learnedBadgeLabel="Learned"
+        showingLabel="Showing"
+        searchPlaceholder="Filter questions in this category..."
+        searchAriaLabel="Filter questions in this category"
+        emptyFilteredLabel="No questions match the current filters."
+        resetFiltersLabel="Reset filters"
+        markLearnedActionLabel="Mark as learned"
+        unmarkLearnedActionLabel="Mark as unlearned"
+        levelLabels={{ junior: 'Junior', mid: 'Mid', senior: 'Senior' }}
+        diagramBadge="Diagram"
+        untranslatedBadge="EN"
+        learned={{ 'fe-js-closure': true }}
+        onToggleLearned={onToggleLearned}
+      />,
+    );
+
+    const unmarkBtn = screen.getByRole('button', { name: /mark as unlearned: closure/i });
+    expect(unmarkBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(unmarkBtn.closest('a')).toBeNull();
+    fireEvent.click(unmarkBtn);
+    expect(onToggleLearned).toHaveBeenCalledWith('fe-js-closure');
+
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
+    const searchInput = screen.getByRole('searchbox', {
+      name: /filter questions in this category/i,
+    });
+    fireEvent.change(searchInput, { target: { value: 'hoisting' } });
+    expect(screen.getByRole('link', { name: /hoisting/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /closure/i })).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: 'zzzz-no-match' } });
+    expect(screen.getByText(/no questions match the current filters/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /reset filters/i }));
+    expect(screen.getByRole('link', { name: /closure/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /hoisting/i })).toBeInTheDocument();
   });
 });

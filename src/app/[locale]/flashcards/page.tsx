@@ -79,11 +79,11 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
         items={[{ label: dict.study.home, href: `/${locale}` }, { label: dict.flashcards.title }]}
       />
 
-      <header className="mb-8 space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tighter text-(--ink)">
+      <header className="mb-8 space-y-2 border-b border-border pb-6">
+        <h1 className="text-3xl font-semibold tracking-tighter text-foreground sm:text-4xl">
           {dict.flashcards.title}
         </h1>
-        <p className="max-w-2xl text-sm text-(--ink-secondary)">{dict.flashcards.subtitle}</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">{dict.flashcards.subtitle}</p>
       </header>
 
       <FlashcardsStudioClient

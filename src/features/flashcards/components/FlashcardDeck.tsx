@@ -58,7 +58,7 @@ export function FlashcardDeck({
       />
 
       {queue.length === 0 ? (
-        <div className="rounded-lg border border-(--border) bg-(--surface) p-8 text-center text-sm text-(--muted)">
+        <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           {labels.emptyDeck}
         </div>
       ) : isComplete ? (
@@ -72,15 +72,15 @@ export function FlashcardDeck({
         />
       ) : currentCard ? (
         <div>
-          <div className="mb-3 flex items-center justify-between font-mono text-[0.72rem] text-(--muted)">
+          <div className="mb-3 flex items-center justify-between font-mono text-[0.72rem] text-muted-foreground">
             <span>
               {labels.progressLabel} {pointer + 1} / {queue.length}
             </span>
-            <span>{pct}%</span>
+            <span className="text-foreground">{pct}%</span>
           </div>
-          <div className="mb-5 h-0.5 w-full overflow-hidden bg-(--border)">
+          <div className="mb-5 h-0.5 w-full overflow-hidden bg-border">
             <div
-              className="h-full bg-(--ink) transition-[width] duration-300"
+              className="h-full bg-brand transition-[width] duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>

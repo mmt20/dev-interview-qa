@@ -1,5 +1,7 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import type { FlashcardItem, FlashcardLabels } from '../types/flashcards';
 
 interface SessionSummaryProps {
@@ -20,23 +22,25 @@ export function SessionSummary({
   onRestart,
 }: SessionSummaryProps) {
   return (
-    <div className="rounded-xl border border-(--border-strong) bg-(--surface) p-8 text-center">
-      <h2 className="text-xl font-semibold text-(--ink)">{labels.sessionComplete}</h2>
-      <div className="mt-4 flex justify-center gap-8 font-mono text-sm">
+    <Card className="p-8 text-center">
+      <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
+        {labels.sessionComplete}
+      </h2>
+      <div className="mt-5 flex justify-center gap-10 font-mono text-sm">
         <div>
-          <p className="text-2xl font-semibold text-(--accent)">{knownCount}</p>
-          <p className="text-xs text-(--muted)">{labels.knownCount}</p>
+          <p className="text-3xl font-semibold text-brand">{knownCount}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{labels.knownCount}</p>
         </div>
         <div>
-          <p className="text-2xl font-semibold text-(--ink)">{learningCount}</p>
-          <p className="text-xs text-(--muted)">{labels.learningCount}</p>
+          <p className="text-3xl font-semibold text-foreground">{learningCount}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{labels.learningCount}</p>
         </div>
       </div>
 
       {missedCards.length > 0 ? (
-        <ul className="mx-auto mt-6 max-w-md space-y-1.5 text-start text-xs text-(--ink-secondary)">
+        <ul className="mx-auto mt-6 max-w-md divide-y divide-border overflow-hidden rounded-md border border-border bg-background text-start text-xs text-(--ink-secondary)">
           {missedCards.map((card) => (
-            <li key={card.id} className="rounded-md border border-(--border) bg-(--bg) px-3 py-2">
+            <li key={card.id} className="px-3.5 py-2.5">
               {card.title}
             </li>
           ))}
@@ -45,22 +49,14 @@ export function SessionSummary({
 
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         {missedCards.length > 0 ? (
-          <button
-            type="button"
-            onClick={onReviewMissed}
-            className="cursor-pointer rounded-md bg-(--btn-active-bg) px-4 py-2 text-xs font-medium text-(--btn-active-ink) hover:opacity-90"
-          >
+          <Button variant="default" onClick={onReviewMissed}>
             {labels.reviewMissed} ({missedCards.length})
-          </button>
+          </Button>
         ) : null}
-        <button
-          type="button"
-          onClick={onRestart}
-          className="cursor-pointer rounded-md border border-(--border-strong) px-4 py-2 text-xs font-medium text-(--ink) hover:bg-(--surface-hover)"
-        >
+        <Button variant="outline" onClick={onRestart}>
           {labels.restart}
-        </button>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }

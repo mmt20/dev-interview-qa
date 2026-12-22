@@ -1,6 +1,8 @@
 'use client';
 
-import { toggleDocumentTheme } from '@/lib/utils/theme-storage';
+import { Moon, Sun } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { setDocumentTheme } from '@/lib/utils/theme-storage';
 
 interface ThemeToggleProps {
   label: string;
@@ -10,14 +12,29 @@ interface ThemeToggleProps {
 
 export function ThemeToggle({ label, lightLabel, darkLabel }: ThemeToggleProps) {
   return (
-    <button
-      type="button"
-      onClick={toggleDocumentTheme}
+    <div
+      role="group"
       aria-label={label}
-      className="cursor-pointer rounded-md border border-(--border-strong) bg-transparent px-3 py-1.5 text-xs font-medium text-(--ink) transition-colors hover:bg-(--surface-hover)"
+      className="inline-flex h-8 items-center gap-0.5 rounded-full border border-border bg-card p-0.5"
     >
-      <span className="theme-label-when-dark">{lightLabel}</span>
-      <span className="theme-label-when-light">{darkLabel}</span>
-    </button>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={lightLabel}
+        onClick={() => setDocumentTheme('light')}
+        className="theme-pill-light size-[26px] rounded-full text-muted-foreground hover:text-foreground"
+      >
+        <Sun className="size-3.5" aria-hidden="true" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={darkLabel}
+        onClick={() => setDocumentTheme('dark')}
+        className="theme-pill-dark size-[26px] rounded-full text-muted-foreground hover:text-foreground"
+      >
+        <Moon className="size-3.5" aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

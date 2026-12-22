@@ -1,4 +1,16 @@
 import type { SearchIndexEntry } from '@/schemas/search-index.schema';
+import type { DifficultyLevel } from '@/types/content';
+
+export interface SearchFilterOptions {
+  track: 'all' | 'frontend' | 'backend' | 'devops';
+  level: 'all' | DifficultyLevel;
+  diagramsOnly: boolean;
+}
+
+export interface HighlightSegment {
+  text: string;
+  match: boolean;
+}
 
 function scoreEntry(entry: SearchIndexEntry, normalizedQuery: string, tokens: string[]): number {
   const title = entry.title.toLowerCase();
@@ -20,17 +32,51 @@ function scoreEntry(entry: SearchIndexEntry, normalizedQuery: string, tokens: st
   return score;
 }
 
-export function searchEntries(entries: SearchIndexEntry[], query: string): SearchIndexEntry[] {
+export function searchEntries(
+  entries: SearchIndexEntry[],
+  query: string,
+  filters: SearchFilterOptions = { track: 'all', level: 'all', diagramsOnly: false },
+): SearchIndexEntry[] {
+  const pool = entries.filter((entry) => {
+    if (filters.track !== 'all' && entry.track !== filters.track) return false;
+    if (filters.level !== 'all' && entry.level !== filters.level) return false;
+    if (filters.diagramsOnly && !entry.hasDiagram) return false;
+    return true;
+  });
+
   const normalized = query.trim().toLowerCase();
   if (!normalized) {
-    return entries.slice(0, 12);
+    return pool.slice(0, 16);
   }
   const tokens = normalized.split(/\s+/).filter(Boolean);
 
-  return entries
+  return pool
     .map((entry) => ({ entry, score: scoreEntry(entry, normalized, tokens) }))
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 20)
+    .slice(0, 24)
     .map((item) => item.entry);
+}
+
+export function splitHighlightMatches(text: string, query: string): HighlightSegment[] {
+  const tokens = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length > 0);
+  if (tokens.length === 0) return [{ text, match: false }];
+
+  const escaped = tokens
+    .sort((a, b) => b.length - a.length)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const parts = text.split(regex);
+  const tokenSet = new Set(tokens);
+
+  return parts
+    .filter((part) => part.length > 0)
+    .map((part) => ({
+      text: part,
+      match: tokenSet.has(part.toLowerCase()),
+    }));
 }

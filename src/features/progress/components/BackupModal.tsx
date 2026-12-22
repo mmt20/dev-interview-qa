@@ -1,6 +1,7 @@
 'use client';
 
-import { ModalDialog } from '@/components/ui/ModalDialog';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useProgressBackup } from '../hooks/useProgressBackup';
 import { BackupPreviewPanel, type BackupPreviewLabels } from './BackupPreviewPanel';
 
@@ -48,31 +49,18 @@ export default function BackupModal({
   });
 
   return (
-    <ModalDialog open onClose={onClose} ariaLabelledBy="backup-modal-title" placement="center">
-      <div className="w-full rounded-lg border border-(--border-strong) bg-(--surface) p-6 shadow-xl">
-        <div className="flex items-center justify-between gap-4 border-b border-(--border) pb-3">
-          <h2 id="backup-modal-title" className="text-base font-semibold text-(--ink)">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-md border border-(--border) px-2.5 py-1 text-xs text-(--muted) hover:text-(--ink)"
-          >
-            {labels.close}
-          </button>
-        </div>
+    <Dialog open onOpenChange={(nextOpen) => (!nextOpen ? onClose() : undefined)}>
+      <DialogContent className="p-6 sm:max-w-lg">
+        <DialogHeader className="border-b border-border pb-3">
+          <DialogTitle className="text-base font-semibold text-foreground">{title}</DialogTitle>
+        </DialogHeader>
 
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="cursor-pointer rounded-md bg-(--btn-active-bg) px-3 py-1.5 text-xs font-medium text-(--btn-active-ink) hover:opacity-90"
-            >
+            <Button variant="default" size="sm" onClick={handleExport}>
               {labels.exportJson}
-            </button>
-            <label className="cursor-pointer rounded-md border border-(--border-strong) px-3 py-1.5 text-xs font-medium text-(--ink) hover:bg-(--surface-hover)">
+            </Button>
+            <label className={buttonVariants({ variant: 'outline', size: 'sm' })}>
               {labels.importJson}
               <input
                 type="file"
@@ -82,20 +70,16 @@ export default function BackupModal({
               />
             </label>
             {archivedLocalCount > 0 ? (
-              <button
-                type="button"
-                onClick={handlePrune}
-                className="cursor-pointer rounded-md border border-(--border) px-3 py-1.5 text-xs text-(--muted) hover:text-(--ink)"
-              >
+              <Button variant="ghost" size="sm" onClick={handlePrune}>
                 {labels.pruneArchived} ({archivedLocalCount})
-              </button>
+              </Button>
             ) : null}
           </div>
 
           {errorMsg ? (
             <p
               role="alert"
-              className="rounded-md border border-(--border-strong) p-3 text-xs text-(--ink)"
+              className="rounded-md border border-(--border-strong) bg-secondary p-3 text-xs text-foreground"
             >
               {errorMsg}
             </p>
@@ -104,7 +88,7 @@ export default function BackupModal({
           {statusMsg ? (
             <p
               role="status"
-              className="rounded-md border border-(--accent)/40 p-3 text-xs text-(--accent)"
+              className="rounded-md border border-(--brand)/35 bg-(--brand-soft) p-3 text-xs text-brand"
             >
               {statusMsg}
             </p>
@@ -122,7 +106,7 @@ export default function BackupModal({
             />
           ) : null}
         </div>
-      </div>
-    </ModalDialog>
+      </DialogContent>
+    </Dialog>
   );
 }

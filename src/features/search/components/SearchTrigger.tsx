@@ -1,5 +1,8 @@
 'use client';
 
+import { Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Kbd } from '@/components/ui/kbd';
 import type { Locale } from '@/config/locales';
 import { useLazyComponent } from '@/lib/utils/use-lazy-component';
 import { useSearchShortcut } from '../hooks/useSearchShortcut';
@@ -23,20 +26,23 @@ export function SearchTrigger({ locale, triggerLabel, shortcutLabel, labels }: S
     toggle,
   } = useLazyComponent(loadCommandPalette);
 
-  useSearchShortcut(toggle);
+  useSearchShortcut(toggle, () => void open());
 
   return (
     <>
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="default"
         onClick={() => void open()}
-        className="flex cursor-pointer items-center gap-2 rounded-md border border-(--border-strong) bg-transparent px-2.5 py-1 text-xs text-(--muted) transition-colors hover:bg-(--surface-hover) hover:text-(--ink)"
+        aria-label={triggerLabel}
+        className="h-8 justify-between border-border bg-card px-2.5 text-xs font-normal text-muted-foreground hover:border-(--border-strong) hover:bg-card hover:text-foreground sm:w-44 md:w-56"
       >
-        <span>{triggerLabel}</span>
-        <kbd className="hidden rounded border border-(--border) px-1 py-0.5 font-mono text-[0.62rem] sm:inline">
-          {shortcutLabel}
-        </kbd>
-      </button>
+        <span className="inline-flex items-center gap-2 truncate">
+          <Search className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="hidden truncate sm:inline">{triggerLabel}</span>
+        </span>
+        <Kbd className="hidden sm:inline-flex">{shortcutLabel}</Kbd>
+      </Button>
       {isOpen && PaletteComp ? (
         <PaletteComp locale={locale} labels={labels} onClose={close} />
       ) : null}

@@ -3,7 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import type { Locale } from '@/config/locales';
+import {
+  clearRecentSearches,
+  readRecentSearches,
+  saveRecentSearch,
+} from '@/lib/utils/search-history';
 import type { SearchIndexEntry } from '@/schemas/search-index.schema';
+import type { DifficultyLevel } from '@/types/content';
 import { searchEntries } from './useFuzzySearch';
 
 const VALID_TRACKS = new Set(['frontend', 'backend', 'devops']);
@@ -29,7 +35,8 @@ function isSearchIndexEntry(value: unknown): value is SearchIndexEntry {
     value.summary.length > 0 &&
     Array.isArray(value.tags) &&
     value.tags.every((tag) => typeof tag === 'string') &&
-    typeof value.hasTranslation === 'boolean'
+    typeof value.hasTranslation === 'boolean' &&
+    typeof value.hasDiagram === 'boolean'
   );
 }
 
@@ -44,6 +51,9 @@ function parseSearchIndexEntries(raw: unknown): SearchIndexEntry[] {
   return raw.entries.filter(isSearchIndexEntry);
 }
 
+export type SearchTrackFilter = 'all' | 'frontend' | 'backend' | 'devops';
+export type SearchLevelFilter = 'all' | DifficultyLevel;
+
 interface UseCommandPaletteOptions {
   locale: Locale;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -53,7 +63,13 @@ interface UseCommandPaletteOptions {
 export function useCommandPalette({ locale, inputRef, onClose }: UseCommandPaletteOptions) {
   const router = useRouter();
   const [query, setQuery] = useState('');
+  const [trackFilter, setTrackFilter] = useState<SearchTrackFilter>('all');
+  const [levelFilter, setLevelFilter] = useState<SearchLevelFilter>('all');
+  const [diagramsOnly, setDiagramsOnly] = useState(false);
   const [entries, setEntries] = useState<SearchIndexEntry[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() =>
+    typeof window !== 'undefined' ? readRecentSearches() : [],
+  );
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -73,20 +89,64 @@ export function useCommandPalette({ locale, inputRef, onClose }: UseCommandPalet
     };
   }, [inputRef, locale]);
 
-  const results = useMemo(() => searchEntries(entries, query), [entries, query]);
+  const results = useMemo(
+    () => searchEntries(entries, query, { track: trackFilter, level: levelFilter, diagramsOnly }),
+    [diagramsOnly, entries, levelFilter, query, trackFilter],
+  );
   const safeActiveIndex = Math.min(activeIndex, Math.max(0, results.length - 1));
+  const hasActiveFilters = trackFilter !== 'all' || levelFilter !== 'all' || diagramsOnly;
 
   const navigateTo = useCallback(
     (entry: SearchIndexEntry) => {
+      if (query.trim().length > 0) {
+        setRecentSearches(saveRecentSearch(query));
+      }
       onClose();
       router.push(`/${locale}/${entry.track}/${entry.category}/${entry.slug}`);
     },
-    [locale, onClose, router],
+    [locale, onClose, query, router],
+  );
+
+  const navigateToPath = useCallback(
+    (href: string) => {
+      onClose();
+      router.push(href);
+    },
+    [onClose, router],
   );
 
   const handleQueryChange = useCallback((nextQuery: string) => {
     setQuery(nextQuery);
     setActiveIndex(0);
+  }, []);
+
+  const handleTrackChange = useCallback((next: SearchTrackFilter) => {
+    setTrackFilter(next);
+    setActiveIndex(0);
+  }, []);
+
+  const handleLevelChange = useCallback((next: SearchLevelFilter) => {
+    setLevelFilter(next);
+    setActiveIndex(0);
+  }, []);
+
+  const toggleDiagramsOnly = useCallback(() => {
+    setDiagramsOnly((prev) => !prev);
+    setActiveIndex(0);
+  }, []);
+
+  const selectRecent = useCallback(
+    (value: string) => {
+      setQuery(value);
+      setActiveIndex(0);
+      inputRef.current?.focus();
+    },
+    [inputRef],
+  );
+
+  const clearRecents = useCallback(() => {
+    clearRecentSearches();
+    setRecentSearches([]);
   }, []);
 
   useEffect(() => {
@@ -111,10 +171,21 @@ export function useCommandPalette({ locale, inputRef, onClose }: UseCommandPalet
 
   return {
     query,
+    trackFilter,
+    levelFilter,
+    diagramsOnly,
+    hasActiveFilters,
+    recentSearches,
     results,
     safeActiveIndex,
     setActiveIndex,
     handleQueryChange,
+    handleTrackChange,
+    handleLevelChange,
+    toggleDiagramsOnly,
+    selectRecent,
+    clearRecents,
     navigateTo,
+    navigateToPath,
   };
 }

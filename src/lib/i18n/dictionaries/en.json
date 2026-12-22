@@ -4,12 +4,22 @@
     "frontend": "Frontend",
     "backend": "Backend",
     "devops": "DevOps",
-    "flashcards": "Flashcards"
+    "flashcards": "Flashcards",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menuLabel": "Navigation menu",
+    "githubRepo": "GitHub repository"
   },
   "hero": {
     "eyebrow": "Open-Source Interview Prep",
     "title": "Structured technical interview Q&A for engineers.",
-    "subtitle": "Git-first, statically generated study platform covering Frontend, Backend, and DevOps — English-first with Arabic and RTL support."
+    "subtitle": "Git-first, statically generated study platform covering Frontend, Backend, and DevOps — English-first with Arabic and RTL support.",
+    "startStudying": "Start studying",
+    "featuredTitle": "Interactive diagrams & deep dives",
+    "featuredSubtitle": "Explore flagship questions paired with step-by-step visual explanations.",
+    "statsQuestions": "questions",
+    "statsTracks": "tracks",
+    "statsBilingual": "EN / AR"
   },
   "tracks": {
     "heading": "Tracks",
@@ -21,6 +31,9 @@
     "devopsDesc": "Docker, Kubernetes, CI/CD, networking, Linux fundamentals, IaC, and observability.",
     "categoriesLabel": "categories",
     "questionsLabel": "questions",
+    "diagramsLabel": "diagrams",
+    "diagramSingular": "diagram",
+    "practiceFlashcards": "Practice in Flashcards",
     "comingSoon": "Coming in Phase 4",
     "browseTrack": "Browse track",
     "emptyCategory": "Curated questions for this category are scheduled for Phase 4."
@@ -31,15 +44,34 @@
     "senior": "Senior"
   },
   "filters": {
-    "allLevels": "All levels"
+    "allLevels": "All levels",
+    "unlearnedOnly": "Unlearned only",
+    "learnedBadge": "Learned",
+    "showingLabel": "Showing",
+    "searchPlaceholder": "Filter questions in this category...",
+    "searchAriaLabel": "Filter questions in this category",
+    "emptyFiltered": "No questions match the current filters.",
+    "resetFilters": "Reset filters",
+    "markLearnedAction": "Mark as learned",
+    "unmarkLearnedAction": "Mark as unlearned"
   },
   "search": {
     "trigger": "Search",
-    "shortcut": "Ctrl K",
+    "shortcut": "/",
     "placeholder": "Search questions, tags, tracks...",
     "empty": "No matching questions found.",
     "close": "Close search",
-    "resultsLabel": "Search results"
+    "resultsLabel": "Search results",
+    "allTracks": "All",
+    "allLevels": "All levels",
+    "diagramsOnly": "Diagrams",
+    "recentSearches": "Recent searches",
+    "clearRecent": "Clear",
+    "quickJumps": "Quick jumps",
+    "resultsCount": "results",
+    "navigateHint": "Navigate",
+    "openHint": "Open",
+    "closeHint": "Close"
   },
   "progress": {
     "markLearned": "Mark as learned",
@@ -88,6 +120,21 @@
   },
   "study": {
     "home": "Home",
+    "onThisPage": "On this page",
+    "minRead": "min read",
+    "questionLabel": "Question",
+    "ofLabel": "of",
+    "backToCategory": "Back to",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "copyMarkdown": "Copy Markdown",
+    "markdownCopied": "Markdown copied",
+    "markdownFailed": "Copy failed",
+    "moreActions": "More question actions",
+    "viewMarkdown": "View as Markdown",
+    "openInChatGpt": "Open in ChatGPT",
+    "openInClaude": "Open in Claude",
     "seniorInsight": "Senior Insight",
     "followUps": "Follow-up Questions",
     "references": "References",

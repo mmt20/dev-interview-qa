@@ -1,3 +1,4 @@
+import { buttonVariants } from '@/components/ui/button';
 import { GITHUB_CONFIG } from '@/config/github';
 
 interface FallbackBannerProps {
@@ -19,15 +20,18 @@ export function FallbackBanner({
   const folderUrl = GITHUB_CONFIG.folderUrl(contentRelativeDir);
 
   return (
-    <div role="status" className="mb-8 rounded-lg border border-(--accent)/40 bg-(--surface) p-4">
-      <p className="text-sm font-semibold text-(--ink)">{title}</p>
+    <div
+      role="status"
+      className="mb-8 rounded-lg border border-(--brand)/35 border-s-2 border-s-(--brand) bg-card p-4"
+    >
+      <p className="text-sm font-semibold text-foreground">{title}</p>
       <p className="mt-1 text-sm text-(--ink-secondary)">{body}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <a
           href={newArFileUrl}
           target="_blank"
           rel="noreferrer"
-          className="rounded-md bg-(--btn-active-bg) px-3 py-1.5 text-xs font-medium text-(--btn-active-ink) transition-opacity hover:opacity-90"
+          className={buttonVariants({ variant: 'default', size: 'sm' })}
         >
           {translateCta}
         </a>
@@ -35,7 +39,7 @@ export function FallbackBanner({
           href={folderUrl}
           target="_blank"
           rel="noreferrer"
-          className="rounded-md border border-(--border-strong) px-3 py-1.5 text-xs font-medium text-(--ink) transition-colors hover:bg-(--surface-hover)"
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
         >
           {folderCta}
         </a>
