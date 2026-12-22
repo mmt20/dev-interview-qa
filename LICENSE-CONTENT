@@ -1,0 +1,38 @@
+# Content License — Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Mostafa Mohamed and dev-interview-qa contributors.
+
+All **original project-authored content** under `content/` — including Q&A prose,
+English and Arabic explanations, translations, senior insights, follow-up questions,
+and original diagrams — is licensed under the **Creative Commons Attribution 4.0
+International License (CC BY 4.0)**.
+
+Canonical license text:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Human-readable summary:
+https://creativecommons.org/licenses/by/4.0/
+
+## You are free to:
+- **Share** — copy and redistribute the material in any medium or format for any
+  purpose, even commercially.
+- **Adapt** — remix, transform, and build upon the material for any purpose, even
+  commercially.
+
+## Under the following terms:
+- **Attribution** — You must give appropriate credit to `dev-interview-qa` and its
+  contributors, provide a link to the CC BY 4.0 license, and indicate if changes
+  were made. You may do so in any reasonable manner, but not in any way that
+  suggests endorsement.
+- **No additional restrictions** — You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+
+## Scope & Third-Party Exclusions
+- Original source code, build tooling, scripts, and UI components are licensed
+  separately under the **MIT License** (see `LICENSE`).
+- References listed in each question's `meta.json` credit primary sources used for
+  research and verification; **references never replace third-party licensing or
+  redistribution permission**.
+- Any third-party assets (if included) remain governed by their own compatible
+  upstream licenses and are tracked separately in `meta.json` (`thirdPartyAssets`)
+  and `docs/THIRD_PARTY_LICENSES.md`. They are NOT relicensed under CC BY 4.0.

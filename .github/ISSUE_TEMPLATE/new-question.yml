@@ -1,0 +1,38 @@
+name: New Interview Question
+description: Propose or submit a new Frontend, Backend, or DevOps interview Q&A
+labels: ['content', 'enhancement']
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - Frontend
+        - Backend
+        - DevOps
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Question Topic / Title
+      placeholder: e.g., B-Tree Indexing and Query Plans
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Difficulty Level
+      options:
+        - Junior
+        - Mid
+        - Senior
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Primary References (official docs, RFCs, specs)
+      placeholder: https://...
+    validations:
+      required: true

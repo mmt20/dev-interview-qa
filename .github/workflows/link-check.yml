@@ -1,0 +1,19 @@
+name: Link Check
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Placeholder external reference link audit
+        run: echo "External reference link audit activates once content/ references are populated (Phase 1+)."

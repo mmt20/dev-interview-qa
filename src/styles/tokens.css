@@ -1,0 +1,23 @@
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --ink: #1a241d;
+  --muted: #5a695f;
+  --border: #dfe5e0;
+  --accent: #1f7a4d;
+  --accent-soft: #e3f2e9;
+  --code-bg: #1e1e2e;
+  --code-ink: #cdd6f4;
+}
+
+:root[data-theme='dark'] {
+  --bg: #111312;
+  --surface: #181b19;
+  --ink: #eceee9;
+  --muted: #9aa79e;
+  --border: #2a312c;
+  --accent: #52c48c;
+  --accent-soft: #1a2e23;
+  --code-bg: #0f1117;
+  --code-ink: #dce3ec;
+}

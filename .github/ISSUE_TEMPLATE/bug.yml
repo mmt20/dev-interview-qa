@@ -1,0 +1,21 @@
+name: Bug Report
+description: Report a bug in the app, content validation, or build
+labels: ['bug']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Route / URL (if applicable)
+      placeholder: /en/frontend/javascript/closure

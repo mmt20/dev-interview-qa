@@ -1,0 +1,22 @@
+name: Translation Request / Submission
+description: Add or improve an Arabic (or future locale) translation
+labels: ['translation', 'i18n']
+body:
+  - type: input
+    id: question_id
+    attributes:
+      label: Question ID (from meta.json)
+      placeholder: e.g., be-db-btree-indexing
+    validations:
+      required: true
+  - type: input
+    id: locale
+    attributes:
+      label: Target Locale
+      value: ar
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

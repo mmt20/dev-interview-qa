@@ -1,0 +1,79 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { notFound } from 'next/navigation';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { LOCALES } from '@/config/locales';
+import { SITE_CONFIG } from '@/config/site';
+import { getDirection, isLocale } from '@/lib/i18n';
+import '@/styles/globals.css';
+
+const geist = Geist({
+  subsets: ['latin'],
+  variable: '--font-geist',
+  display: 'swap',
+});
+
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+  display: 'swap',
+});
+
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-ibm-plex-arabic',
+  display: 'swap',
+});
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.baseUrl),
+  title: {
+    default: SITE_CONFIG.title,
+    template: `%s | ${SITE_CONFIG.name}`,
+  },
+  description: SITE_CONFIG.description,
+};
+
+interface LocaleLayoutProps {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}
+
+export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
+  const { locale } = await params;
+
+  if (!isLocale(locale)) {
+    notFound();
+  }
+
+  const dir = getDirection(locale);
+
+  return (
+    <html
+      lang={locale}
+      dir={dir}
+      className={`${geist.variable} ${geistMono.variable} ${ibmPlexArabic.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Synchronous same-origin script (script-src 'self'): zero inline script, zero theme flash */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/scripts/theme-init.js" />
+      </head>
+      <body className="flex min-h-screen flex-col">
+        <SiteHeader locale={locale} />
+        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">{children}</main>
+        <SiteFooter locale={locale} />
+      </body>
+    </html>
+  );
+}

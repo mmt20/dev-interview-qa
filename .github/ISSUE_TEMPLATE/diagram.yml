@@ -1,0 +1,27 @@
+name: Diagram Request / Improvement
+description: Propose a new interactive diagram, sanitized SVG, or Mermaid diagram
+labels: ['diagram', 'enhancement']
+body:
+  - type: input
+    id: question_id
+    attributes:
+      label: Question ID (from meta.json)
+      placeholder: e.g., do-k8s-pod-lifecycle
+    validations:
+      required: true
+  - type: dropdown
+    id: pipeline
+    attributes:
+      label: Diagram Pipeline
+      options:
+        - Declarative interactive (.diagram.json)
+        - Custom sanitized SVG (.svg)
+        - Mermaid (.mmd)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Concept & Step-by-Step Flow
+    validations:
+      required: true

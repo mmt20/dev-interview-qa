@@ -1,0 +1,41 @@
+{
+  "brand": "dev-interview-qa",
+  "hero": {
+    "eyebrow": "Open-Source Interview Prep",
+    "title": "Structured technical interview Q&A for engineers.",
+    "subtitle": "Git-first, statically generated study platform covering Frontend, Backend, and DevOps — English-first with Arabic and RTL support."
+  },
+  "tracks": {
+    "heading": "Tracks",
+    "frontend": "Frontend",
+    "frontendDesc": "JavaScript, React, Next.js, TypeScript, CSS, Accessibility, Performance, and Web Security.",
+    "backend": "Backend",
+    "backendDesc": "HTTP & API design, databases, caching, authentication, messaging, and reliability.",
+    "devops": "DevOps",
+    "devopsDesc": "Docker, Kubernetes, CI/CD, networking, Linux fundamentals, IaC, and observability."
+  },
+  "about": {
+    "heading": "About & Build Provenance",
+    "description": "Every push generates independent build metadata without modifying package.json or committing generated files. Official releases use annotated SemVer Git tags and git-cliff changelogs.",
+    "versionEndpoint": "Version JSON"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you requested does not exist.",
+    "backHome": "Back to home"
+  },
+  "footer": {
+    "codeLicense": "Code: MIT",
+    "contentLicense": "Content: CC BY 4.0",
+    "buildLabel": "build"
+  },
+  "theme": {
+    "toggleLabel": "Toggle color theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "localeSwitcher": {
+    "label": "Switch language",
+    "target": "العربية"
+  }
+}

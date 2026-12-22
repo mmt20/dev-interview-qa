@@ -1,0 +1,11 @@
+.next/
+.build/
+node_modules/
+pnpm-lock.yaml
+CHANGELOG.md
+public/search/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+content/**/diagrams/*.svg

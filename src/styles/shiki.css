@@ -1,0 +1,9 @@
+/* Build-time dual-theme Shiki overrides activated in Phase 2 */
+pre[data-theme] {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background-color: var(--code-bg);
+  color: var(--code-ink);
+  direction: ltr;
+  text-align: left;
+}

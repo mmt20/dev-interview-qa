@@ -1,0 +1,56 @@
+:root {
+  --diagram-bg: var(--surface);
+  --diagram-surface: var(--bg);
+  --diagram-border: var(--border);
+  --diagram-ink: var(--ink);
+  --diagram-muted: var(--muted);
+  --diagram-accent: var(--accent);
+  --diagram-c1: #4a6fa5;
+  --diagram-c2: #4f8f6a;
+  --diagram-c3: #b58a3c;
+  --diagram-c4: #a65d6a;
+}
+
+.diagram-node {
+  fill: var(--diagram-surface);
+  stroke: var(--diagram-border);
+  stroke-width: 1.4;
+}
+
+.diagram-arrow {
+  fill: none;
+  stroke: var(--diagram-muted);
+  stroke-width: 1.5;
+}
+
+.diagram-label {
+  fill: var(--diagram-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.diagram-muted {
+  fill: var(--diagram-muted);
+  font-size: 11px;
+}
+
+.diagram-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.tone-c1 {
+  stroke: var(--diagram-c1);
+}
+
+.tone-c2 {
+  stroke: var(--diagram-c2);
+}
+
+.tone-c3 {
+  stroke: var(--diagram-c3);
+}
+
+.tone-c4 {
+  stroke: var(--diagram-c4);
+}
