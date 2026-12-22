@@ -171,7 +171,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 {totalCategories > 0 && catIndex > 0 ? (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span>
+                    <span dir="ltr">
                       {String(catIndex).padStart(2, '0')}/{String(totalCategories).padStart(2, '0')}
                     </span>
                   </>
@@ -205,7 +205,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               <dl className="grid grid-cols-3 gap-px border-b border-border bg-border font-mono">
                 <div className="bg-card px-4 py-3.5">
                   <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                    {dict.tracks.questionsLabel}
+                    {dict.tracks.statsQuestionsHeading}
                   </dt>
                   <dd className="mt-1 text-xl font-semibold text-foreground">
                     {data.questions.length}
@@ -214,7 +214,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 {diagramCount > 0 ? (
                   <div className="bg-card px-4 py-3.5">
                     <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                      {dict.tracks.diagramsLabel}
+                      {dict.tracks.statsDiagramsHeading}
                     </dt>
                     <dd className="mt-1 text-xl font-semibold text-brand">{diagramCount}</dd>
                   </div>
@@ -230,9 +230,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 )}
                 <div className="bg-card px-4 py-3.5">
                   <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                    J / M / S
+                    {dict.tracks.statsLevelsHeading}
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold text-foreground sm:text-base">
+                  <dd
+                    dir="ltr"
+                    title={`${dict.levels.junior}: ${levels.junior} · ${dict.levels.mid}: ${levels.mid} · ${dict.levels.senior}: ${levels.senior}`}
+                    className="mt-1 text-sm font-semibold text-foreground sm:text-base"
+                  >
                     {levels.junior} · {levels.mid} · {levels.senior}
                   </dd>
                 </div>

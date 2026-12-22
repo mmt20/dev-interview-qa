@@ -25,9 +25,11 @@ interface TrackCategoryGridProps {
   comingSoonLabel: string;
   diagramsLabel: string;
   diagramSingularLabel: string;
+  levelShortLabels?: { junior: string; mid: string; senior: string };
 }
 
 const EMPTY_LEARNED: Record<string, boolean> = {};
+const DEFAULT_LEVEL_SHORT = { junior: 'J', mid: 'M', senior: 'S' };
 
 export function TrackCategoryGrid({
   items,
@@ -45,6 +47,7 @@ export function TrackCategoryGrid({
   comingSoonLabel,
   diagramsLabel,
   diagramSingularLabel,
+  levelShortLabels = DEFAULT_LEVEL_SHORT,
 }: TrackCategoryGridProps) {
   const {
     query,
@@ -180,12 +183,8 @@ export function TrackCategoryGrid({
                       />
                     </div>
                     {cat.previewTitles.length > 0 ? (
-                      <p
-                        lang={cat.contentLocale}
-                        dir={cat.contentDir}
-                        className="line-clamp-2 text-xs leading-relaxed text-muted-foreground"
-                      >
-                        {cat.previewTitles.join(' · ')}
+                      <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                        <bdi lang={cat.contentLocale}>{cat.previewTitles.join(' · ')}</bdi>
                       </p>
                     ) : null}
                   </div>
@@ -196,9 +195,12 @@ export function TrackCategoryGrid({
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between font-mono text-[0.68rem] text-muted-foreground">
                         <span>
-                          {done} / {cat.questionCount} {completedLabel}
+                          <span dir="ltr">
+                            {done} / {cat.questionCount}
+                          </span>{' '}
+                          {completedLabel}
                         </span>
-                        <span>{pct}%</span>
+                        <span dir="ltr">{pct}%</span>
                       </div>
                       <Progress
                         value={pct}
@@ -214,7 +216,8 @@ export function TrackCategoryGrid({
                     </span>
                     {cat.questionCount > 0 ? (
                       <span>
-                        J:{cat.levels.junior} · M:{cat.levels.mid} · S:{cat.levels.senior}
+                        {levelShortLabels.junior}:{cat.levels.junior} · {levelShortLabels.mid}:
+                        {cat.levels.mid} · {levelShortLabels.senior}:{cat.levels.senior}
                       </span>
                     ) : null}
                   </div>

@@ -6,6 +6,7 @@ import type { Locale } from '@/config/locales';
 
 interface HeaderNavLinksProps {
   locale: Locale;
+  ariaLabel?: string;
   labels: {
     frontend: string;
     backend: string;
@@ -14,7 +15,12 @@ interface HeaderNavLinksProps {
   currentPathname?: string;
 }
 
-export function HeaderNavLinks({ locale, labels, currentPathname }: HeaderNavLinksProps) {
+export function HeaderNavLinks({
+  locale,
+  ariaLabel = 'Primary',
+  labels,
+  currentPathname,
+}: HeaderNavLinksProps) {
   const routerPathname = usePathname() ?? '';
   const pathname = currentPathname ?? routerPathname;
 
@@ -25,7 +31,7 @@ export function HeaderNavLinks({ locale, labels, currentPathname }: HeaderNavLin
   ];
 
   return (
-    <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+    <nav className="hidden items-center gap-1 md:flex" aria-label={ariaLabel}>
       {links.map(({ href, label }) => {
         const isActive = pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -33,7 +39,7 @@ export function HeaderNavLinks({ locale, labels, currentPathname }: HeaderNavLin
             key={href}
             href={href}
             aria-current={isActive ? 'page' : undefined}
-            className={`rounded-md px-2.5 py-1.5 text-xs transition-colors ${
+            className={`rounded-md px-2 py-1.5 text-xs transition-colors lg:px-2.5 ${
               isActive
                 ? 'bg-secondary font-medium text-foreground'
                 : 'font-normal text-muted-foreground hover:bg-secondary/60 hover:text-foreground'

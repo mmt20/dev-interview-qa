@@ -160,7 +160,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
             <dl className="grid grid-cols-2 gap-px border-b border-border bg-border font-mono">
               <div className="bg-card px-4 py-3.5">
                 <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                  {dict.tracks.questionsLabel}
+                  {dict.tracks.statsQuestionsHeading}
                 </dt>
                 <dd className="mt-1 text-xl font-semibold text-foreground">
                   {track.questionCount}
@@ -168,7 +168,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
               </div>
               <div className="bg-card px-4 py-3.5">
                 <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                  {dict.tracks.categoriesLabel}
+                  {dict.tracks.statsCategoriesHeading}
                 </dt>
                 <dd className="mt-1 text-xl font-semibold text-foreground">
                   {track.categoryCount}
@@ -176,15 +176,19 @@ export default async function TrackPage({ params }: TrackPageProps) {
               </div>
               <div className="bg-card px-4 py-3.5">
                 <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                  {dict.tracks.diagramsLabel}
+                  {dict.tracks.statsDiagramsHeading}
                 </dt>
                 <dd className="mt-1 text-xl font-semibold text-brand">{trackDiagramCount}</dd>
               </div>
               <div className="bg-card px-4 py-3.5">
                 <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                  J / M / S
+                  {dict.tracks.statsLevelsHeading}
                 </dt>
-                <dd className="mt-1 text-sm font-semibold text-foreground sm:text-base">
+                <dd
+                  dir="ltr"
+                  title={`${dict.levels.junior}: ${juniorCount} · ${dict.levels.mid}: ${midCount} · ${dict.levels.senior}: ${seniorCount}`}
+                  className="mt-1 text-sm font-semibold text-foreground sm:text-base"
+                >
                   {juniorCount} · {midCount} · {seniorCount}
                 </dd>
               </div>
@@ -217,6 +221,11 @@ export default async function TrackPage({ params }: TrackPageProps) {
         comingSoonLabel={dict.tracks.comingSoon}
         diagramsLabel={dict.tracks.diagramsLabel}
         diagramSingularLabel={dict.tracks.diagramSingular}
+        levelShortLabels={{
+          junior: dict.tracks.levelJuniorShort,
+          mid: dict.tracks.levelMidShort,
+          senior: dict.tracks.levelSeniorShort,
+        }}
       />
     </div>
   );

@@ -195,15 +195,38 @@ export function CategoryQuestionList({
                   href={`/${locale}/${q.track}/${q.category}/${q.slug}`}
                   className="group min-w-0 flex-1"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
                     <h2
-                      className={`text-[0.98rem] font-semibold tracking-tight transition-colors group-hover:text-brand ${
+                      className={`min-w-0 flex-1 text-[0.98rem] font-semibold tracking-tight transition-colors group-hover:text-brand ${
                         isLearned ? 'text-muted-foreground' : 'text-foreground'
                       }`}
                     >
-                      {q.title}
+                      <bdi lang={q.contentLocale}>{q.title}</bdi>
                     </h2>
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                      <LevelBadge level={q.level} label={levelLabels[q.level]} />
+                      <ArrowRight
+                        className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-brand group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
+                    <bdi lang={q.contentLocale}>{q.summary}</bdi>
+                  </p>
+                  {q.readMinutes ||
+                  q.hasDiagram ||
+                  q.showUntranslatedBadge ||
+                  displayTags.length > 0 ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {q.readMinutes ? (
+                        <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-muted-foreground">
+                          <Clock className="size-3" aria-hidden="true" />
+                          <span>
+                            {q.readMinutes} {minReadLabel}
+                          </span>
+                        </span>
+                      ) : null}
                       {q.hasDiagram ? (
                         <Badge variant="brand" className="text-[0.64rem]">
                           {diagramBadge}
@@ -213,30 +236,6 @@ export function CategoryQuestionList({
                         <Badge variant="outline" className="text-[0.64rem]">
                           {untranslatedBadge}
                         </Badge>
-                      ) : null}
-                      <LevelBadge level={q.level} label={levelLabels[q.level]} />
-                      <ArrowRight
-                        className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:text-brand group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-                  <p
-                    lang={q.contentLocale}
-                    dir={q.contentDir}
-                    className="mt-1.5 line-clamp-2 text-sm text-muted-foreground"
-                  >
-                    {q.summary}
-                  </p>
-                  {q.readMinutes || displayTags.length > 0 ? (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                      {q.readMinutes ? (
-                        <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-muted-foreground">
-                          <Clock className="size-3" aria-hidden="true" />
-                          <span>
-                            {q.readMinutes} {minReadLabel}
-                          </span>
-                        </span>
                       ) : null}
                       {displayTags.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5">

@@ -55,7 +55,7 @@ export function TrackTopicsSidebar({
         >
           {trackTitle}
         </Link>
-        <span className="shrink-0 font-mono text-[0.68rem] text-muted-foreground">
+        <span dir="ltr" className="shrink-0 font-mono text-[0.68rem] text-muted-foreground">
           {learnedTotal}/{questionTotal}
         </span>
       </div>
@@ -90,7 +90,7 @@ export function TrackTopicsSidebar({
                         <span className="sr-only"> ({completedLabel})</span>
                       </>
                     ) : null}
-                    <span className="font-mono text-[0.65rem] text-muted-foreground">
+                    <span dir="ltr" className="font-mono text-[0.65rem] text-muted-foreground">
                       {done}/{item.questionCount}
                     </span>
                   </span>

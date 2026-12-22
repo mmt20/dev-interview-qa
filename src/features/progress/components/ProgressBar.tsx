@@ -23,9 +23,14 @@ export function ProgressBar({ questionIds, completedLabel }: ProgressBarProps) {
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 font-mono text-[0.7rem] text-muted-foreground">
         <span>
-          {done} / {total} {completedLabel}
+          <span dir="ltr">
+            {done} / {total}
+          </span>{' '}
+          {completedLabel}
         </span>
-        <span className="text-foreground">{pct}%</span>
+        <span dir="ltr" className="text-foreground">
+          {pct}%
+        </span>
       </div>
       <Progress value={pct} aria-label={`${done} of ${total} ${completedLabel}`} />
     </div>

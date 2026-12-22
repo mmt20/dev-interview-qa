@@ -90,7 +90,7 @@ export function HeaderProgressChip({
         >
           ·
         </span>
-        <span>
+        <span dir="ltr">
           <span className="font-medium text-foreground">{completedCount}</span>
           <span className="opacity-60">/{total}</span>
         </span>

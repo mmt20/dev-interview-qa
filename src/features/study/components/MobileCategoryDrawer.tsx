@@ -56,7 +56,7 @@ export function MobileCategoryDrawer({
           <PanelLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="truncate font-medium text-foreground">{categoryTitle}</span>
         </span>
-        <span className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
+        <span dir="ltr" className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
           {questionIndex}/{items.length}
         </span>
       </Button>

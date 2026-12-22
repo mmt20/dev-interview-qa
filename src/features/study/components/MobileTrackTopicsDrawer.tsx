@@ -51,7 +51,7 @@ export function MobileTrackTopicsDrawer({
           <PanelLeft className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className="truncate font-medium text-foreground">{currentCategoryTitle}</span>
         </span>
-        <span className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
+        <span dir="ltr" className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
           {currentIndex}/{items.length}
         </span>
       </Button>

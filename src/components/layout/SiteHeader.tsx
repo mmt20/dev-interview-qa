@@ -27,9 +27,9 @@ export function SiteHeader({
   const dict = getDictionary(locale);
 
   return (
-    <header className="sticky top-0 z-20 h-16 border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex h-full items-center gap-4">
+    <header className="sticky top-0 z-20 h-16 border-b border-border bg-background/85 leading-normal backdrop-blur-md">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-5 lg:gap-3 lg:px-8">
+        <div className="flex h-full min-w-0 items-center gap-2 lg:gap-4">
           <Link
             href={`/${locale}`}
             aria-label={dict.brand}
@@ -40,6 +40,7 @@ export function SiteHeader({
           <span className="hidden h-4 w-px bg-border md:block" aria-hidden="true" />
           <HeaderNavLinks
             locale={locale}
+            ariaLabel={dict.nav.primaryNav}
             labels={{
               frontend: dict.nav.frontend,
               backend: dict.nav.backend,

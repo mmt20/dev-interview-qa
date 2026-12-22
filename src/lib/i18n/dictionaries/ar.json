@@ -8,6 +8,7 @@
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
     "menuLabel": "قائمة التنقل",
+    "primaryNav": "التنقل الرئيسي",
     "githubRepo": "مستودع GitHub"
   },
   "hero": {
@@ -54,6 +55,13 @@
     "questionsLabel": "سؤال",
     "diagramsLabel": "مخططات",
     "diagramSingular": "مخطط",
+    "statsQuestionsHeading": "الأسئلة",
+    "statsCategoriesHeading": "الأقسام",
+    "statsDiagramsHeading": "المخططات",
+    "statsLevelsHeading": "المستويات",
+    "levelJuniorShort": "مبتدئ",
+    "levelMidShort": "متوسط",
+    "levelSeniorShort": "متقدم",
     "estReadLabel": "الوقت التقريبي",
     "minShort": "د",
     "trackTopics": "مواضيع المسار",

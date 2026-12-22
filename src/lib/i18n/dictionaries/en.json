@@ -8,6 +8,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "menuLabel": "Navigation menu",
+    "primaryNav": "Primary",
     "githubRepo": "GitHub repository"
   },
   "hero": {
@@ -54,6 +55,13 @@
     "questionsLabel": "questions",
     "diagramsLabel": "diagrams",
     "diagramSingular": "diagram",
+    "statsQuestionsHeading": "Questions",
+    "statsCategoriesHeading": "Categories",
+    "statsDiagramsHeading": "Diagrams",
+    "statsLevelsHeading": "J / M / S",
+    "levelJuniorShort": "J",
+    "levelMidShort": "M",
+    "levelSeniorShort": "S",
     "estReadLabel": "est. time",
     "minShort": "min",
     "trackTopics": "Track topics",

@@ -35,13 +35,15 @@ export function SearchTrigger({ locale, triggerLabel, shortcutLabel, labels }: S
         size="default"
         onClick={() => void open()}
         aria-label={triggerLabel}
-        className="h-8 justify-between rounded-lg border-border bg-card px-2.5 text-xs font-normal text-muted-foreground hover:border-(--border-strong) hover:bg-card hover:text-foreground sm:w-44 xl:w-52"
+        className="h-8 justify-between rounded-lg border-border bg-card px-2.5 text-xs font-normal text-muted-foreground hover:border-(--border-strong) hover:bg-card hover:text-foreground sm:w-28 lg:w-44 xl:w-52"
       >
         <span className="inline-flex items-center gap-2 truncate">
           <Search className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden truncate sm:inline">{triggerLabel}</span>
         </span>
-        <Kbd className="hidden sm:inline-flex">{shortcutLabel}</Kbd>
+        <Kbd dir="ltr" className="hidden sm:inline-flex">
+          {shortcutLabel}
+        </Kbd>
       </Button>
       {isOpen && PaletteComp ? (
         <PaletteComp locale={locale} labels={labels} onClose={close} />

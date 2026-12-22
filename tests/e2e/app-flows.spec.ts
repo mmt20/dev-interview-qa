@@ -535,10 +535,68 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await mobileCtx.close();
   });
 
+  test('Arabic RTL header aligns cleanly with no clipping at desktop and tablet viewports', async ({
+    browser,
+  }) => {
+    for (const vp of [
+      { width: 1280, height: 800 },
+      { width: 768, height: 800 },
+    ]) {
+      const ctx = await browser.newContext({ viewport: vp });
+      const page = await ctx.newPage();
+      await page.goto('/ar', { waitUntil: 'networkidle' });
+
+      await expect(page.locator('header nav[aria-label="التنقل الرئيسي"]')).toBeVisible();
+      await expect(page.locator('header a[href="/ar/flashcards"] span[dir="ltr"]')).toHaveText(
+        /^\d+\/\d+$/,
+      );
+
+      const headerScrollWidth = await page.evaluate(
+        () => document.querySelector('header')?.scrollWidth ?? 0,
+      );
+      expect(headerScrollWidth, `header overflow at ${vp.width}`).toBeLessThanOrEqual(vp.width + 1);
+
+      const themeBox = await page.locator('header [role="group"]').boundingBox();
+      expect(themeBox).not.toBeNull();
+      expect(themeBox!.x, `ThemeToggle clipped at ${vp.width}`).toBeGreaterThanOrEqual(0);
+      await ctx.close();
+    }
+  });
+
+  test('Arabic category page renders localized snapshot labels, LTR numeric fractions, and clean badges', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/ar/devops/cicd-releases', { waitUntil: 'networkidle' });
+
+    const main = page.locator('main');
+    const dl = main.locator('dl');
+    await expect(dl.getByText('الأسئلة')).toBeVisible();
+    await expect(dl.getByText('المخططات')).toBeVisible();
+    await expect(dl.getByText('المستويات')).toBeVisible();
+    await expect(dl.getByText('J / M / S')).toHaveCount(0);
+    await expect(main.locator('span[dir="ltr"]').filter({ hasText: /^0 \/ 3$/ })).toBeVisible();
+
+    const firstRow = main.locator('li.question-list-item').first();
+    await expect(firstRow.getByText('مخطط', { exact: true })).toBeVisible();
+    await expect(firstRow.getByText('EN', { exact: true })).toBeVisible();
+    await expect(firstRow.getByText('متوسط', { exact: true })).toBeVisible();
+
+    const dlFont = await dl.evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(dlFont).toContain('IBM Plex Sans Arabic');
+    const dtTracking = await dl
+      .locator('dt')
+      .first()
+      .evaluate((el) => getComputedStyle(el).letterSpacing);
+    expect(['normal', '0px']).toContain(dtTracking);
+  });
+
   test('has zero horizontal overflow at desktop and mobile viewports', async ({ browser }) => {
+    test.setTimeout(90_000);
     for (const vp of [
       { width: 1280, height: 800 },
       { width: 1024, height: 768 },
+      { width: 768, height: 800 },
       { width: 390, height: 844 },
     ]) {
       const ctx = await browser.newContext({ viewport: vp });
@@ -550,6 +608,7 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
         '/en/frontend/javascript',
         '/en/frontend/testing',
         '/en/backend/http-api-design',
+        '/ar/devops/cicd-releases',
         '/en/frontend/javascript/event-loop',
         '/ar/frontend/javascript/closure',
         '/en/flashcards',

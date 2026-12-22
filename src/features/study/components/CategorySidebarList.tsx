@@ -58,7 +58,7 @@ export function CategorySidebarList({
         >
           {categoryTitle}
         </Link>
-        <span className="shrink-0 font-mono text-[0.68rem] text-muted-foreground">
+        <span dir="ltr" className="shrink-0 font-mono text-[0.68rem] text-muted-foreground">
           {learnedCount}/{items.length}
         </span>
       </div>

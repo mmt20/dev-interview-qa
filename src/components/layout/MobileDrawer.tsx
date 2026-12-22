@@ -39,7 +39,7 @@ export function MobileDrawer({ locale, brand, labels, progressSlot }: MobileDraw
   ];
 
   return (
-    <div className="md:hidden">
+    <div className="flex items-center md:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={
