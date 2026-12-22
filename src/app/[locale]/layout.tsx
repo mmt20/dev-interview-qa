@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import Script from 'next/script';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LOCALES } from '@/config/locales';
@@ -64,12 +65,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       className={`${geist.variable} ${geistMono.variable} ${ibmPlexArabic.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        {/* Synchronous same-origin script (script-src 'self'): zero inline script, zero theme flash */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/scripts/theme-init.js" />
-      </head>
       <body className="flex min-h-screen flex-col">
+        {/* Same-origin beforeInteractive script (script-src 'self'): hoisted to <head> by Next.js, zero inline script, zero theme flash */}
+        <Script src="/scripts/theme-init.js" strategy="beforeInteractive" />
         <SiteHeader locale={locale} />
         <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">{children}</main>
         <SiteFooter locale={locale} />

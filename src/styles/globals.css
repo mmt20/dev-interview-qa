@@ -14,16 +14,50 @@
     min-height: 100vh;
     background-color: var(--bg);
     color: var(--ink);
-    font-family: var(--font-geist), system-ui, sans-serif;
-    line-height: 1.65;
+    font-family:
+      var(--font-geist),
+      -apple-system,
+      'Segoe UI',
+      system-ui,
+      sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
   }
 
   html[dir='rtl'] body {
     font-family: var(--font-ibm-plex-arabic), var(--font-geist), system-ui, sans-serif;
+    line-height: 2;
   }
 
   code,
   pre {
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .theme-label-when-light {
+    display: none;
+  }
+
+  html[data-theme='light'] .theme-label-when-dark {
+    display: none;
+  }
+
+  html[data-theme='light'] .theme-label-when-light {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

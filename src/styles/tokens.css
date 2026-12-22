@@ -1,23 +1,39 @@
-:root {
-  --bg: #f7f6f2;
-  --surface: #ffffff;
-  --ink: #1a241d;
-  --muted: #5a695f;
-  --border: #dfe5e0;
-  --accent: #1f7a4d;
-  --accent-soft: #e3f2e9;
-  --code-bg: #1e1e2e;
-  --code-ink: #cdd6f4;
+/* Default dark palette aligned with Frontend Interview Q&A.html (Geist minimalist) */
+:root,
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-hover: #111111;
+  --ink: #ededed;
+  --ink-secondary: #d4d4d4;
+  --muted: #a1a1a1;
+  --muted-subtle: #707070;
+  --border: #262626;
+  --border-subtle: #1f1f1f;
+  --border-strong: #333333;
+  --accent: #3291ff;
+  --accent-soft: rgba(50, 145, 255, 0.12);
+  --btn-active-bg: #ededed;
+  --btn-active-ink: #000000;
+  --code-bg: #0a0a0a;
+  --code-ink: #d4d4d4;
 }
 
-:root[data-theme='dark'] {
-  --bg: #111312;
-  --surface: #181b19;
-  --ink: #eceee9;
-  --muted: #9aa79e;
-  --border: #2a312c;
-  --accent: #52c48c;
-  --accent-soft: #1a2e23;
-  --code-bg: #0f1117;
-  --code-ink: #dce3ec;
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-hover: #f2f2f2;
+  --ink: #111111;
+  --ink-secondary: #333333;
+  --muted: #666666;
+  --muted-subtle: #888888;
+  --border: #eaeaea;
+  --border-subtle: #efefef;
+  --border-strong: #d4d4d4;
+  --accent: #0070f3;
+  --accent-soft: rgba(0, 112, 243, 0.08);
+  --btn-active-bg: #111111;
+  --btn-active-ink: #ffffff;
+  --code-bg: #fafafa;
+  --code-ink: #111111;
 }

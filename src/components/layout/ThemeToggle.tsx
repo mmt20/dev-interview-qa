@@ -1,7 +1,5 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-
 type Theme = 'light' | 'dark';
 
 interface ThemeToggleProps {
@@ -10,28 +8,9 @@ interface ThemeToggleProps {
   darkLabel: string;
 }
 
-function subscribe(callback: () => void): () => void {
-  const observer = new MutationObserver(callback);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  });
-  return () => observer.disconnect();
-}
-
-function getSnapshot(): Theme {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-}
-
-function getServerSnapshot(): Theme {
-  return 'light';
-}
-
 export function ThemeToggle({ label, lightLabel, darkLabel }: ThemeToggleProps) {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
   function handleToggle() {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
     try {
       window.localStorage.setItem('theme', next);
@@ -45,9 +24,10 @@ export function ThemeToggle({ label, lightLabel, darkLabel }: ThemeToggleProps) 
       type="button"
       onClick={handleToggle}
       aria-label={label}
-      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+      className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-transparent px-3 py-1.5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-hover)]"
     >
-      {theme === 'dark' ? lightLabel : darkLabel}
+      <span className="theme-label-when-dark">{lightLabel}</span>
+      <span className="theme-label-when-light">{darkLabel}</span>
     </button>
   );
 }

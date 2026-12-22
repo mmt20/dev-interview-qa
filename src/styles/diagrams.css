@@ -1,42 +1,51 @@
 :root {
-  --diagram-bg: var(--surface);
-  --diagram-surface: var(--bg);
-  --diagram-border: var(--border);
-  --diagram-ink: var(--ink);
+  --diagram-bg: var(--bg);
+  --diagram-surface: var(--surface);
+  --diagram-border: #777777;
+  --diagram-ink: #c4c4c4;
   --diagram-muted: var(--muted);
   --diagram-accent: var(--accent);
-  --diagram-c1: #4a6fa5;
-  --diagram-c2: #4f8f6a;
-  --diagram-c3: #b58a3c;
-  --diagram-c4: #a65d6a;
+  --diagram-c1: #777777;
+  --diagram-c2: #777777;
+  --diagram-c3: #777777;
+  --diagram-c4: #777777;
+}
+
+:root[data-theme='light'] {
+  --diagram-border: #8f8f8f;
+  --diagram-ink: #333333;
+  --diagram-c1: #8f8f8f;
+  --diagram-c2: #8f8f8f;
+  --diagram-c3: #8f8f8f;
+  --diagram-c4: #8f8f8f;
 }
 
 .diagram-node {
-  fill: var(--diagram-surface);
+  fill: none;
   stroke: var(--diagram-border);
-  stroke-width: 1.4;
+  stroke-width: 1;
 }
 
 .diagram-arrow {
   fill: none;
-  stroke: var(--diagram-muted);
-  stroke-width: 1.5;
+  stroke: var(--diagram-border);
+  stroke-width: 1;
 }
 
 .diagram-label {
   fill: var(--diagram-ink);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 9.5px;
+  font-weight: 400;
 }
 
 .diagram-muted {
   fill: var(--diagram-muted);
-  font-size: 11px;
+  font-size: 8.5px;
 }
 
 .diagram-mono {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
+  font-size: 9.5px;
 }
 
 .tone-c1 {
@@ -53,4 +62,10 @@
 
 .tone-c4 {
   stroke: var(--diagram-c4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram-dot {
+    display: none !important;
+  }
 }

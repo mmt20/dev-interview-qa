@@ -9,25 +9,48 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ locale }: SiteHeaderProps) {
   const dict = getDictionary(locale);
-  const nextLocale: Locale = locale === 'en' ? 'ar' : 'en';
 
   return (
-    <header className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
+    <header className="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg)]/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
         <Link
           href={`/${locale}`}
-          className="text-base font-semibold tracking-tight text-[var(--ink)]"
+          className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-[-0.02em] text-[var(--ink)]"
         >
-          {dict.brand}
+          <span>{dict.brand}</span>
+          <span className="rounded-full border border-[var(--border)] px-2 py-0.5 font-mono text-[0.65rem] font-medium text-[var(--muted)]">
+            Q&amp;A
+          </span>
         </Link>
-        <nav className="flex items-center gap-3" aria-label="Primary">
-          <Link
-            href={`/${nextLocale}`}
+        <nav className="flex items-center gap-2" aria-label="Primary">
+          <div
+            className="flex overflow-hidden rounded-md border border-[var(--border-strong)]"
+            role="group"
             aria-label={dict.localeSwitcher.label}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
           >
-            {dict.localeSwitcher.target}
-          </Link>
+            <Link
+              href="/en"
+              aria-current={locale === 'en' ? 'page' : undefined}
+              className={`px-2.5 py-1 font-mono text-[0.72rem] font-medium transition-colors ${
+                locale === 'en'
+                  ? 'bg-[var(--btn-active-bg)] text-[var(--btn-active-ink)]'
+                  : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
+              }`}
+            >
+              EN
+            </Link>
+            <Link
+              href="/ar"
+              aria-current={locale === 'ar' ? 'page' : undefined}
+              className={`px-2.5 py-1 font-mono text-[0.72rem] font-medium transition-colors ${
+                locale === 'ar'
+                  ? 'bg-[var(--btn-active-bg)] text-[var(--btn-active-ink)]'
+                  : 'text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
+              }`}
+            >
+              AR
+            </Link>
+          </div>
           <ThemeToggle
             label={dict.theme.toggleLabel}
             lightLabel={dict.theme.light}
