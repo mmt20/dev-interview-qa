@@ -86,16 +86,24 @@ describe('classifyRouteForCsp', () => {
 });
 
 describe('buildCspHeader', () => {
-  it('omits unsafe-inline and unsafe-eval in production script-src', () => {
+  it('omits unsafe-inline and unsafe-eval in production script-src and keeps style-src-elem strict', () => {
     const header = buildCspHeader(["'sha256-abc'"], false);
-    const scriptSrc = header.split('; ').find((d) => d.startsWith('script-src '));
+    const directives = header.split('; ');
+    const scriptSrc = directives.find((d) => d.startsWith('script-src '));
+    const styleSrcElem = directives.find((d) => d.startsWith('style-src-elem '));
     expect(scriptSrc).toBe("script-src 'self' 'sha256-abc'");
     expect(scriptSrc).not.toContain("'unsafe-inline'");
     expect(scriptSrc).not.toContain("'unsafe-eval'");
+    expect(styleSrcElem).toBe("style-src-elem 'self'");
   });
 
-  it('permits unsafe-eval only in development', () => {
+  it('permits unsafe-inline and unsafe-eval only in development for Next.js HMR/hydration', () => {
     const header = buildCspHeader([], true);
-    expect(header).toContain("'unsafe-eval'");
+    const directives = header.split('; ');
+    const scriptSrc = directives.find((d) => d.startsWith('script-src '));
+    const styleSrcElem = directives.find((d) => d.startsWith('style-src-elem '));
+    expect(scriptSrc).toContain("'unsafe-inline'");
+    expect(scriptSrc).toContain("'unsafe-eval'");
+    expect(styleSrcElem).toContain("'unsafe-inline'");
   });
 });

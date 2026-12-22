@@ -72,13 +72,16 @@ export function classifyRouteForCsp(
 export function buildCspHeader(scriptHashes: readonly string[], isDev: boolean): string {
   const scriptSrcParts = ["'self'", ...scriptHashes];
   if (isDev) {
-    scriptSrcParts.push("'unsafe-eval'");
+    // Dev server emits dynamic inline RSC/HMR scripts and styles without a build hash manifest.
+    scriptSrcParts.push("'unsafe-inline'", "'unsafe-eval'");
   }
+
+  const styleSrcElem = isDev ? "style-src-elem 'self' 'unsafe-inline'" : "style-src-elem 'self'";
 
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrcParts.join(' ')}`,
-    "style-src-elem 'self'",
+    styleSrcElem,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
