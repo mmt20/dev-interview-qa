@@ -1,9 +1,4 @@
 import type { NextConfig } from 'next';
-import bundleAnalyzer from '@next/bundle-analyzer';
-
-const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
-});
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
@@ -40,4 +35,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withBundleAnalyzer(nextConfig);
+export default async function createNextConfig(): Promise<NextConfig> {
+  if (process.env.ANALYZE === 'true') {
+    const { default: bundleAnalyzer } = await import('@next/bundle-analyzer');
+    return bundleAnalyzer({ enabled: true })(nextConfig);
+  }
+
+  return nextConfig;
+}
