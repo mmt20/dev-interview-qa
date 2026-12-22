@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { formatBuildId, resolveReleaseVersion } from '../src/lib/build-info/resolve.core';
 import { BuildInfoSchema, type BuildInfo } from '../src/schemas/build-info.schema';
 
 function safeGit(args: string[]): string | null {
@@ -14,12 +15,12 @@ function safeGit(args: string[]): string | null {
   }
 }
 
-function resolveVersion(): string {
-  const tag = safeGit(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*']);
-  if (!tag) {
-    return '0.0.0-unreleased';
+function readChangelogSafely(): string | null {
+  try {
+    return fs.readFileSync(path.join(process.cwd(), 'CHANGELOG.md'), 'utf8');
+  } catch {
+    return null;
   }
-  return tag.startsWith('v') ? tag.slice(1) : tag;
 }
 
 function main() {
@@ -43,11 +44,21 @@ function main() {
       ? Number(rawRunNumber)
       : null;
 
-  const version = resolveVersion();
-  const buildId =
-    parsedRunNumber !== null
-      ? `${version}+build.${parsedRunNumber}.${commitShortSha}`
-      : `${version}+local.${commitShortSha}`;
+  const gitTag = safeGit(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*']);
+  const version = resolveReleaseVersion({
+    gitTag,
+    changelogContent: readChangelogSafely(),
+  });
+
+  const isRender = Boolean(process.env.RENDER_GIT_COMMIT?.trim() || process.env.RENDER === 'true');
+  const isVercel = Boolean(process.env.VERCEL_GIT_COMMIT_SHA?.trim() || process.env.VERCEL === '1');
+  const buildId = formatBuildId({
+    version,
+    commitShortSha,
+    runNumber: parsedRunNumber,
+    isRender,
+    isVercel,
+  });
 
   const payload: BuildInfo = BuildInfoSchema.parse({
     schemaVersion: 1,

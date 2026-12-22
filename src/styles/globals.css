@@ -128,11 +128,7 @@ html[dir='rtl'] [class*='tracking-['] {
   letter-spacing: 0;
 }
 
-.toc-nav {
-  scroll-target-group: auto;
-}
-
-.toc-nav a:is(:target-current, .target-current) {
+.toc-nav a.target-current {
   color: var(--foreground);
   font-weight: 600;
   border-inline-start-color: var(--brand);

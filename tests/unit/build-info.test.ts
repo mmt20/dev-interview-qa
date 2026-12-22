@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import {
+  extractLatestChangelogVersion,
+  formatBuildId,
+  resolveReleaseVersion,
+} from '@/lib/build-info/resolve.core';
 import { BuildInfoSchema } from '@/schemas/build-info.schema';
 
 describe('BuildInfoSchema', () => {
@@ -46,5 +51,61 @@ describe('BuildInfoSchema', () => {
         builtAt: '2026-12-22T10:00:00.000Z',
       }),
     ).toThrow();
+  });
+});
+
+describe('build-info resolution helpers', () => {
+  it('extracts the newest SemVer version from CHANGELOG.md while skipping Unreleased', () => {
+    const changelog = `# Changelog
+
+## [Unreleased]
+
+### Features
+- pending change
+
+## [0.2.0] - 2026-12-30
+
+### Features
+- new feature
+
+## [0.1.0] - 2026-12-23
+`;
+    expect(extractLatestChangelogVersion(changelog)).toBe('0.2.0');
+    expect(extractLatestChangelogVersion('# Changelog\n\nNo releases yet.')).toBeNull();
+    expect(extractLatestChangelogVersion('## [Unreleased]\n\n- WIP')).toBeNull();
+  });
+
+  it('prioritizes gitTag over CHANGELOG.md and falls back to unreleased', () => {
+    const changelog = '## [0.1.0] - 2026-12-23\n';
+    expect(resolveReleaseVersion({ gitTag: 'v1.2.3', changelogContent: changelog })).toBe('1.2.3');
+    expect(resolveReleaseVersion({ gitTag: null, changelogContent: changelog })).toBe('0.1.0');
+    expect(resolveReleaseVersion({ gitTag: null, changelogContent: '# Changelog\n' })).toBe(
+      '0.0.0-unreleased',
+    );
+  });
+
+  it('formats buildId for CI, Render, Vercel, and local builds', () => {
+    expect(formatBuildId({ version: '0.1.0', commitShortSha: 'abc1234', runNumber: 7 })).toBe(
+      '0.1.0+build.7.abc1234',
+    );
+    expect(
+      formatBuildId({
+        version: '0.1.0',
+        commitShortSha: 'abc1234',
+        runNumber: null,
+        isRender: true,
+      }),
+    ).toBe('0.1.0+render.abc1234');
+    expect(
+      formatBuildId({
+        version: '0.1.0',
+        commitShortSha: 'abc1234',
+        runNumber: null,
+        isVercel: true,
+      }),
+    ).toBe('0.1.0+vercel.abc1234');
+    expect(formatBuildId({ version: '0.1.0', commitShortSha: 'abc1234', runNumber: null })).toBe(
+      '0.1.0+local.abc1234',
+    );
   });
 });
