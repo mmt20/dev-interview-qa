@@ -23,10 +23,17 @@ function resolveVersion(): string {
 }
 
 function main() {
-  const commitSha = process.env.GITHUB_SHA?.trim() || safeGit(['rev-parse', 'HEAD']) || 'local-dev';
+  const commitSha =
+    process.env.GITHUB_SHA?.trim() ||
+    process.env.RENDER_GIT_COMMIT?.trim() ||
+    process.env.VERCEL_GIT_COMMIT_SHA?.trim() ||
+    safeGit(['rev-parse', 'HEAD']) ||
+    'local-dev';
   const commitShortSha = commitSha === 'local-dev' ? 'local-dev' : commitSha.slice(0, 7);
   const branch =
     process.env.GITHUB_REF_NAME?.trim() ||
+    process.env.RENDER_GIT_BRANCH?.trim() ||
+    process.env.VERCEL_GIT_COMMIT_REF?.trim() ||
     safeGit(['rev-parse', '--abbrev-ref', 'HEAD']) ||
     'local';
 

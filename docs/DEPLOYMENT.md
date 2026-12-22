@@ -42,6 +42,26 @@ Or with Docker Compose:
 NEXT_PUBLIC_SITE_URL=https://your-domain.com docker compose up --build -d
 ```
 
+### Deploy on Render.com (Recommended Managed Host)
+
+Render runs the Docker image as a long-lived Node.js container with `next start`, so `src/proxy.ts` reads `.next/csp-hashes.json` directly from disk and strict hash-based CSP works out of the box.
+
+- **Option A — Blueprint (`render.yaml`):**
+  1. Push `main` (including `render.yaml` and the updated `Dockerfile`) to `https://github.com/mmt20/dev-interview-qa`.
+  2. In the Render Dashboard, choose **New → Blueprint** and select `mmt20/dev-interview-qa`.
+  3. Render automatically provisions the `dev-interview-qa` Docker web service with `healthCheckPath: /api/version`.
+- **Option B — Manual Docker Web Service:**
+  1. In the Render Dashboard, choose **New → Web Service** and connect `mmt20/dev-interview-qa`.
+  2. Select **Runtime: Docker**, keep the default `./Dockerfile`, and set **Health Check Path** to `/api/version`.
+  3. Render binds `PORT=10000` automatically, which the container `CMD` respects via `${PORT:-3000}`.
+
+**Canonical URL & build metadata on Render:**
+
+- Render injects `RENDER_EXTERNAL_URL`, `RENDER_GIT_COMMIT`, and `RENDER_GIT_BRANCH` automatically at build time.
+- `SITE_CONFIG.baseUrl` uses `NEXT_PUBLIC_SITE_URL` first, then falls back to `RENDER_EXTERNAL_URL` (and Vercel's `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`). Set `NEXT_PUBLIC_SITE_URL` only when attaching a custom domain (and redeploy afterward).
+- **Free tier note:** Render Free services spin down after 15 minutes of inactivity (~30–50s cold start on the next request). Upgrade to Starter for always-on hosting.
+- **Post-deploy check:** Verify `https://<your-service>.onrender.com/api/version` returns build metadata with the real commit SHA and branch, confirm `/` redirects (`307`) to `/en`, and check browser DevTools Console for zero CSP violations on `/en`.
+
 ### Post-Deploy Verification
 
 ```bash

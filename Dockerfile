@@ -17,12 +17,18 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG NEXT_PUBLIC_SITE_URL=https://dev-interview-qa.example.com
+ARG NEXT_PUBLIC_SITE_URL=
 ARG NEXT_PUBLIC_GITHUB_REPO=mmt20/dev-interview-qa
 ARG NEXT_PUBLIC_GITHUB_BRANCH=main
+ARG RENDER_EXTERNAL_URL=
+ARG RENDER_GIT_COMMIT=
+ARG RENDER_GIT_BRANCH=
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 ENV NEXT_PUBLIC_GITHUB_REPO=${NEXT_PUBLIC_GITHUB_REPO}
 ENV NEXT_PUBLIC_GITHUB_BRANCH=${NEXT_PUBLIC_GITHUB_BRANCH}
+ENV RENDER_EXTERNAL_URL=${RENDER_EXTERNAL_URL}
+ENV RENDER_GIT_COMMIT=${RENDER_GIT_COMMIT}
+ENV RENDER_GIT_BRANCH=${RENDER_GIT_BRANCH}
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN pnpm build && test -f .next/csp-hashes.json
@@ -49,4 +55,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/version').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["sh", "-c", "exec node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3000}"]

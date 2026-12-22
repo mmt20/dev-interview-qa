@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: dev-interview-qa
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/version
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_GITHUB_REPO
+        value: mmt20/dev-interview-qa
+      - key: NEXT_PUBLIC_GITHUB_BRANCH
+        value: main
+      # RENDER_EXTERNAL_URL is injected automatically by Render and used as the
+      # canonical baseUrl unless NEXT_PUBLIC_SITE_URL is set for a custom domain.
+      # - key: NEXT_PUBLIC_SITE_URL
+      #   value: https://your-custom-domain.com
