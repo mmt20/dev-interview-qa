@@ -1,5 +1,5 @@
 {
-  "brand": "dev-interview-qa",
+  "brand": "DevInterview",
   "nav": {
     "frontend": "Frontend",
     "backend": "Backend",
@@ -19,7 +19,28 @@
     "featuredSubtitle": "Explore flagship questions paired with step-by-step visual explanations.",
     "statsQuestions": "questions",
     "statsTracks": "tracks",
-    "statsBilingual": "EN / AR"
+    "statsDiagrams": "diagrams",
+    "statsBilingual": "EN / AR",
+    "localProgressHint": "Saved locally · no account needed",
+    "pillarsHeading": "Built for real technical interviews",
+    "pillars": {
+      "diagrams": {
+        "title": "Interactive Diagrams",
+        "description": "Step-by-step animated runtime, architecture, and system walkthroughs."
+      },
+      "flashcards": {
+        "title": "Leitner Flashcards",
+        "description": "Spaced-repetition practice with keyboard shortcuts synced to your progress."
+      },
+      "localFirst": {
+        "title": "Instant & Local-First",
+        "description": "Statically generated pages with zero login and portable JSON backups."
+      },
+      "bilingual": {
+        "title": "Bilingual EN / AR",
+        "description": "Full English and Arabic RTL reading experience with clear fallbacks."
+      }
+    }
   },
   "tracks": {
     "heading": "Tracks",
@@ -177,12 +198,30 @@
     "description": "Every push generates independent build metadata without modifying package.json or committing generated files. Official releases use annotated SemVer Git tags and git-cliff changelogs.",
     "versionEndpoint": "Version JSON"
   },
+  "contribute": {
+    "eyebrow": "Open Source",
+    "heading": "Help grow the interview knowledge base",
+    "description": "Add a battle-tested interview question, design an interactive diagram, or contribute an Arabic translation via GitHub pull request.",
+    "ctaGitHub": "Contribute on GitHub",
+    "ctaFlashcards": "Practice Flashcards"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "The page you requested does not exist.",
     "backHome": "Back to home"
   },
   "footer": {
+    "tagline": "Open-source, statically generated technical interview Q&A for Frontend, Backend, and DevOps engineers.",
+    "tracksHeading": "Tracks",
+    "studyHeading": "Study",
+    "topicsHeading": "Study & Topics",
+    "openSourceHeading": "Open Source",
+    "contributeLink": "Contribute",
+    "issuesLink": "Report an Issue",
+    "topicJavaScript": "JavaScript",
+    "topicReact": "React",
+    "topicDatabases": "Databases & Storage",
+    "topicKubernetes": "Kubernetes",
     "codeLicense": "Code: MIT",
     "contentLicense": "Content: CC BY 4.0",
     "buildLabel": "build"

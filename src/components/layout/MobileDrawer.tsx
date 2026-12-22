@@ -1,8 +1,10 @@
 'use client';
 
-import { Database, Layers, Layout, Menu, Terminal } from 'lucide-react';
+import { Database, Layout, Menu, Terminal } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -12,26 +14,28 @@ export interface MobileNavLabels {
   openMenu: string;
   closeMenu: string;
   menuLabel: string;
+  tracksHeading: string;
+  studyHeading: string;
   frontend: string;
   backend: string;
   devops: string;
-  flashcards: string;
 }
 
 interface MobileDrawerProps {
   locale: Locale;
   brand: string;
   labels: MobileNavLabels;
+  progressSlot?: ReactNode;
 }
 
-export function MobileDrawer({ locale, brand, labels }: MobileDrawerProps) {
+export function MobileDrawer({ locale, brand, labels, progressSlot }: MobileDrawerProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname() ?? '';
 
-  const navItems = [
+  const trackItems = [
     { href: `/${locale}/frontend`, label: labels.frontend, Icon: Layout },
     { href: `/${locale}/backend`, label: labels.backend, Icon: Database },
     { href: `/${locale}/devops`, label: labels.devops, Icon: Terminal },
-    { href: `/${locale}/flashcards`, label: labels.flashcards, Icon: Layers },
   ];
 
   return (
@@ -44,28 +48,58 @@ export function MobileDrawer({ locale, brand, labels }: MobileDrawerProps) {
             </Button>
           }
         />
-        <SheetContent side="right" aria-label={labels.menuLabel}>
+        <SheetContent side={locale === 'ar' ? 'left' : 'right'} aria-label={labels.menuLabel}>
           <SheetHeader>
-            <SheetTitle className="text-sm font-semibold tracking-[-0.02em] text-foreground">
-              {brand}
+            <SheetTitle aria-label={brand}>
+              <BrandMark size="sm" />
             </SheetTitle>
           </SheetHeader>
 
           <Separator className="my-2" />
 
-          <nav aria-label={labels.menuLabel} className="flex flex-col gap-1 px-3 py-2">
-            {navItems.map(({ href, label, Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
+          <div className="px-3 py-2">
+            <p className="mb-1.5 px-3 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              {labels.tracksHeading}
+            </p>
+            <nav aria-label={labels.tracksHeading} className="flex flex-col gap-1">
+              {trackItems.map(({ href, label, Icon }) => {
+                const isActive = pathname === href || pathname.startsWith(`${href}/`);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setOpen(false)}
+                    className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-secondary text-foreground'
+                        : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                    }`}
+                  >
+                    <Icon
+                      className={`size-4 shrink-0 ${
+                        isActive ? 'text-foreground' : 'text-muted-foreground'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {progressSlot ? (
+            <>
+              <Separator className="my-2" />
+              <div className="px-4 py-2" onClick={() => setOpen(false)}>
+                <p className="mb-2 px-2 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+                  {labels.studyHeading}
+                </p>
+                {progressSlot}
+              </div>
+            </>
+          ) : null}
         </SheetContent>
       </Sheet>
     </div>

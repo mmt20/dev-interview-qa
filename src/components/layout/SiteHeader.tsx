@@ -1,12 +1,12 @@
-import { Terminal } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BrandMark } from '@/components/shared/BrandMark';
 import { GitHubIcon } from '@/components/shared/GitHubIcon';
-import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { GITHUB_CONFIG } from '@/config/github';
 import type { Locale } from '@/config/locales';
 import { getDictionary } from '@/lib/i18n';
+import { HeaderNavLinks } from './HeaderNavLinks';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { MobileDrawer } from './MobileDrawer';
 import { ThemeToggle } from './ThemeToggle';
@@ -14,58 +14,44 @@ import { ThemeToggle } from './ThemeToggle';
 interface SiteHeaderProps {
   locale: Locale;
   searchSlot?: ReactNode;
+  progressSlot?: ReactNode;
+  mobileProgressSlot?: ReactNode;
 }
 
-export function SiteHeader({ locale, searchSlot }: SiteHeaderProps) {
+export function SiteHeader({
+  locale,
+  searchSlot,
+  progressSlot,
+  mobileProgressSlot,
+}: SiteHeaderProps) {
   const dict = getDictionary(locale);
 
   return (
     <header className="sticky top-0 z-20 h-16 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+        <div className="flex h-full items-center gap-4">
           <Link
             href={`/${locale}`}
-            className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-[-0.025em] text-foreground"
+            aria-label={dict.brand}
+            className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
-            <span className="inline-flex size-6 items-center justify-center rounded-md border border-border bg-card text-foreground">
-              <Terminal className="size-3.5" aria-hidden="true" />
-            </span>
-            <span className="hidden sm:inline">{dict.brand}</span>
-            <Badge variant="outline" className="hidden px-1.5 py-0 text-[0.6rem] lg:inline-flex">
-              Q&amp;A
-            </Badge>
+            <BrandMark showBadge compactNameOnMobile />
           </Link>
-
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-            <Link
-              href={`/${locale}/frontend`}
-              className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              {dict.nav.frontend}
-            </Link>
-            <Link
-              href={`/${locale}/backend`}
-              className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              {dict.nav.backend}
-            </Link>
-            <Link
-              href={`/${locale}/devops`}
-              className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              {dict.nav.devops}
-            </Link>
-            <Link
-              href={`/${locale}/flashcards`}
-              className="rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              {dict.nav.flashcards}
-            </Link>
-          </nav>
+          <span className="hidden h-4 w-px bg-border md:block" aria-hidden="true" />
+          <HeaderNavLinks
+            locale={locale}
+            labels={{
+              frontend: dict.nav.frontend,
+              backend: dict.nav.backend,
+              devops: dict.nav.devops,
+            }}
+          />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {searchSlot}
+          {progressSlot}
+          <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
           <div className="flex items-center gap-1">
             <a
               href={GITHUB_CONFIG.repoUrl}
@@ -85,14 +71,16 @@ export function SiteHeader({ locale, searchSlot }: SiteHeaderProps) {
             <MobileDrawer
               locale={locale}
               brand={dict.brand}
+              progressSlot={mobileProgressSlot}
               labels={{
                 openMenu: dict.nav.openMenu,
                 closeMenu: dict.nav.closeMenu,
                 menuLabel: dict.nav.menuLabel,
+                tracksHeading: dict.footer.tracksHeading,
+                studyHeading: dict.footer.studyHeading,
                 frontend: dict.nav.frontend,
                 backend: dict.nav.backend,
                 devops: dict.nav.devops,
-                flashcards: dict.nav.flashcards,
               }}
             />
           </div>

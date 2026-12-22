@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { HeaderNavLinks } from '@/components/layout/HeaderNavLinks';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { InteractiveDiagram } from '@/features/diagrams';
 import { FlashcardDeck, type FlashcardItem, type FlashcardLabels } from '@/features/flashcards';
+import { HeaderProgressChip } from '@/features/progress';
 import {
   CategoryQuestionList,
   CategorySidebarList,
@@ -509,5 +511,45 @@ describe('component interactions and accessibility', () => {
     expect(dialog).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: /closure/i }));
     expect(screen.queryByRole('dialog', { name: 'In this category' })).toBeNull();
+  });
+
+  it('renders HeaderNavLinks with 3 track links, active aria-current state, and zero axe violations', async () => {
+    const { container } = render(
+      <HeaderNavLinks
+        locale="en"
+        currentPathname="/en/frontend/javascript"
+        labels={{
+          frontend: 'Frontend',
+          backend: 'Backend',
+          devops: 'DevOps',
+        }}
+      />,
+    );
+
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'Frontend' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Backend' })).not.toHaveAttribute('aria-current');
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders HeaderProgressChip as unified Flashcards study pill with active state and zero axe violations', async () => {
+    const { container } = render(
+      <HeaderProgressChip
+        href="/en/flashcards"
+        label="Flashcards"
+        currentPathname="/en/flashcards"
+        questionIds={['fe-js-closure', 'fe-js-event-loop']}
+        completedLabel="completed"
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: 'Flashcards — 0 / 2 completed' });
+    expect(link).toHaveAttribute('href', '/en/flashcards');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveTextContent('Flashcards');
+    expect(link).toHaveTextContent('0/2');
+    const results = await axe(container);
+    expect(results.violations).toHaveLength(0);
   });
 });

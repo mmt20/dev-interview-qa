@@ -1,5 +1,5 @@
 {
-  "brand": "dev-interview-qa",
+  "brand": "DevInterview",
   "nav": {
     "frontend": "Frontend",
     "backend": "Backend",
@@ -19,7 +19,28 @@
     "featuredSubtitle": "استكشف أبرز الأسئلة المزودة بمخططات تفاعلية خطوة بخطوة.",
     "statsQuestions": "سؤال",
     "statsTracks": "مسارات",
-    "statsBilingual": "EN / AR"
+    "statsDiagrams": "مخططات",
+    "statsBilingual": "EN / AR",
+    "localProgressHint": "محفوظ محليًا · بدون تسجيل دخول",
+    "pillarsHeading": "مصممة لمقابلات هندسة البرمجيات الحقيقية",
+    "pillars": {
+      "diagrams": {
+        "title": "مخططات تفاعلية",
+        "description": "شروحات مرئية متحركة خطوة بخطوة لآليات العمل والمعمارية."
+      },
+      "flashcards": {
+        "title": "بطاقات Leitner",
+        "description": "مراجعة متباعدة باختصارات لوحة المفاتيح متزامنة مع تقدمك."
+      },
+      "localFirst": {
+        "title": "فورية ومحلية أولًا",
+        "description": "صفحات ثابتة سريعة بدون تسجيل مع نسخ احتياطي JSON."
+      },
+      "bilingual": {
+        "title": "ثنائية اللغة EN / AR",
+        "description": "تجربة قراءة كاملة بالإنجليزية والعربية RTL مع بديل واضح."
+      }
+    }
   },
   "tracks": {
     "heading": "المسارات",
@@ -177,12 +198,30 @@
     "description": "كل عملية push تولّد بيانات بناء مستقلة دون تعديل package.json أو عمل commit لملفات مولدة. الإصدارات الرسمية تعتمد على Git tags بنظام SemVer وسجل تغييرات git-cliff.",
     "versionEndpoint": "بيانات الإصدار JSON"
   },
+  "contribute": {
+    "eyebrow": "مفتوح المصدر",
+    "heading": "ساهم في توسيع مكتبة أسئلة المقابلات",
+    "description": "أضف سؤال مقابلة عملي، أو صمّم مخططًا تفاعليًا، أو ساهم بترجمة عربية عبر طلب سحب على GitHub.",
+    "ctaGitHub": "ساهم على GitHub",
+    "ctaFlashcards": "تدرّب بالبطاقات"
+  },
   "notFound": {
     "title": "الصفحة غير موجودة",
     "description": "الصفحة التي طلبتها غير متوفرة.",
     "backHome": "العودة للرئيسية"
   },
   "footer": {
+    "tagline": "منصة مفتوحة المصدر وثابتة لأسئلة وأجوبة مقابلات Frontend وBackend وDevOps.",
+    "tracksHeading": "المسارات",
+    "studyHeading": "الدراسة",
+    "topicsHeading": "الدراسة والمواضيع",
+    "openSourceHeading": "المصدر المفتوح",
+    "contributeLink": "ساهم معنا",
+    "issuesLink": "الإبلاغ عن مشكلة",
+    "topicJavaScript": "JavaScript",
+    "topicReact": "React",
+    "topicDatabases": "قواعد البيانات والتخزين",
+    "topicKubernetes": "Kubernetes",
     "codeLicense": "الكود: MIT",
     "contentLicense": "المحتوى: CC BY 4.0",
     "buildLabel": "بناء"

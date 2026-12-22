@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
-  name: 'dev-interview-qa',
-  title: 'dev-interview-qa — Technical Interview Prep',
+  name: 'DevInterview',
+  title: 'DevInterview — Technical Interview Q&A',
   description:
     'Open-source, Git-first interview preparation covering Frontend, Backend, and DevOps in English and Arabic.',
   baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://dev-interview-qa.example.com',

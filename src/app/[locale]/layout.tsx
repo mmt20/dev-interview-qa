@@ -7,7 +7,9 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LOCALES } from '@/config/locales';
 import { SITE_CONFIG } from '@/config/site';
+import { HeaderProgressChip } from '@/features/progress';
 import { SearchTrigger } from '@/features/search';
+import { getAllQuestions } from '@/lib/content';
 import { getDictionary, getDirection, isLocale } from '@/lib/i18n';
 import '@/styles/globals.css';
 
@@ -64,6 +66,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
 
   const dir = getDirection(locale);
   const dict = getDictionary(locale);
+  const allQuestionIds = getAllQuestions().map((q) => q.id);
   const fontClasses =
     locale === 'ar'
       ? `${geist.variable} ${geistMono.variable} ${ibmPlexArabic.variable}`
@@ -76,6 +79,25 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <Script src="/scripts/theme-init.js" strategy="beforeInteractive" />
         <SiteHeader
           locale={locale}
+          progressSlot={
+            <HeaderProgressChip
+              href={`/${locale}/flashcards`}
+              label={dict.nav.flashcards}
+              questionIds={allQuestionIds}
+              completedLabel={dict.progress.completed}
+              className="hidden md:inline-flex"
+            />
+          }
+          mobileProgressSlot={
+            <HeaderProgressChip
+              href={`/${locale}/flashcards`}
+              label={dict.nav.flashcards}
+              questionIds={allQuestionIds}
+              completedLabel={dict.progress.completed}
+              showLabelAlways
+              className="w-full justify-between"
+            />
+          }
           searchSlot={
             <SearchTrigger
               locale={locale}

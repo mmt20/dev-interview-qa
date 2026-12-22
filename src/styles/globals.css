@@ -82,11 +82,18 @@
     display: inline-flex;
   }
 
+  .theme-pill-thumb {
+    transform: translateX(26px);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-theme='light'] .theme-pill-thumb {
+    transform: translateX(0);
+  }
+
   html:not([data-theme='light']) .theme-pill-dark,
   html[data-theme='light'] .theme-pill-light {
-    background-color: var(--secondary);
     color: var(--foreground);
-    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
 
   h1,

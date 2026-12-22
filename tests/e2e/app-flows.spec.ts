@@ -94,8 +94,14 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(
       page.locator('main header').getByRole('button', { name: /mark as learned|^learned$/i }),
     ).toHaveCount(0);
+    await expect(
+      page.locator('header').getByRole('link', { name: /flashcards — 0 \/ 154 completed/i }),
+    ).toBeVisible();
     const markBtns = page.getByRole('button', { name: /mark as learned/i });
     await markBtns.first().click();
+    await expect(
+      page.locator('header').getByRole('link', { name: /flashcards — 1 \/ 154 completed/i }),
+    ).toBeVisible();
     const learnedBtns = page.getByRole('button', { name: /^learned$/i });
     await expect(learnedBtns).toHaveCount(1);
     await expect(learnedBtns.first()).toHaveAttribute('aria-pressed', 'true');
@@ -196,6 +202,7 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     expect(darkScheme).toBe('dark');
 
     await page.getByRole('button', { name: /^light$/i }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const lightScheme = await page.evaluate(
       () => getComputedStyle(document.documentElement).colorScheme,
     );
@@ -215,6 +222,41 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('homepage showcases 4 pillars, balanced 3-track featured diagrams, contribute CTA, 4-column footer, and active header nav', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/en');
+
+    await expect(
+      page.getByRole('heading', { name: /built for real technical interviews/i }),
+    ).toBeVisible();
+    const featuredSection = page.locator('section[aria-labelledby="featured-heading"]');
+    await expect(featuredSection).toContainText(/frontend \//i);
+    await expect(featuredSection).toContainText(/backend \//i);
+    await expect(featuredSection).toContainText(/devops \//i);
+    await expect(
+      page.getByRole('heading', { name: /help grow the interview knowledge base/i }),
+    ).toBeVisible();
+
+    const footer = page.locator('footer');
+    const tracksFooterNav = footer.getByRole('navigation', { name: /^tracks$/i });
+    await expect(tracksFooterNav).toBeVisible();
+    await expect(tracksFooterNav.getByRole('link')).toHaveCount(3);
+    const studyTopicsNav = footer.getByRole('navigation', { name: /study & topics/i });
+    await expect(studyTopicsNav).toBeVisible();
+    await expect(studyTopicsNav.getByRole('link', { name: /flashcards/i })).toBeVisible();
+    await expect(footer.getByRole('navigation', { name: /open source/i })).toBeVisible();
+
+    await page.goto('/en/frontend');
+    const primaryNav = page.locator('header nav[aria-label="Primary"]');
+    await expect(primaryNav.getByRole('link')).toHaveCount(3);
+    await expect(primaryNav.getByRole('link', { name: 'Frontend' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   test('keeps Zod, Arabic fonts, and Mermaid runtime out of unnecessary bundles', () => {
@@ -437,12 +479,14 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
   test('has zero horizontal overflow at desktop and mobile viewports', async ({ browser }) => {
     for (const vp of [
       { width: 1280, height: 800 },
+      { width: 1024, height: 768 },
       { width: 390, height: 844 },
     ]) {
       const ctx = await browser.newContext({ viewport: vp });
       const page = await ctx.newPage();
       for (const route of [
         '/en',
+        '/ar',
         '/en/frontend',
         '/en/frontend/javascript',
         '/en/frontend/javascript/event-loop',

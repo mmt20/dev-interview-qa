@@ -1,14 +1,25 @@
-import { ArrowRight, ArrowUpRight, Database, Layers, Layout, Terminal } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Database,
+  Languages,
+  Layers,
+  Layout,
+  Terminal,
+  Workflow,
+  Zap,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { GitHubIcon } from '@/components/shared/GitHubIcon';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { GITHUB_CONFIG } from '@/config/github';
 import { ProgressBackupTrigger, ProgressBar } from '@/features/progress';
-import { getBuildInfo } from '@/lib/build-info';
-import { getAllQuestions, getTrackSummaries } from '@/lib/content';
+import { getAllQuestions, getTrackSummaries, type QuestionListItem } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildHomeMetadata } from '@/lib/seo';
 
@@ -21,6 +32,36 @@ const TRACK_ICONS = {
   backend: Database,
   devops: Terminal,
 };
+
+function selectBalancedFeatured(questions: QuestionListItem[], limit = 6): QuestionListItem[] {
+  const byTrack = new Map<string, QuestionListItem[]>();
+  for (const q of questions) {
+    if (!q.hasDiagram) continue;
+    const list = byTrack.get(q.track) ?? [];
+    list.push(q);
+    byTrack.set(q.track, list);
+  }
+
+  const orderedTracks = ['frontend', 'backend', 'devops', ...byTrack.keys()];
+  const uniqueTracks = [...new Set(orderedTracks)].filter((t) => (byTrack.get(t)?.length ?? 0) > 0);
+  const selected: QuestionListItem[] = [];
+  let round = 0;
+
+  while (selected.length < limit) {
+    let addedInRound = false;
+    for (const track of uniqueTracks) {
+      const candidate = byTrack.get(track)?.[round];
+      if (candidate && selected.length < limit) {
+        selected.push(candidate);
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+    round += 1;
+  }
+
+  return selected;
+}
 
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -36,10 +77,10 @@ export default async function HomePage({ params }: HomePageProps) {
   }
 
   const dict = getDictionary(locale);
-  const buildInfo = getBuildInfo();
   const trackSummaries = getTrackSummaries();
   const allQuestions = getAllQuestions();
   const allQuestionIds = allQuestions.map((q) => q.id);
+  const totalDiagramCount = allQuestions.filter((q) => q.hasDiagram).length;
 
   const trackQuestionIds = new Map<string, string[]>();
   for (const q of allQuestions) {
@@ -48,11 +89,18 @@ export default async function HomePage({ params }: HomePageProps) {
     trackQuestionIds.set(q.track, existing);
   }
 
-  const featuredQuestions = allQuestions.filter((q) => q.hasDiagram).slice(0, 6);
+  const featuredQuestions = selectBalancedFeatured(allQuestions, 6);
+
+  const pillars = [
+    { key: 'diagrams', Icon: Workflow, ...dict.hero.pillars.diagrams },
+    { key: 'flashcards', Icon: Layers, ...dict.hero.pillars.flashcards },
+    { key: 'localFirst', Icon: Zap, ...dict.hero.pillars.localFirst },
+    { key: 'bilingual', Icon: Languages, ...dict.hero.pillars.bilingual },
+  ];
 
   return (
     <div className="space-y-16">
-      <section className="grid gap-8 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-end">
+      <section className="grid gap-8 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
         <div className="space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-muted-foreground">
             <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
@@ -82,6 +130,39 @@ export default async function HomePage({ params }: HomePageProps) {
               <Layers className="size-4" aria-hidden="true" />
               <span>{dict.nav.flashcards}</span>
             </Link>
+          </div>
+        </div>
+
+        <Card className="gap-0 overflow-hidden p-0">
+          <div className="grid grid-cols-3 gap-px border-b border-border bg-border font-mono">
+            <div className="bg-card px-4 py-3.5">
+              <p className="text-xl font-semibold text-foreground">{allQuestions.length}</p>
+              <p className="text-[0.65rem] uppercase text-muted-foreground">
+                {dict.hero.statsQuestions}
+              </p>
+            </div>
+            <div className="bg-card px-4 py-3.5">
+              <p className="text-xl font-semibold text-foreground">{totalDiagramCount}</p>
+              <p className="text-[0.65rem] uppercase text-muted-foreground">
+                {dict.hero.statsDiagrams}
+              </p>
+            </div>
+            <div className="bg-card px-4 py-3.5">
+              <p className="text-xl font-semibold text-brand">2</p>
+              <p className="text-[0.65rem] uppercase text-muted-foreground">
+                {dict.hero.statsBilingual}
+              </p>
+            </div>
+          </div>
+
+          <div className="p-5">
+            <ProgressBar questionIds={allQuestionIds} completedLabel={dict.progress.completed} />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/40 px-5 py-3">
+            <span className="text-[0.7rem] text-muted-foreground">
+              {dict.hero.localProgressHint}
+            </span>
             <ProgressBackupTrigger
               buttonLabel={dict.progress.backupButton}
               validQuestionIds={allQuestionIds}
@@ -106,31 +187,32 @@ export default async function HomePage({ params }: HomePageProps) {
               }}
             />
           </div>
-        </div>
-
-        <Card className="space-y-4 p-5">
-          <div className="grid grid-cols-3 gap-2 border-b border-border pb-4 font-mono">
-            <div>
-              <p className="text-xl font-semibold text-foreground">{allQuestions.length}</p>
-              <p className="text-[0.65rem] uppercase text-muted-foreground">
-                {dict.hero.statsQuestions}
-              </p>
-            </div>
-            <div>
-              <p className="text-xl font-semibold text-foreground">{trackSummaries.length}</p>
-              <p className="text-[0.65rem] uppercase text-muted-foreground">
-                {dict.hero.statsTracks}
-              </p>
-            </div>
-            <div>
-              <p className="text-xl font-semibold text-brand">2</p>
-              <p className="text-[0.65rem] uppercase text-muted-foreground">
-                {dict.hero.statsBilingual}
-              </p>
-            </div>
-          </div>
-          <ProgressBar questionIds={allQuestionIds} completedLabel={dict.progress.completed} />
         </Card>
+      </section>
+
+      <section aria-labelledby="pillars-heading" className="space-y-5">
+        <h2
+          id="pillars-heading"
+          className="text-xl font-semibold tracking-[-0.025em] text-foreground"
+        >
+          {dict.hero.pillarsHeading}
+        </h2>
+
+        <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {pillars.map(({ key, Icon, title, description }) => (
+            <div key={key} className="space-y-3 bg-card p-5">
+              <span className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground">
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold tracking-[-0.015em] text-foreground">
+                  {title}
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section aria-labelledby="tracks-heading" className="space-y-5">
@@ -153,6 +235,8 @@ export default async function HomePage({ params }: HomePageProps) {
               (locale === 'ar' && track.config.description.ar) || track.config.description.en;
             const Icon = TRACK_ICONS[track.config.slug as keyof typeof TRACK_ICONS] ?? Layout;
             const qIds = trackQuestionIds.get(track.config.slug) ?? [];
+            const previewCategories = track.categories.slice(0, 3);
+            const remainingCount = Math.max(0, track.categories.length - previewCategories.length);
 
             return (
               <Link
@@ -160,7 +244,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 href={`/${locale}/${track.config.slug}`}
                 className="group flex flex-col justify-between gap-5 bg-card p-6 transition-colors hover:bg-secondary/60"
               >
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground">
                       <Icon className="size-4" aria-hidden="true" />
@@ -176,6 +260,28 @@ export default async function HomePage({ params }: HomePageProps) {
                     </h3>
                     <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>
                   </div>
+                  {previewCategories.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {previewCategories.map((cat) => {
+                        const catTitle =
+                          (locale === 'ar' && cat.config.title.ar) || cat.config.title.en;
+                        return (
+                          <Badge
+                            key={cat.config.slug}
+                            variant="secondary"
+                            className="text-[0.62rem]"
+                          >
+                            {catTitle}
+                          </Badge>
+                        );
+                      })}
+                      {remainingCount > 0 ? (
+                        <span className="font-mono text-[0.65rem] text-muted-foreground">
+                          +{remainingCount}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="space-y-3 border-t border-border pt-4">
@@ -250,40 +356,44 @@ export default async function HomePage({ params }: HomePageProps) {
         </section>
       ) : null}
 
-      <section aria-labelledby="about-heading">
-        <Card className="p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1.5">
+      <section aria-labelledby="contribute-heading">
+        <Card className="p-6 sm:p-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
+              <p className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.05em] text-muted-foreground">
+                <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+                <span>{dict.contribute.eyebrow}</span>
+              </p>
               <h2
-                id="about-heading"
-                className="text-base font-semibold tracking-[-0.02em] text-foreground"
+                id="contribute-heading"
+                className="text-xl font-semibold tracking-[-0.025em] text-foreground"
               >
-                {dict.about.heading}
+                {dict.contribute.heading}
               </h2>
-              <p className="max-w-2xl text-sm text-muted-foreground">{dict.about.description}</p>
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                {dict.contribute.description}
+              </p>
             </div>
-            <Link href="/api/version" className={buttonVariants({ variant: 'link', size: 'sm' })}>
-              <span>{dict.about.versionEndpoint}</span>
-              <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <a
+                href={GITHUB_CONFIG.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ variant: 'pill', size: 'default' })}
+              >
+                <GitHubIcon className="size-4" />
+                <span>{dict.contribute.ctaGitHub}</span>
+              </a>
+              <Link
+                href={`/${locale}/flashcards`}
+                className={buttonVariants({ variant: 'outline', size: 'default' })}
+              >
+                <Layers className="size-4" aria-hidden="true" />
+                <span>{dict.contribute.ctaFlashcards}</span>
+              </Link>
+            </div>
           </div>
-          <dl
-            className="mt-5 grid gap-4 border-t border-border pt-4 text-xs text-muted-foreground sm:grid-cols-3"
-            dir="ltr"
-          >
-            <div>
-              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.04em]">Version</dt>
-              <dd className="mt-0.5 font-mono text-foreground">{buildInfo.version}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.04em]">Build ID</dt>
-              <dd className="mt-0.5 font-mono text-foreground">{buildInfo.buildId}</dd>
-            </div>
-            <div>
-              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.04em]">Branch</dt>
-              <dd className="mt-0.5 font-mono text-foreground">{buildInfo.branch}</dd>
-            </div>
-          </dl>
         </Card>
       </section>
     </div>
