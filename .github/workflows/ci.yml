@@ -68,3 +68,9 @@ jobs:
             git status --short
             exit 1
           fi
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E tests (CSP parity, SEO fallback, diagrams, flashcards, lazy search)
+        run: pnpm test:e2e

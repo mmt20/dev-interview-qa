@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Prevent Zod v4's JIT `Function("")` probe from triggering CSP eval violations in browsers.
+z.config({ jitless: true });
+
 export const CURRENT_PROGRESS_SCHEMA_VERSION = 1;
 export const PROGRESS_STORAGE_KEY = 'interview-qa:progress:v1';
 

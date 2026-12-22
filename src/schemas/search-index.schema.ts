@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Prevent Zod v4's JIT `Function("")` probe from triggering CSP eval violations in browsers.
+z.config({ jitless: true });
+
 const DifficultyLevelRef = z.enum(['junior', 'mid', 'senior']);
 
 export const SearchIndexEntrySchema = z.object({
