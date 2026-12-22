@@ -1,0 +1,86 @@
+# Deployment & Release Guide
+
+## 1. Guaranteed Production Target: Node.js / Docker
+
+This platform uses **Standard Next.js Build-Time SSG** (`generateStaticParams()` + `dynamicParams = false`) served by `next start` so that:
+
+- `src/proxy.ts` (Node.js runtime) reads the post-build `.next/csp-hashes.json` manifest directly from disk.
+- Native `next.config.ts` security headers and `/` → `/en` HTTP `307` redirects remain active.
+- Build-time `opengraph-image.tsx` PNGs, static `/api/version`, `/robots.txt`, and `/sitemap.xml` are served without a database or dynamic SSR.
+
+### Environment Variables
+
+Copy `.env.example` and configure build-time values:
+
+| Variable                    | Default                                | Purpose                                                                 |
+| --------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`      | `https://dev-interview-qa.example.com` | Canonical base URL for SEO, `sitemap.xml`, OG cards, and `/md/` exports |
+| `NEXT_PUBLIC_GITHUB_REPO`   | `mmt20/dev-interview-qa`               | Target GitHub repository (`owner/repo`) for Edit/Translate/Commit links |
+| `NEXT_PUBLIC_GITHUB_BRANCH` | `main`                                 | Default branch used in GitHub edit URLs                                 |
+| `PORT`                      | `3000`                                 | HTTP server port                                                        |
+
+> **Important:** Because Next.js bakes `NEXT_PUBLIC_*` values at build time, pass them as Docker `--build-arg` values (see `docker-compose.yml`).
+
+### Build & Run with Docker
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://your-domain.com \
+  --build-arg NEXT_PUBLIC_GITHUB_REPO=mmt20/dev-interview-qa \
+  -t dev-interview-qa:0.1.0 .
+
+docker run -d \
+  --name dev-interview-qa \
+  -p 3000:3000 \
+  --restart unless-stopped \
+  dev-interview-qa:0.1.0
+```
+
+Or with Docker Compose:
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://your-domain.com docker compose up --build -d
+```
+
+### Post-Deploy Verification
+
+```bash
+# 1. Health & build provenance endpoint
+curl -fsS http://localhost:3000/api/version
+
+# 2. Root redirect (expects HTTP 307 -> /en)
+curl -fsSI http://localhost:3000/
+
+# 3. Verify strict production CSP parity (no unsafe-inline / unsafe-eval in script-src)
+pnpm test:csp-parity
+```
+
+## 2. Conditional Serverless Hosting (e.g., Vercel / Netlify)
+
+Output file tracing runs **during** `next build`, before `scripts/generate-csp-hashes.ts` writes `.next/csp-hashes.json`. Serverless support is considered conditional until a host-specific post-trace packaging step ensures `.next/csp-hashes.json` is readable by `src/proxy.ts` at runtime and passes `pnpm test:csp-parity` against a live preview URL.
+
+## 3. Publishing the `v0.1.0` Release on GitHub
+
+1. Create an empty repository named `dev-interview-qa` under `https://github.com/mmt20`.
+2. Verify the local remote (already configured) and push `main`:
+
+   ```bash
+   git remote -v
+   git push -u origin main
+   ```
+
+3. Confirm the **CI** workflow (`.github/workflows/ci.yml`) turns green on `main`.
+4. Open **Actions → Release → Run workflow**, enter `v0.1.0`, and run it.
+   - Validates `v0.1.0` via `pnpm validate:release-version -- --target v0.1.0`.
+   - Generates `CHANGELOG.md` via `git-cliff`.
+   - Runs full pre-PR validation and opens the `chore(release): v0.1.0` PR.
+5. Merge the Release PR into `main`, then create and push the authoritative annotated tag:
+
+   ```bash
+   git checkout main
+   git pull origin main
+   git tag -a v0.1.0 -m "chore(release): v0.1.0"
+   git push origin v0.1.0
+   ```
+
+6. Pushing `v0.1.0` triggers the `publish-release` job to verify `CHANGELOG.md` and publish the GitHub Release automatically.

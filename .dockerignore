@@ -1,0 +1,14 @@
+node_modules
+.next
+.build
+public/md
+public/search
+coverage
+playwright-report
+test-results
+.git
+.env*
+!.env.example
+*.log
+npm-debug.log*
+pnpm-debug.log*

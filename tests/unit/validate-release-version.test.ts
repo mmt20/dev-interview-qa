@@ -29,9 +29,11 @@ describe('determineRequiredBump', () => {
 });
 
 describe('validateReleaseTarget', () => {
-  it('permits initial v1.0.0 baseline when no prior tag exists', () => {
+  it('permits initial v0.1.0 or v1.0.0 baseline when no prior tag exists', () => {
+    expect(validateReleaseTarget('v0.1.0', null, ['feat: initial app'])).toEqual({ ok: true });
     expect(validateReleaseTarget('v1.0.0', null, ['feat: initial app'])).toEqual({ ok: true });
-    expect(validateReleaseTarget('v0.1.0', null, ['feat: initial app']).ok).toBe(false);
+    expect(validateReleaseTarget('v0.0.1', null, ['feat: initial app']).ok).toBe(false);
+    expect(validateReleaseTarget('v2.0.0', null, ['feat: initial app']).ok).toBe(false);
   });
 
   it('accepts exact required bumps', () => {

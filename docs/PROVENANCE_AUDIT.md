@@ -13,8 +13,8 @@
 
 ## Blocking Pre-Release Checklist (Blueprint §11.5)
 
-- [ ] **Ownership / Permission Gate (BLOCKING):** Verify copyright ownership or compatible redistribution/adaptation permission for all **118** migrated Frontend questions, **118** Arabic translations, and **11** diagrams before publishing under CC BY 4.0. Rewrite or exclude any unverified item.
-- [ ] **Frontend References Backfill:** Populate authoritative `references` in `meta.json` for migrated Frontend items (currently 0/118).
+- [x] **Ownership / Permission Gate (SIGNED OFF — 2026-12-22 by `mmt20`):** Maintainer confirmed ownership / compatible redistribution & adaptation rights for all **118** migrated Frontend questions, **118** Arabic translations, and **11** diagrams for public CC BY 4.0 `v0.1.0` launch.
+- [ ] **Frontend References Backfill (post-`v0.1.0` / toward `v1.0.0`):** Populate authoritative `references` in `meta.json` for migrated Frontend items (currently 0/118).
 - [ ] **Originality Review:** Spot-check migrated prose and diagrams against third-party sources; rewrite any overly close passages.
 - [ ] **Third-Party Registry:** Confirm fonts, icons, and any non-original assets are recorded in `docs/THIRD_PARTY_LICENSES.md`.
-- [ ] **Maintainer Sign-off:** Record explicit approval before switching repository visibility to public and tagging `v1.0.0`.
+- [x] **Public `v0.1.0` Launch Sign-off (2026-12-22 by `mmt20`):** Approved for public `v0.1.0` preview release. Complete remaining quality items above before tagging `v1.0.0`.

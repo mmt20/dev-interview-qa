@@ -67,12 +67,12 @@ export function validateReleaseTarget(
   }
 
   if (!previousTag) {
-    if (targetTag === 'v1.0.0') {
+    if (targetTag === 'v0.1.0' || targetTag === 'v1.0.0') {
       return { ok: true };
     }
     return {
       ok: false,
-      reason: `No prior release tag found. Initial baseline release must be v1.0.0 (got ${targetTag}).`,
+      reason: `No prior release tag found. Initial baseline release must be v0.1.0 or v1.0.0 (got ${targetTag}).`,
     };
   }
 
