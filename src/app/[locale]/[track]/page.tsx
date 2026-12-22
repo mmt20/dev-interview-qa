@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ProgressBar } from '@/features/progress';
 import { Breadcrumbs } from '@/features/study';
-import { getAllTrackParams, getTrackBySlug } from '@/lib/content';
+import { getAllQuestions, getAllTrackParams, getTrackBySlug } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildTrackMetadata } from '@/lib/seo';
 
@@ -34,6 +35,9 @@ export default async function TrackPage({ params }: TrackPageProps) {
   const dict = getDictionary(locale);
   const trackTitle = (locale === 'ar' && track.config.title.ar) || track.config.title.en;
   const trackDesc = (locale === 'ar' && track.config.description.ar) || track.config.description.en;
+  const trackQuestionIds = getAllQuestions()
+    .filter((q) => q.track === track.config.slug)
+    .map((q) => q.id);
 
   return (
     <div>
@@ -48,6 +52,11 @@ export default async function TrackPage({ params }: TrackPageProps) {
           {track.questionCount} {dict.tracks.questionsLabel} · {track.categoryCount}{' '}
           {dict.tracks.categoriesLabel}
         </p>
+        {trackQuestionIds.length > 0 ? (
+          <div className="max-w-md pt-2">
+            <ProgressBar questionIds={trackQuestionIds} completedLabel={dict.progress.completed} />
+          </div>
+        ) : null}
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

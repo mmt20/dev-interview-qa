@@ -7,7 +7,8 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LOCALES } from '@/config/locales';
 import { SITE_CONFIG } from '@/config/site';
-import { getDirection, isLocale } from '@/lib/i18n';
+import { SearchTrigger } from '@/features/search';
+import { getDictionary, getDirection, isLocale } from '@/lib/i18n';
 import '@/styles/globals.css';
 
 const geist = Geist({
@@ -57,6 +58,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   const dir = getDirection(locale);
+  const dict = getDictionary(locale);
 
   return (
     <html
@@ -68,7 +70,22 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body className="flex min-h-screen flex-col">
         {/* Same-origin beforeInteractive script (script-src 'self'): hoisted to <head> by Next.js, zero inline script, zero theme flash */}
         <Script src="/scripts/theme-init.js" strategy="beforeInteractive" />
-        <SiteHeader locale={locale} />
+        <SiteHeader
+          locale={locale}
+          searchSlot={
+            <SearchTrigger
+              locale={locale}
+              triggerLabel={dict.search.trigger}
+              shortcutLabel={dict.search.shortcut}
+              labels={{
+                placeholder: dict.search.placeholder,
+                empty: dict.search.empty,
+                close: dict.search.close,
+                resultsLabel: dict.search.resultsLabel,
+              }}
+            />
+          }
+        />
         <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">{children}</main>
         <SiteFooter locale={locale} />
       </body>

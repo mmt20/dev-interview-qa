@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ProgressBackupTrigger, ProgressBar } from '@/features/progress';
 import { getBuildInfo } from '@/lib/build-info';
-import { getTrackSummaries } from '@/lib/content';
+import { getAllQuestions, getTrackSummaries } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildHomeMetadata } from '@/lib/seo';
 
@@ -26,6 +27,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const dict = getDictionary(locale);
   const buildInfo = getBuildInfo();
   const trackSummaries = getTrackSummaries();
+  const allQuestionIds = getAllQuestions().map((q) => q.id);
 
   return (
     <div className="space-y-12">
@@ -37,6 +39,40 @@ export default async function HomePage({ params }: HomePageProps) {
           {dict.hero.title}
         </h1>
         <p className="max-w-2xl text-(--ink-secondary)">{dict.hero.subtitle}</p>
+        <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="min-w-[220px] max-w-sm flex-1">
+            <ProgressBar questionIds={allQuestionIds} completedLabel={dict.progress.completed} />
+          </div>
+          <Link
+            href={`/${locale}/flashcards`}
+            className="rounded-md bg-(--btn-active-bg) px-3.5 py-1.5 text-xs font-medium text-(--btn-active-ink) transition-opacity hover:opacity-90"
+          >
+            {dict.nav.flashcards}
+          </Link>
+          <ProgressBackupTrigger
+            buttonLabel={dict.progress.backupButton}
+            validQuestionIds={allQuestionIds}
+            labels={{
+              exportJson: dict.progress.exportJson,
+              importJson: dict.progress.importJson,
+              mergeMode: dict.progress.mergeMode,
+              replaceMode: dict.progress.replaceMode,
+              replaceConfirm: dict.progress.replaceConfirm,
+              applyImport: dict.progress.applyImport,
+              pruneArchived: dict.progress.pruneArchived,
+              previewTitle: dict.progress.previewTitle,
+              validIdsLabel: dict.progress.validIdsLabel,
+              newlyLearnedLabel: dict.progress.newlyLearnedLabel,
+              boxUpgradesLabel: dict.progress.boxUpgradesLabel,
+              normalizedLabel: dict.progress.normalizedLabel,
+              archivedLabel: dict.progress.archivedLabel,
+              invalidFile: dict.progress.invalidFile,
+              futureVersionError: dict.progress.futureVersionError,
+              close: dict.progress.close,
+              importSuccess: dict.progress.importSuccess,
+            }}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="tracks-heading" className="space-y-5">

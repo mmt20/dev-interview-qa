@@ -33,6 +33,7 @@
     "clsx": "^2.1.1",
     "fast-xml-parser": "^5.12.1",
     "gray-matter": "^4.0.3",
+    "mermaid": "^13.0.0",
     "next": "^16.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -54,15 +55,19 @@
     "@commitlint/config-conventional": "^19.8.0",
     "@next/bundle-analyzer": "^16.1.6",
     "@tailwindcss/postcss": "^4.0.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
     "eslint": "^9.22.0",
     "eslint-config-next": "^16.1.6",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-boundaries": "^5.0.1",
     "husky": "^9.1.7",
+    "jsdom": "^31.3.0",
     "lint-staged": "^15.5.0",
     "parse5": "^7.2.1",
     "postcss": "^8.5.3",
@@ -70,6 +75,7 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.0",
-    "vitest": "^3.0.9"
+    "vitest": "^3.0.9",
+    "vitest-axe": "^0.1.0"
   }
 }

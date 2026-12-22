@@ -221,6 +221,26 @@ export function buildSitemapEntries(
         },
       },
     },
+    {
+      url: absoluteUrl('/en/flashcards'),
+      alternates: {
+        languages: {
+          en: absoluteUrl('/en/flashcards'),
+          ar: absoluteUrl('/ar/flashcards'),
+          'x-default': absoluteUrl('/en/flashcards'),
+        },
+      },
+    },
+    {
+      url: absoluteUrl('/ar/flashcards'),
+      alternates: {
+        languages: {
+          en: absoluteUrl('/en/flashcards'),
+          ar: absoluteUrl('/ar/flashcards'),
+          'x-default': absoluteUrl('/en/flashcards'),
+        },
+      },
+    },
   ];
 
   for (const track of tracks) {

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { LevelBadge } from '@/components/shared/LevelBadge';
-import { Breadcrumbs } from '@/features/study';
+import { ProgressBar } from '@/features/progress';
+import { Breadcrumbs, CategoryQuestionList, type CategoryQuestionRow } from '@/features/study';
 import { getAllCategoryParams, getCategoryBySlug } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildCategoryMetadata } from '@/lib/seo';
@@ -37,6 +36,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const catTitle =
     (locale === 'ar' && data.category.config.title.ar) || data.category.config.title.en;
 
+  const questionIds = data.questions.map((q) => q.id);
+  const rows: CategoryQuestionRow[] = data.questions.map((q) => {
+    const useAr = locale === 'ar' && q.arFrontmatter !== null;
+    const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
+    return {
+      id: q.id,
+      track: q.track,
+      category: q.category,
+      slug: q.slug,
+      level: q.level,
+      title: fm.title,
+      summary: fm.summary,
+      contentLocale: useAr ? 'ar' : 'en',
+      contentDir: useAr ? 'rtl' : 'ltr',
+      hasDiagram: q.hasDiagram,
+      showUntranslatedBadge: locale === 'ar' && !q.hasArabicTranslation,
+    };
+  });
+
   return (
     <div>
       <Breadcrumbs
@@ -47,60 +65,31 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ]}
       />
 
-      <header className="mb-8 space-y-2">
+      <header className="mb-8 space-y-3">
         <h1 className="text-3xl font-semibold tracking-tighter text-(--ink)">{catTitle}</h1>
         <p className="font-mono text-xs text-(--muted)">
           {data.questions.length} {dict.tracks.questionsLabel}
         </p>
+        {questionIds.length > 0 ? (
+          <div className="max-w-md pt-1">
+            <ProgressBar questionIds={questionIds} completedLabel={dict.progress.completed} />
+          </div>
+        ) : null}
       </header>
 
-      {data.questions.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="rounded-lg border border-(--border) bg-(--surface) p-6 text-sm text-(--muted)">
           {dict.tracks.emptyCategory}
         </div>
       ) : (
-        <ol className="space-y-3">
-          {data.questions.map((q) => {
-            const useAr = locale === 'ar' && q.arFrontmatter !== null;
-            const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-            const showUntranslatedBadge = locale === 'ar' && !q.hasArabicTranslation;
-
-            return (
-              <li key={q.id}>
-                <Link
-                  href={`/${locale}/${q.track}/${q.category}/${q.slug}`}
-                  className="block rounded-lg border border-(--border) bg-(--surface) p-5 transition-colors hover:border-(--border-strong)"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-semibold tracking-[-0.02em] text-(--ink)">
-                      {fm.title}
-                    </h2>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {q.hasDiagram ? (
-                        <span className="rounded-full border border-(--accent)/40 px-2 py-0.5 font-mono text-[0.65rem] text-(--accent)">
-                          {dict.study.diagramBadge}
-                        </span>
-                      ) : null}
-                      {showUntranslatedBadge ? (
-                        <span className="rounded-full border border-(--border) px-2 py-0.5 font-mono text-[0.65rem] text-(--muted)">
-                          {dict.study.untranslatedBadge}
-                        </span>
-                      ) : null}
-                      <LevelBadge level={q.level} label={dict.levels[q.level]} />
-                    </div>
-                  </div>
-                  <p
-                    lang={useAr ? 'ar' : 'en'}
-                    dir={useAr ? 'rtl' : 'ltr'}
-                    className="mt-2 line-clamp-2 text-sm text-(--muted)"
-                  >
-                    {fm.summary}
-                  </p>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        <CategoryQuestionList
+          items={rows}
+          locale={locale}
+          allLevelsLabel={dict.filters.allLevels}
+          levelLabels={dict.levels}
+          diagramBadge={dict.study.diagramBadge}
+          untranslatedBadge={dict.study.untranslatedBadge}
+        />
       )}
     </div>
   );

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 import { LevelBadge } from '@/components/shared/LevelBadge';
-import { InteractiveDiagram } from '@/features/diagrams';
+import { InteractiveDiagram, MermaidDiagram, SanitizedSvgScene } from '@/features/diagrams';
+import { MarkLearnedButton } from '@/features/progress';
 import {
   Breadcrumbs,
   Callout,
@@ -64,6 +65,29 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
         <InteractiveDiagram spec={spec} locale={question.uiLocale} labels={dict.study.diagram} />
       );
     },
+    SvgDiagram: (props) => {
+      const file = typeof props.file === 'string' ? props.file : '';
+      const sanitizedSvg = question.diagrams.svg[file];
+      if (!sanitizedSvg) return null;
+      return (
+        <SanitizedSvgScene
+          sanitizedSvg={sanitizedSvg}
+          caption={typeof props.caption === 'string' ? props.caption : undefined}
+        />
+      );
+    },
+    MermaidDiagram: (props) => {
+      const file = typeof props.file === 'string' ? props.file : '';
+      const definition = question.diagrams.mermaid[file];
+      if (!definition) return null;
+      return (
+        <MermaidDiagram
+          definition={definition}
+          diagramId={`${question.meta.id}-${file}`}
+          caption={typeof props.caption === 'string' ? props.caption : undefined}
+        />
+      );
+    },
   };
 
   const MdxArticle = await compileQuestionMdx(question.mdxBody, mdxComponents);
@@ -104,11 +128,18 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
               </span>
             ))}
           </div>
-          <EditOnGitHub
-            label={dict.study.editOnGitHub}
-            contentRelativeDir={question.contentRelativeDir}
-            filename={editFile}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <MarkLearnedButton
+              questionId={question.meta.id}
+              markLabel={dict.progress.markLearned}
+              learnedLabel={dict.progress.learned}
+            />
+            <EditOnGitHub
+              label={dict.study.editOnGitHub}
+              contentRelativeDir={question.contentRelativeDir}
+              filename={editFile}
+            />
+          </div>
         </div>
         <h1 className="text-3xl leading-[1.15] font-semibold tracking-tighter text-(--ink) sm:text-4xl">
           {question.frontmatter.title}

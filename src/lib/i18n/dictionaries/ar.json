@@ -3,7 +3,8 @@
   "nav": {
     "frontend": "Frontend",
     "backend": "Backend",
-    "devops": "DevOps"
+    "devops": "DevOps",
+    "flashcards": "البطاقات"
   },
   "hero": {
     "eyebrow": "مراجعة مقابلات تقنية مفتوحة المصدر",
@@ -28,6 +29,62 @@
     "junior": "مبتدئ",
     "mid": "متوسط",
     "senior": "متقدم"
+  },
+  "filters": {
+    "allLevels": "كل المستويات"
+  },
+  "search": {
+    "trigger": "بحث",
+    "shortcut": "Ctrl K",
+    "placeholder": "ابحث في الأسئلة والوسوم والمسارات...",
+    "empty": "لا توجد نتائج مطابقة.",
+    "close": "إغلاق البحث",
+    "resultsLabel": "نتائج البحث"
+  },
+  "progress": {
+    "markLearned": "تحديد كمكتمل",
+    "learned": "مكتمل",
+    "completed": "مكتمل",
+    "backupButton": "نسخ التقدم",
+    "exportJson": "تصدير JSON",
+    "importJson": "استيراد JSON",
+    "mergeMode": "دمج (موصى به — لا يمسح التقدم المحلي)",
+    "replaceMode": "استبدال (استبدال التقدم المحلي بالنسخة الموحّدة)",
+    "replaceConfirm": "أفهم أن الاستبدال سيمسح تقدمي المحلي الحالي.",
+    "applyImport": "تطبيق الاستيراد",
+    "pruneArchived": "تنظيف المعرّفات المؤرشفة",
+    "previewTitle": "معاينة قبل الاستيراد",
+    "validIdsLabel": "أسئلة صالحة في الملف",
+    "newlyLearnedLabel": "مكتملة حديثًا",
+    "boxUpgradesLabel": "ترقيات صناديق Leitner",
+    "normalizedLabel": "سجلات غير متسقة تم توحيدها",
+    "archivedLabel": "معرّفات مؤرشفة أو غير معروفة",
+    "invalidFile": "تعذر قراءة ملف النسخة الاحتياطية JSON.",
+    "futureVersionError": "هذه النسخة الاحتياطية من إصدار أحدث من التطبيق.",
+    "close": "إغلاق",
+    "importSuccess": "تم تحديث التقدم بنجاح."
+  },
+  "flashcards": {
+    "title": "البطاقات التعليمية",
+    "subtitle": "مراجعة بنظام Leitner للمتباعد الزمني متزامنة مع تقدمك المحلي.",
+    "trackAll": "كل المسارات",
+    "categoryAll": "كل الأقسام",
+    "levelAll": "كل المستويات",
+    "unlearnedOnly": "غير المكتملة فقط",
+    "flipHint": "اضغط أو انقر على Space لإظهار الملخص",
+    "showAnswer": "إظهار الإجابة",
+    "stillLearning": "لا أزال أتعلم",
+    "knowIt": "أعرفها",
+    "reviewMissed": "مراجعة الفائتة",
+    "restart": "إعادة الجلسة",
+    "emptyDeck": "لا توجد بطاقات تطابق التصفية الحالية.",
+    "sessionComplete": "انتهت الجلسة",
+    "viewQuestion": "فتح السؤال كاملًا",
+    "boxLabel": "صندوق",
+    "shortcutsHint": "الاختصارات: Space قلب · 1 لا أزال أتعلم · 2 أعرفها · ←/→ تنقل",
+    "knownCount": "أعرفها",
+    "learningCount": "لا أزال أتعلم",
+    "progressLabel": "بطاقة"
   },
   "study": {
     "home": "الرئيسية",

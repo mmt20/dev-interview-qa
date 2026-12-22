@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { Locale } from '@/config/locales';
 import { getDictionary } from '@/lib/i18n';
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -6,9 +7,10 @@ import { ThemeToggle } from './ThemeToggle';
 
 interface SiteHeaderProps {
   locale: Locale;
+  searchSlot?: ReactNode;
 }
 
-export function SiteHeader({ locale }: SiteHeaderProps) {
+export function SiteHeader({ locale, searchSlot }: SiteHeaderProps) {
   const dict = getDictionary(locale);
 
   return (
@@ -43,7 +45,14 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             >
               {dict.nav.devops}
             </Link>
+            <Link
+              href={`/${locale}/flashcards`}
+              className="rounded-md px-2.5 py-1 text-xs font-medium text-(--muted) transition-colors hover:bg-(--surface-hover) hover:text-(--ink)"
+            >
+              {dict.nav.flashcards}
+            </Link>
           </div>
+          {searchSlot}
           <LocaleSwitcher locale={locale} label={dict.localeSwitcher.label} />
           <ThemeToggle
             label={dict.theme.toggleLabel}

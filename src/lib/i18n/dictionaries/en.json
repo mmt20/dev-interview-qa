@@ -3,7 +3,8 @@
   "nav": {
     "frontend": "Frontend",
     "backend": "Backend",
-    "devops": "DevOps"
+    "devops": "DevOps",
+    "flashcards": "Flashcards"
   },
   "hero": {
     "eyebrow": "Open-Source Interview Prep",
@@ -28,6 +29,62 @@
     "junior": "Junior",
     "mid": "Mid",
     "senior": "Senior"
+  },
+  "filters": {
+    "allLevels": "All levels"
+  },
+  "search": {
+    "trigger": "Search",
+    "shortcut": "Ctrl K",
+    "placeholder": "Search questions, tags, tracks...",
+    "empty": "No matching questions found.",
+    "close": "Close search",
+    "resultsLabel": "Search results"
+  },
+  "progress": {
+    "markLearned": "Mark as learned",
+    "learned": "Learned",
+    "completed": "completed",
+    "backupButton": "Progress backup",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "mergeMode": "Merge (recommended — never loses local progress)",
+    "replaceMode": "Replace (overwrite local progress with normalized backup)",
+    "replaceConfirm": "I understand Replace will overwrite my current local progress.",
+    "applyImport": "Apply import",
+    "pruneArchived": "Prune archived IDs",
+    "previewTitle": "Import dry-run preview",
+    "validIdsLabel": "Valid questions in file",
+    "newlyLearnedLabel": "Newly learned",
+    "boxUpgradesLabel": "Leitner box upgrades",
+    "normalizedLabel": "Inconsistent entries normalized",
+    "archivedLabel": "Archived / unrecognized IDs",
+    "invalidFile": "Could not parse backup JSON file.",
+    "futureVersionError": "This backup was created by a newer version of the app.",
+    "close": "Close",
+    "importSuccess": "Progress updated successfully."
+  },
+  "flashcards": {
+    "title": "Flashcards",
+    "subtitle": "Leitner spaced-repetition deck synced with your local study progress.",
+    "trackAll": "All tracks",
+    "categoryAll": "All categories",
+    "levelAll": "All levels",
+    "unlearnedOnly": "Unlearned only",
+    "flipHint": "Click or press Space to reveal summary",
+    "showAnswer": "Show answer",
+    "stillLearning": "Still learning",
+    "knowIt": "Know it",
+    "reviewMissed": "Review missed",
+    "restart": "Restart deck",
+    "emptyDeck": "No flashcards match the current filters.",
+    "sessionComplete": "Session complete",
+    "viewQuestion": "Open full question",
+    "boxLabel": "Box",
+    "shortcutsHint": "Shortcuts: Space flip · 1 still learning · 2 know it · ←/→ navigate",
+    "knownCount": "Know it",
+    "learningCount": "Still learning",
+    "progressLabel": "Card"
   },
   "study": {
     "home": "Home",

@@ -19,7 +19,7 @@ export function FallbackBanner({
   const folderUrl = GITHUB_CONFIG.folderUrl(contentRelativeDir);
 
   return (
-    <aside role="status" className="mb-8 rounded-lg border border-(--accent)/40 bg-(--surface) p-4">
+    <div role="status" className="mb-8 rounded-lg border border-(--accent)/40 bg-(--surface) p-4">
       <p className="text-sm font-semibold text-(--ink)">{title}</p>
       <p className="mt-1 text-sm text-(--ink-secondary)">{body}</p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -40,6 +40,6 @@ export function FallbackBanner({
           {folderCta}
         </a>
       </div>
-    </aside>
+    </div>
   );
 }
