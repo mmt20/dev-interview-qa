@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "do-obs-slis-slos-error-budgets-and-alerting",
+  "level": "senior",
+  "tags": ["sre", "slo", "alerting", "observability"],
+  "order": 3,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Google SRE Book — Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "type": "book"
+    },
+    {
+      "title": "Google SRE Workbook — Alerting on SLOs",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "type": "book"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

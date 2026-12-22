@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "be-cache-cache-stampede-and-ttl-jitter",
+  "level": "senior",
+  "tags": ["caching", "reliability", "redis", "performance"],
+  "order": 2,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "AWS Builders Library — Caching Challenges",
+      "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+      "type": "article"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

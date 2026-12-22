@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "do-net-linux-processes-signals-and-troubleshooting",
+  "level": "junior",
+  "tags": ["linux", "troubleshooting", "processes", "signals"],
+  "order": 1,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Linux signal(7) Manual Page",
+      "url": "https://man7.org/linux/man-pages/man7/signal.7.html",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

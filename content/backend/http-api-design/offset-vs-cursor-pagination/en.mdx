@@ -1,0 +1,37 @@
+---
+title: "Offset vs Cursor Pagination"
+summary: "Offset pagination skips N rows from the start of a result set, while cursor (keyset) pagination resumes from an opaque marker tied to the last returned sort key for stable, fast traversal."
+seniorInsight: "OFFSET degrades linearly on deep pages because the database still scans and discards skipped rows. Cursor pagination avoids duplicate or missing records under concurrent writes, provided the cursor uses a unique tie-breaker column."
+followUps:
+  - "Why do you need a tie-breaker like id alongside created_at in keyset pagination?"
+  - "When is offset pagination still acceptable in production UIs?"
+  - "How should a cursor token be encoded so clients do not depend on internal schema?"
+---
+
+Pagination keeps API payloads bounded and predictable. Choosing between offset and cursor pagination changes both database cost and consistency when rows are inserted or deleted between page requests.
+
+## SQL Comparison
+
+```sql
+-- Offset: scans and discards 10,000 rows before returning 20
+SELECT id, title, created_at
+FROM posts
+ORDER BY created_at DESC, id DESC
+LIMIT 20 OFFSET 10000;
+
+-- Cursor (keyset): jumps straight via composite index (created_at, id)
+SELECT id, title, created_at
+FROM posts
+WHERE (created_at, id) < ('2026-12-01T10:00:00Z', 48219)
+ORDER BY created_at DESC, id DESC
+LIMIT 20;
+```
+
+## Trade-offs
+
+| Aspect | Offset | Cursor (Keyset) |
+| --- | --- | --- |
+| Deep page latency | O(offset + limit) | O(limit) with matching index |
+| Concurrent inserts/deletes | Can duplicate or skip rows | Stable position |
+| Random page jump (page 47) | Supported natively | Not supported directly |
+| Implementation complexity | Minimal | Needs opaque cursor + tie-breaker |

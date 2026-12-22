@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-auth-sessions-vs-jwt",
+  "level": "junior",
+  "tags": ["auth", "sessions", "jwt", "security"],
+  "order": 1,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "RFC 7519 — JSON Web Token (JWT)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc7519",
+      "type": "spec"
+    },
+    {
+      "title": "OWASP Session Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "docker-multi-stage",
+  "title": {
+    "en": "Docker Layer Caching & Multi-Stage Build"
+  },
+  "ariaLabel": {
+    "en": "Flow from cached dependency layer through builder stage into slim runtime image"
+  },
+  "lanes": [
+    {
+      "id": "lane-build",
+      "label": {
+        "en": "Build Pipeline"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "Base + lockfile"
+          },
+          "explanation": {
+            "en": "Copies package.json and pnpm-lock.yaml first so unchanged deps stay cached."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "Install deps"
+          },
+          "explanation": {
+            "en": "Installs dependencies in a reusable layer; skipped on code-only commits."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "Compile app"
+          },
+          "explanation": {
+            "en": "Copies source and builds production bundle inside the larger builder stage."
+          }
+        },
+        {
+          "id": "s3",
+          "title": {
+            "en": "Copy to runtime"
+          },
+          "explanation": {
+            "en": "Copies only built artifacts to a tiny non-root runtime image without build tools."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 130
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "n-base",
+        "x": 8,
+        "y": 38,
+        "w": 92,
+        "h": 48,
+        "rx": 7,
+        "label": "Lockfile",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-1",
+        "d": "M100 62 H122",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "n-deps",
+        "x": 122,
+        "y": 38,
+        "w": 88,
+        "h": 48,
+        "rx": 7,
+        "label": "Deps Cache",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-2",
+        "d": "M210 62 H232",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "n-bld",
+        "x": 232,
+        "y": 38,
+        "w": 84,
+        "h": 48,
+        "rx": 7,
+        "label": "Builder",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-3",
+        "d": "M316 62 H340",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "n-rt",
+        "x": 340,
+        "y": 38,
+        "w": 92,
+        "h": 48,
+        "rx": 7,
+        "label": "Slim Runtime",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [3]
+      }
+    ]
+  }
+}

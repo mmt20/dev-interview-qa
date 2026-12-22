@@ -1,0 +1,20 @@
+---
+title: "L4 vs L7 Load Balancing"
+summary: "Layer 4 load balancers forward raw TCP/UDP packets based only on IP and port for maximum throughput; Layer 7 load balancers parse HTTP/gRPC to route by path, headers, cookies, or TLS SNI and support richer observability."
+seniorInsight: "Many production architectures pair both: a cloud L4 balancer distributes raw traffic across multiple L7 Ingress/Envoy proxies so the edge scales horizontally without becoming a single bottleneck."
+followUps:
+  - "Why does HTTP/2 multiplexing require L7 awareness to balance requests evenly?"
+  - "Which layer handles path-based routing like /api -> backend and / -> web?"
+  - "What latency overhead does L7 TLS termination add compared to TCP passthrough?"
+---
+
+Choosing Layer 4 vs Layer 7 depends on whether you need ultra-fast packet forwarding or protocol-aware routing and policies.
+
+## Comparison
+
+| Aspect | Layer 4 (TCP/UDP) | Layer 7 (HTTP/gRPC) |
+| --- | --- | --- |
+| Inspects | IP addresses & ports | Headers, URL paths, cookies, methods |
+| TLS termination | Optional passthrough | Usually terminates TLS |
+| Throughput | Very high, minimal CPU | Slightly lower due to parsing |
+| gRPC/HTTP2 balancing | Per-connection only | Per-request across backends |

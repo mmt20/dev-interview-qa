@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "do-k8s-pods-deployments-and-services",
+  "level": "junior",
+  "tags": ["kubernetes", "pods", "deployments", "services"],
+  "order": 1,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Kubernetes Pods Concept",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/",
+      "type": "official-docs"
+    },
+    {
+      "title": "Kubernetes Services Concept",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

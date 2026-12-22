@@ -1,0 +1,35 @@
+---
+title: "Solving the N+1 Query Problem"
+summary: "The N+1 problem happens when code runs 1 query to fetch N parent rows and then N separate queries in a loop to load each parent’s related records, multiplying network round-trips and latency."
+seniorInsight: "N+1 bugs often hide in local development with 5 seed rows and blow up only in production with 200+ rows. Catch them early with query-count assertions in integration tests, SQL joins, batched IN queries, or DataLoader per request."
+followUps:
+  - "When can a SQL JOIN return duplicate parent rows and inflate payload size?"
+  - "How does GraphQL DataLoader avoid leaking cached rows across users?"
+  - "Which database metrics surface N+1 regressions fastest?"
+---
+
+Even if each query takes only 2ms, 100 sequential queries add 200ms of latency and tie up a pooled database connection far longer than necessary.
+
+## Before and After
+
+```ts
+// Bad: 1 query for orders + N queries for customers
+const orders = await db.query('SELECT id, customer_id FROM orders LIMIT 50');
+for (const order of orders) {
+  order.customer = await db.query('SELECT id, name FROM customers WHERE id = $1', [order.customer_id]);
+}
+
+// Good: single JOIN or batched WHERE id = ANY($1)
+const rows = await db.query(`
+  SELECT o.id, c.id AS customer_id, c.name AS customer_name
+  FROM orders o
+  JOIN customers c ON c.id = o.customer_id
+  LIMIT 50
+`);
+```
+
+## Remediation Options
+
+- **SQL JOIN:** Best for 1-to-1 or small bounded 1-to-many relations.
+- **Batched IN / ANY($1):** Keeps parent and child rows separate with only 2 round-trips total.
+- **Per-request DataLoader:** Coalesces lookups within one tick (never share instances globally across requests).

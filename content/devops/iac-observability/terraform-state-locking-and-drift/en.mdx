@@ -1,0 +1,30 @@
+---
+title: "Terraform State, Locking, and Drift Detection"
+summary: "Terraform tracks managed cloud resources in a state file. Production teams store state in an encrypted remote backend with state locking (preventing concurrent applies) and run scheduled plan checks to detect manual console drift."
+seniorInsight: "State files frequently contain plaintext secrets (DB passwords, keys). Never commit terraform.tfstate to Git, isolate blast radius with small per-environment state roots instead of one giant monolith, and run apply strictly through CI with PR plan review."
+followUps:
+  - "What happens if two CI jobs run terraform apply simultaneously without locking?"
+  - "How do you recover safely when someone manually edits a resource in the cloud console?"
+  - "Why do teams separate networking/database state from fast-moving app state?"
+---
+
+Terraform state is the bridge between declarative HCL code and live cloud resource IDs. Protecting its integrity protects your entire infrastructure.
+
+## Remote Backend Example
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket       = "acme-terraform-state-prod"
+    key          = "network/terraform.tfstate"
+    region       = "eu-central-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+```
+
+## Operational Rules
+
+- Restrict IAM access to the state bucket strictly to CI runners and break-glass admins.
+- Enable bucket versioning so corrupted state can be recovered safely.

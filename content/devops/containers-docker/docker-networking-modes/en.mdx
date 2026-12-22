@@ -1,0 +1,20 @@
+---
+title: "Docker Networking Modes"
+summary: "Docker offers bridge (isolated virtual network with DNS on user-defined bridges), host (shares host network namespace directly), none (no network), and overlay (multi-host Swarm networking)."
+seniorInsight: "Always prefer user-defined bridge networks over the legacy default docker0 bridge because user-defined bridges provide automatic embedded DNS resolution by container name and cleaner isolation between stacks."
+followUps:
+  - "Why does localhost inside a container not reach a service running on the host?"
+  - "What security trade-off does --network=host introduce?"
+  - "How do published ports (-p 8080:3000) interact with container firewalls?"
+---
+
+Choosing the right network driver determines how containers discover one another and how isolated they stay from the host machine.
+
+## Drivers Summary
+
+| Driver | Isolation | DNS Discovery | Typical Use |
+| --- | --- | --- | --- |
+| User-defined bridge | High | Built-in by container name | Local dev & Docker Compose |
+| Host | None (shared netns) | Host resolver | Ultra-low-latency collectors |
+| Overlay | Multi-host encrypted option | Service name | Multi-node clusters |
+| None | Complete | None | Offline batch / untrusted sandboxes |

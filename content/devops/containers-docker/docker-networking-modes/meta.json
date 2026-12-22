@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "do-dock-docker-networking-modes",
+  "level": "junior",
+  "tags": ["docker", "networking", "containers"],
+  "order": 3,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Docker Networking Drivers",
+      "url": "https://docs.docker.com/engine/network/drivers/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

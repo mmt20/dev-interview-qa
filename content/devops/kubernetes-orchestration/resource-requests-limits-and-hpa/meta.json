@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "do-k8s-resource-requests-limits-and-hpa",
+  "level": "senior",
+  "tags": ["kubernetes", "hpa", "scaling", "performance"],
+  "order": 4,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Kubernetes Resource Management",
+      "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "type": "official-docs"
+    },
+    {
+      "title": "Kubernetes Horizontal Pod Autoscaling",
+      "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

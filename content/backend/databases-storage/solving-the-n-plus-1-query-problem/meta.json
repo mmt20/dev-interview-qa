@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-db-solving-the-n-plus-1-query-problem",
+  "level": "junior",
+  "tags": ["databases", "sql", "performance", "orm"],
+  "order": 2,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "PostgreSQL EXPLAIN Documentation",
+      "url": "https://www.postgresql.org/docs/current/using-explain.html",
+      "type": "official-docs"
+    },
+    {
+      "title": "GraphQL DataLoader Batching",
+      "url": "https://github.com/graphql/dataloader",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

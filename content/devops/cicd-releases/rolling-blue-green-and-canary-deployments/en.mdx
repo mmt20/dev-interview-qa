@@ -1,0 +1,19 @@
+---
+title: "Rolling vs Blue-Green vs Canary Deployments"
+summary: "Rolling updates gradually replace replicas in place; blue-green runs a full parallel environment for instant cutover/rollback; canary sends a tiny fraction of live traffic to the new release first and expands based on error/latency metrics."
+seniorInsight: "Progressive traffic shifting only reduces risk when paired with backward-compatible database migrations (expand-and-contract) and automated rollback alerts on error rate and P99 latency."
+followUps:
+  - "Why does blue-green double compute cost temporarily?"
+  - "Which metrics should gate automatic canary promotion or rollback?"
+  - "How do feature flags complement canary deployments?"
+---
+
+Every deployment strategy balances rollback speed, extra infrastructure cost, and blast radius during a bad release.
+
+## Comparison
+
+| Strategy | Blast Radius | Rollback Speed | Compute Overhead |
+| --- | --- | --- | --- |
+| Rolling | Partial (scales with batch) | Moderate (re-roll previous tag) | Low |
+| Blue-Green | Zero until switch, then 100% | Instant router switch | High (2x temporarily) |
+| Canary | Very low (1% -> 5% -> 25%) | Instant traffic shift back | Low–Moderate |

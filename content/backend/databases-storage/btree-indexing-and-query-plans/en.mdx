@@ -1,0 +1,33 @@
+---
+title: "B-Tree Indexing and Query Plans"
+summary: "A B-Tree index stores sorted keys in a balanced tree so equality and range queries finish in O(log n) page reads instead of scanning every heap page sequentially."
+seniorInsight: "Indexes speed reads but slow every INSERT/UPDATE/DELETE and consume RAM and WAL. Always read EXPLAIN (ANALYZE, BUFFERS): a composite index (a, b) serves WHERE a = ? and WHERE a = ? AND b = ?, but generally not WHERE b = ? alone."
+followUps:
+  - "Why does the leftmost prefix rule govern composite B-Tree indexes?"
+  - "What is an Index Only Scan and how does the visibility map affect it?"
+  - "Why might PostgreSQL still choose a Seq Scan even when an index exists?"
+---
+
+B-Tree indexes keep search keys sorted in balanced pages, making lookups for equality (`=`), ranges (`<`, `>`, `BETWEEN`), and ordered `LIMIT` queries dramatically faster than scanning the entire heap.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Inspecting a Query Plan
+
+```sql
+CREATE INDEX idx_orders_user_created
+  ON orders (user_id, created_at DESC);
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total_cents
+FROM orders
+WHERE user_id = 42
+  AND created_at >= now() - interval '30 days'
+ORDER BY created_at DESC
+LIMIT 20;
+```
+
+## Common Pitfalls
+
+- Wrapping an indexed column in a function (`LOWER(email)`) defeats a plain index unless you build a matching expression index.
+- High-write tables suffer extra bloat and slower updates when over-indexed.

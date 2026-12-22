@@ -1,0 +1,29 @@
+---
+title: "Caching Patterns and Eviction Policies"
+summary: "Cache-aside loads from the database on a miss and populates the cache lazily; write-through updates both cache and database together on every write. Eviction policies like LRU or LFU reclaim memory when the cache fills."
+seniorInsight: "Cache-aside is resilient because a cache outage degrades latency rather than blocking writes, while invalidating on writes avoids serving stale data indefinitely. Always pick TTLs and eviction policies (allkeys-lru / allkeys-lfu) deliberately so Redis never hits OOM."
+followUps:
+  - "Why is deleting a cache key on write often safer than overwriting it?"
+  - "When does LFU outperform LRU for skewed traffic distributions?"
+  - "What happens if two concurrent readers race to populate an empty key?"
+---
+
+Caching moves hot reads into low-latency memory so databases stay focused on durable writes and complex queries.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Cache-Aside Pattern
+
+```ts
+export async function getUserProfile(id: string) {
+  const key = `user:${id}`;
+  const cached = await redis.get(key);
+  if (cached) return JSON.parse(cached);
+
+  const user = await db.users.findById(id);
+  if (user) {
+    await redis.set(key, JSON.stringify(user), 'EX', 300);
+  }
+  return user;
+}
+```

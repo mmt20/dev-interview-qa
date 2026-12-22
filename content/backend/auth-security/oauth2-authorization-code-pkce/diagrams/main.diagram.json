@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "id": "oauth2-pkce-flow",
+  "title": {
+    "en": "OAuth 2.0 Authorization Code + PKCE Flow"
+  },
+  "ariaLabel": {
+    "en": "Step-by-step OAuth 2.0 Authorization Code flow with PKCE challenge and verifier"
+  },
+  "lanes": [
+    {
+      "id": "lane-pkce",
+      "label": {
+        "en": "Authorization Flow"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "Generate PKCE pair"
+          },
+          "explanation": {
+            "en": "Client generates random code_verifier and hashes it with SHA-256 into code_challenge."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "Authorize redirect"
+          },
+          "explanation": {
+            "en": "User authenticates at Auth Server with code_challenge and random state."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "Code returned"
+          },
+          "explanation": {
+            "en": "Auth Server redirects back with short-lived authorization code and matching state."
+          }
+        },
+        {
+          "id": "s3",
+          "title": {
+            "en": "Token exchange"
+          },
+          "explanation": {
+            "en": "Client POSTs code + raw code_verifier; Auth Server verifies hash and issues tokens."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 150
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "n-client",
+        "x": 16,
+        "y": 42,
+        "w": 112,
+        "h": 48,
+        "rx": 8,
+        "label": "Client App",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0, 3]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-auth",
+        "d": "M128 54 H308",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "label",
+        "id": "l-chal",
+        "x": 218,
+        "y": 46,
+        "text": "code_challenge + state",
+        "anchor": "middle",
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "n-as",
+        "x": 308,
+        "y": 42,
+        "w": 116,
+        "h": 48,
+        "rx": 8,
+        "label": "Auth Server",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1, 2, 3]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-code",
+        "d": "M308 78 H128",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "label",
+        "id": "l-code",
+        "x": 218,
+        "y": 94,
+        "text": "auth code + state",
+        "anchor": "middle",
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-tok",
+        "d": "M128 118 H308",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "label",
+        "id": "l-ver",
+        "x": 218,
+        "y": 134,
+        "text": "POST code + code_verifier -> tokens",
+        "anchor": "middle",
+        "activeSteps": [3]
+      }
+    ]
+  }
+}

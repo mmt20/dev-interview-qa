@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "k8s-probe-lifecycle",
+  "title": {
+    "en": "Kubernetes Pod Scheduling & Probe Lifecycle"
+  },
+  "ariaLabel": {
+    "en": "Pod lifecycle from scheduling through startup, readiness, and liveness probes"
+  },
+  "lanes": [
+    {
+      "id": "lane-probes",
+      "label": {
+        "en": "Pod Lifecycle"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "Schedule & start"
+          },
+          "explanation": {
+            "en": "Scheduler assigns the Pod to a node; kubelet pulls the image and starts the container."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "Startup probe"
+          },
+          "explanation": {
+            "en": "Blocks liveness/readiness until slow boot completes without premature restarts."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "Readiness probe"
+          },
+          "explanation": {
+            "en": "Adds the Pod to Service Endpoints only while healthy; removes it cleanly on failure."
+          }
+        },
+        {
+          "id": "s3",
+          "title": {
+            "en": "Liveness probe"
+          },
+          "explanation": {
+            "en": "Restarts only this container if its own event loop or process deadlocks."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 130
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "n-sched",
+        "x": 8,
+        "y": 38,
+        "w": 88,
+        "h": 46,
+        "rx": 7,
+        "label": "Schedule",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-1",
+        "d": "M96 61 H118",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "n-start",
+        "x": 118,
+        "y": 38,
+        "w": 86,
+        "h": 46,
+        "rx": 7,
+        "label": "Startup",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-2",
+        "d": "M204 61 H226",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "n-ready",
+        "x": 226,
+        "y": 38,
+        "w": 92,
+        "h": 46,
+        "rx": 7,
+        "label": "Readiness",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-3",
+        "d": "M318 61 H340",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "n-live",
+        "x": 340,
+        "y": 38,
+        "w": 92,
+        "h": 46,
+        "rx": 7,
+        "label": "Liveness",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [3]
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-auth-password-hashing-and-secrets-hygiene",
+  "level": "mid",
+  "tags": ["security", "passwords", "argon2", "secrets"],
+  "order": 2,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "OWASP Password Storage Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "type": "official-docs"
+    },
+    {
+      "title": "RFC 9106 — Argon2 Memory-Hard Function",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9106",
+      "type": "spec"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

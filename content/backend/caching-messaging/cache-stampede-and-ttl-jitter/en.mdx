@@ -1,0 +1,27 @@
+---
+title: "Cache Stampede and TTL Jitter"
+summary: "A cache stampede (thundering herd) occurs when a hot key expires and hundreds of concurrent requests simultaneously miss the cache and hammer the database to recompute the exact same value."
+seniorInsight: "Combine three defenses: add random jitter to TTLs so keys never expire together, coalesce concurrent misses with a single-flight lock (per process or distributed mutex), and serve stale-while-revalidate data for ultra-hot keys."
+followUps:
+  - "Why does request coalescing inside one Node process still leave multi-instance stampedes?"
+  - "What happens if a holder of a distributed cache lock crashes?"
+  - "How does negative caching defend against cache penetration attacks?"
+---
+
+When a synchronized batch of keys expires on the hour—or a viral homepage key drops out—the database suddenly absorbs the full read QPS it was never sized for.
+
+## TTL Jitter Helper
+
+```ts
+export function jitteredTtlSeconds(baseSeconds: number, jitterRatio = 0.15): number {
+  const spread = baseSeconds * jitterRatio;
+  const delta = (Math.random() * 2 - 1) * spread;
+  return Math.max(1, Math.round(baseSeconds + delta));
+}
+```
+
+## Layered Mitigations
+
+- **Jittered TTLs:** Spreads expirations evenly across time.
+- **Single-flight / mutex:** Only one caller recomputes; peers wait briefly or read stale data.
+- **Negative caching:** Briefly cache "not found" results so bogus IDs cannot bypass the cache.

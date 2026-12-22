@@ -1,0 +1,28 @@
+---
+title: "Readiness vs Liveness vs Startup Probes"
+summary: "Startup probes guard slow initialization, Readiness probes decide whether a Pod receives Service traffic, and Liveness probes decide whether kubelet should restart a stuck container."
+seniorInsight: "Never point a liveness probe at an external database or downstream API—if PostgreSQL blips for 10 seconds, liveness restarts every single API pod simultaneously, turning a minor hiccup into a full crash-loop outage. Check dependencies only in readiness."
+followUps:
+  - "Why do slow-booting apps get killed repeatedly without a startupProbe?"
+  - "What happens to a Pod when readinessProbe fails vs when livenessProbe fails?"
+  - "How do probes interact with rolling deployment maxUnavailable settings?"
+---
+
+Using the right probe for each failure mode keeps Services healthy without causing restart storms.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Recommended Probe Configuration
+
+```yaml
+startupProbe:
+  httpGet: { path: /health/live, port: 3000 }
+  failureThreshold: 30
+  periodSeconds: 2
+readinessProbe:
+  httpGet: { path: /health/ready, port: 3000 }
+  periodSeconds: 5
+livenessProbe:
+  httpGet: { path: /health/live, port: 3000 }
+  periodSeconds: 10
+```

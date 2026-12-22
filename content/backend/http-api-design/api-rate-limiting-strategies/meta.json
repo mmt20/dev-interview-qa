@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-api-api-rate-limiting-strategies",
+  "level": "senior",
+  "tags": ["rate-limiting", "redis", "security", "scalability"],
+  "order": 4,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "RFC 6585 — 429 Too Many Requests",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6585#section-4",
+      "type": "spec"
+    },
+    {
+      "title": "Redis Rate Limiter Pattern",
+      "url": "https://redis.io/glossary/rate-limiting/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,33 @@
+---
+title: "Graceful Shutdown and Zero-Downtime APIs"
+summary: "Graceful shutdown traps SIGTERM, stops accepting new traffic, marks readiness failing, finishes in-flight requests within a bounded deadline, closes database pools, and exits cleanly with code 0."
+seniorInsight: "Kubernetes removes a terminating pod from Service endpoints asynchronously—delay closing the HTTP listener briefly (or wait for preStop sleep) so late-arriving packets from kube-proxy do not receive 502 Bad Gateway errors during rolling deploys."
+followUps:
+  - "Why do rolling deploys require expand-and-contract database migrations?"
+  - "What happens if a container ignores SIGTERM in Kubernetes?"
+  - "Should in-flight shutdown wait forever for hanging client sockets?"
+---
+
+During autoscaling or rolling releases, containers are replaced constantly. Dropping active connections causes avoidable user-visible 502 errors.
+
+## Node.js SIGTERM Handler
+
+```ts
+function attachGracefulShutdown(server: { close: (cb: () => void) => void }, closeDb: () => Promise<void>) {
+  let shuttingDown = false;
+  const shutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Received ${signal}, draining in-flight requests...`);
+    const forceTimer = setTimeout(() => process.exit(1), 15_000);
+    forceTimer.unref();
+
+    server.close(async () => {
+      await closeDb();
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+```

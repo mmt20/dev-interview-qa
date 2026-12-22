@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "do-cicd-fast-deterministic-ci-pipelines",
+  "level": "mid",
+  "tags": ["cicd", "github-actions", "automation", "testing"],
+  "order": 1,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [
+    {
+      "title": "GitHub Actions Security Hardening",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

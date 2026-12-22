@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "tls-reverse-proxy",
+  "title": {
+    "en": "TLS Handshake + L7 Reverse Proxy"
+  },
+  "ariaLabel": {
+    "en": "DNS lookup, TLS 1.3 handshake, reverse proxy termination, and upstream routing"
+  },
+  "lanes": [
+    {
+      "id": "lane-tls",
+      "label": {
+        "en": "Connection Flow"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "DNS lookup"
+          },
+          "explanation": {
+            "en": "Client resolves api.example.com through recursive resolvers to the proxy IP address."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "TLS 1.3 handshake"
+          },
+          "explanation": {
+            "en": "Exchanges key shares and validates the server certificate chain in 1 round-trip."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "L7 termination"
+          },
+          "explanation": {
+            "en": "Reverse proxy decrypts HTTP, enforces CSP/rate limits, and routes by Host/path."
+          }
+        },
+        {
+          "id": "s3",
+          "title": {
+            "en": "Upstream forward"
+          },
+          "explanation": {
+            "en": "Forwards request over a persistent keep-alive pool to healthy backend pods."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 130
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "n-cli",
+        "x": 8,
+        "y": 38,
+        "w": 80,
+        "h": 46,
+        "rx": 7,
+        "label": "Client",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0, 1]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-1",
+        "d": "M88 61 H114",
+        "animateDot": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "node",
+        "id": "n-dns",
+        "x": 114,
+        "y": 38,
+        "w": 74,
+        "h": 46,
+        "rx": 7,
+        "label": "DNS",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-2",
+        "d": "M188 61 H218",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "n-px",
+        "x": 218,
+        "y": 38,
+        "w": 102,
+        "h": 46,
+        "rx": 7,
+        "label": "L7 Proxy/TLS",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [1, 2]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-3",
+        "d": "M320 61 H348",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "n-up",
+        "x": 348,
+        "y": 38,
+        "w": 84,
+        "h": 46,
+        "rx": 7,
+        "label": "Upstream",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [3]
+      }
+    ]
+  }
+}

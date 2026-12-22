@@ -1,0 +1,38 @@
+---
+title: "Idempotency and Idempotency Keys"
+summary: "An operation is idempotent if executing it multiple times produces the same final state as executing it once. Idempotency keys make non-idempotent POST operations like payments safe to retry after timeouts."
+seniorInsight: "Never reject a reused key silently without comparing a hash of the request payload—reusing the same key with different parameters must return 422 or 409. Persist the key and the response inside the same database transaction as the side effect."
+followUps:
+  - "How do you handle two identical requests arriving concurrently with the same key?"
+  - "Which HTTP methods are guaranteed idempotent by RFC 9110?"
+  - "How long should idempotency keys be retained before expiring?"
+---
+
+Networks fail ambiguously: a client that times out cannot tell whether the server never received the request or processed it and lost the response. Idempotency turns retries from dangerous into routine.
+
+## Storing Keys Atomically
+
+```ts
+async function createPayment(userId: string, key: string, payloadHash: string, amountCents: number) {
+  return db.transaction(async (tx) => {
+    const existing = await tx.idempotencyKeys.findUnique({ userId, key });
+    if (existing) {
+      if (existing.payloadHash !== payloadHash) {
+        throw new ConflictError('Idempotency key reused with a different request body.');
+      }
+      return existing.responseBody;
+    }
+
+    const payment = await tx.payments.create({ userId, amountCents, status: 'pending' });
+    const response = { id: payment.id, status: payment.status };
+    await tx.idempotencyKeys.insert({ userId, key, payloadHash, responseBody: response });
+    return response;
+  });
+}
+```
+
+## Key Design Rules
+
+- Enforce a UNIQUE constraint on `(user_id, idempotency_key)` to stop concurrent race conditions.
+- Validate the request body hash matches the original request before replaying a stored response.
+- Set a clear TTL (commonly 24 hours for payment APIs) and prune expired rows in batches.

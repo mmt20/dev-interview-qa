@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "be-auth-oauth2-authorization-code-pkce",
+  "level": "senior",
+  "tags": ["oauth2", "pkce", "auth", "security"],
+  "order": 3,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [
+    {
+      "title": "RFC 7636 — PKCE for OAuth Public Clients",
+      "url": "https://datatracker.ietf.org/doc/html/rfc7636",
+      "type": "spec"
+    },
+    {
+      "title": "RFC 6749 — The OAuth 2.0 Authorization Framework",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+      "type": "spec"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

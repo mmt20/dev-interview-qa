@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-db-database-connection-pooling",
+  "level": "mid",
+  "tags": ["databases", "postgresql", "pooling", "serverless"],
+  "order": 4,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "PgBouncer Official Documentation",
+      "url": "https://www.pgbouncer.org/features.html",
+      "type": "official-docs"
+    },
+    {
+      "title": "PostgreSQL Connection Settings",
+      "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

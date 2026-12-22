@@ -1,0 +1,17 @@
+---
+title: "ConfigMaps, Secrets, and External Secrets"
+summary: "ConfigMaps store non-sensitive configuration, Secrets hold credentials (only base64-encoded by default in etcd), and tools like External Secrets Operator sync them securely from Vault, AWS Secrets Manager, or GCP Secret Manager."
+seniorInsight: "Base64 is encoding, not encryption. Enable KMS encryption at rest on etcd, restrict Secret RBAC aggressively, never commit raw Secret YAML manifests into Git, and trigger rolling restarts when mounted config changes."
+followUps:
+  - "Why do environment-variable ConfigMaps not update automatically when modified?"
+  - "What are the benefits of External Secrets Operator over committing SOPS files?"
+  - "How do you avoid leaking Secrets through application crash dumps or debug endpoints?"
+---
+
+Separating configuration from images lets you promote the exact same verified container artifact through staging and production.
+
+## Best Practices
+
+- Keep non-sensitive config in **ConfigMaps** and credentials in **Secrets** backed by an external vault.
+- Prefer **volume-mounted Secrets** over env vars when hot rotation is needed.
+- Enforce **least-privilege RBAC** so workloads cannot list Secrets across namespaces.

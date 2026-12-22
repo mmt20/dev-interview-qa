@@ -1,0 +1,19 @@
+---
+title: "TCP Handshake, Keep-Alive, and Timeouts"
+summary: "TCP opens connections with a SYN -> SYN-ACK -> ACK three-way handshake. HTTP keep-alive reuses established sockets across requests, and aligned client/proxy/server timeouts avoid sudden connection-reset errors."
+seniorInsight: "A classic Node.js + ALB/NGINX 502 bug happens when the upstream keepAliveTimeout is shorter than the load balancer idle timeout: the LB reuses a socket right as the app closes it. Always set upstream keepAliveTimeout slightly higher than the proxy."
+followUps:
+  - "Why do sockets enter TIME_WAIT after closing and how does keep-alive reduce it?"
+  - "What happens when a client timeout is longer than the gateway timeout?"
+  - "How does Nagle’s algorithm interact with delayed ACKs?"
+---
+
+Misaligned timeout layers cause intermittent, hard-to-reproduce 502s even when CPU and memory look completely idle.
+
+## Timeout Alignment Rule
+
+```text
+Client timeout > Edge LB idle timeout < Upstream keepAliveTimeout < App headersTimeout
+```
+
+- **Node.js tip:** When behind an ALB with 60s idle timeout, set `server.keepAliveTimeout = 65_000` and `server.headersTimeout = 66_000`.

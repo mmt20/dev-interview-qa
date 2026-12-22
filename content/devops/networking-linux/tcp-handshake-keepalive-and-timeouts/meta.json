@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "do-net-tcp-handshake-keepalive-and-timeouts",
+  "level": "senior",
+  "tags": ["tcp", "networking", "linux", "performance"],
+  "order": 4,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "RFC 9293 — Transmission Control Protocol (TCP)",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9293",
+      "type": "spec"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

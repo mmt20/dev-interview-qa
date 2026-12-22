@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "be-db-acid-transactions-and-isolation-levels",
+  "level": "senior",
+  "tags": ["acid", "transactions", "databases", "concurrency"],
+  "order": 5,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "PostgreSQL Transaction Isolation",
+      "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

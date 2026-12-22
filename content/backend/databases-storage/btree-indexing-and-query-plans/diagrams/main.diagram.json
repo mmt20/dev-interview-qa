@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "btree-index-lookup",
+  "title": {
+    "en": "B-Tree Index Lookup vs Full Table Scan"
+  },
+  "ariaLabel": {
+    "en": "Interactive comparison of B-Tree index lookup versus sequential full table scan"
+  },
+  "lanes": [
+    {
+      "id": "lane-btree",
+      "label": {
+        "en": "B-Tree Index Lookup (O log n)"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "Root page"
+          },
+          "explanation": {
+            "en": "Query checks the single root page in RAM to pick the matching key range branch."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "Branch page"
+          },
+          "explanation": {
+            "en": "Follows one internal pointer straight to the leaf page covering the target key."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "Leaf & heap fetch"
+          },
+          "explanation": {
+            "en": "Leaf stores the tuple pointer (ctid), reading only the matching heap page."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lane-seq",
+      "label": {
+        "en": "Full Table Scan (O n)"
+      },
+      "steps": [
+        {
+          "id": "s3",
+          "title": {
+            "en": "Scan all pages"
+          },
+          "explanation": {
+            "en": "Without a usable index, the engine reads every page sequentially from disk or buffer cache."
+          }
+        },
+        {
+          "id": "s4",
+          "title": {
+            "en": "Filter every row"
+          },
+          "explanation": {
+            "en": "Applies the WHERE predicate to every tuple and discards non-matching rows."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 190
+    },
+    "elements": [
+      {
+        "kind": "frame",
+        "id": "f1",
+        "variant": "window",
+        "x": 8,
+        "y": 10,
+        "w": 424,
+        "h": 102
+      },
+      {
+        "kind": "label",
+        "id": "l1",
+        "x": 20,
+        "y": 26,
+        "text": "B-Tree Index (3–4 page reads)",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "n-root",
+        "x": 24,
+        "y": 44,
+        "w": 104,
+        "h": 36,
+        "rx": 7,
+        "label": "Root",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-rb",
+        "d": "M128 62 H166",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "n-br",
+        "x": 166,
+        "y": 44,
+        "w": 104,
+        "h": 36,
+        "rx": 7,
+        "label": "Branch",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-bl",
+        "d": "M270 62 H308",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "n-leaf",
+        "x": 308,
+        "y": 44,
+        "w": 108,
+        "h": 36,
+        "rx": 7,
+        "label": "Leaf -> Row",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "frame",
+        "id": "f2",
+        "variant": "window",
+        "x": 8,
+        "y": 124,
+        "w": 424,
+        "h": 58
+      },
+      {
+        "kind": "label",
+        "id": "l2",
+        "x": 20,
+        "y": 140,
+        "text": "Full Table Scan (all N pages)",
+        "anchor": "start"
+      },
+      {
+        "kind": "node",
+        "id": "n-p1",
+        "x": 24,
+        "y": 148,
+        "w": 90,
+        "h": 24,
+        "rx": 5,
+        "label": "Page 1..k",
+        "tone": "neutral",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "n-p2",
+        "x": 126,
+        "y": 148,
+        "w": 90,
+        "h": 24,
+        "rx": 5,
+        "label": "Page k..m",
+        "tone": "neutral",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "n-p3",
+        "x": 228,
+        "y": 148,
+        "w": 90,
+        "h": 24,
+        "rx": 5,
+        "label": "Page m..N",
+        "tone": "neutral",
+        "mono": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-sf",
+        "d": "M318 160 H340",
+        "animateDot": true,
+        "activeSteps": [4]
+      },
+      {
+        "kind": "node",
+        "id": "n-flt",
+        "x": 340,
+        "y": 148,
+        "w": 76,
+        "h": 24,
+        "rx": 5,
+        "label": "Filter",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [4]
+      }
+    ]
+  }
+}

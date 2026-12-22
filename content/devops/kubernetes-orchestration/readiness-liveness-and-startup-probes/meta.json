@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "do-k8s-readiness-liveness-and-startup-probes",
+  "level": "mid",
+  "tags": ["kubernetes", "probes", "health-checks", "reliability"],
+  "order": 2,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [
+    {
+      "title": "Kubernetes Liveness, Readiness, and Startup Probes",
+      "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

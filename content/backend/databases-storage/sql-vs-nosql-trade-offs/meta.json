@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-db-sql-vs-nosql-trade-offs",
+  "level": "junior",
+  "tags": ["sql", "nosql", "databases", "data-modeling"],
+  "order": 1,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "PostgreSQL About & Architecture",
+      "url": "https://www.postgresql.org/about/",
+      "type": "official-docs"
+    },
+    {
+      "title": "MongoDB Data Modeling Docs",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

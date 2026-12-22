@@ -1,0 +1,28 @@
+---
+title: "Container Security: Non-Root, Distroless, and Capabilities"
+summary: "Hardened containers run as a non-root UID, drop unnecessary Linux capabilities, mount the root filesystem read-only, and use minimal or distroless base images to shrink vulnerability counts and blast radius."
+seniorInsight: "Avoid running containers as UID 0 even when you think they are \"internal\"—if RCE occurs, non-root combined with drop: [ALL] and readOnlyRootFilesystem blocks package installation, privilege escalation, and lateral tampering."
+followUps:
+  - "How do you debug a distroless container that has no shell or curl inside it?"
+  - "What does allowPrivilegeEscalation: false prevent?"
+  - "Why should images be scanned in CI and periodically in the registry?"
+---
+
+Running minimal, least-privilege containers dramatically lowers both CVE noise and post-exploitation impact.
+
+## Hardened Kubernetes SecurityContext
+
+```yaml
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+```
+
+## Debugging Minimal Images
+
+- Use `kubectl debug` with ephemeral containers instead of shipping `bash`, `curl`, or `apt` inside production images.

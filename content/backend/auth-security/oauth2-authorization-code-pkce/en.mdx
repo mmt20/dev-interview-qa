@@ -1,0 +1,31 @@
+---
+title: "OAuth 2.0 Authorization Code + PKCE"
+summary: "Authorization Code with PKCE protects OAuth 2.0 flows from authorization-code interception by binding the initial redirect to a one-time cryptographic code_verifier proven later during the token exchange."
+seniorInsight: "PKCE is no longer only for public SPAs and mobile apps—OAuth 2.1 requires it for confidential clients too. Always validate the state parameter to prevent login CSRF and never put access tokens in URL fragments (deprecated implicit flow)."
+followUps:
+  - "Which attack does the state parameter prevent versus PKCE?"
+  - "Why was the OAuth 2.0 Implicit Grant deprecated?"
+  - "What happens if an attacker intercepts the authorization code without code_verifier?"
+---
+
+PKCE (Proof Key for Code Exchange) prevents an attacker who intercepts a redirect authorization code from exchanging it for tokens.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Generating the PKCE Challenge
+
+```ts
+import crypto from 'node:crypto';
+
+export function createPkcePair() {
+  const verifier = crypto.randomBytes(32).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  return { verifier, challenge, method: 'S256' as const };
+}
+```
+
+## Security Invariants
+
+- Always use `code_challenge_method=S256` (never `plain`).
+- Reject callbacks whose `state` does not match the session-stored value.
+- Make authorization codes single-use and expire within 60 seconds.

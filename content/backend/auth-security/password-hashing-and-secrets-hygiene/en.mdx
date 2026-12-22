@@ -1,0 +1,30 @@
+---
+title: "Password Hashing and Secrets Hygiene"
+summary: "Passwords must be hashed with a slow, salted, memory-hard KDF like Argon2id (or bcrypt/scrypt) so brute-force attacks remain prohibitively expensive even if the database leaks, while runtime secrets live outside Git."
+seniorInsight: "Never use fast hashes like SHA-256 or MD5 for passwords—modern GPUs compute billions of SHA-256 hashes per second. Pair Argon2id with unique per-user salts, rotate leaked secrets immediately, and verify webhook/JWT secrets using constant-time comparison."
+followUps:
+  - "Why is Argon2id preferred over plain SHA-256 or unsalted bcrypt?"
+  - "How do you safely upgrade password hash parameters without forcing resets?"
+  - "Why does constant-time comparison matter for HMAC verification?"
+---
+
+Password hashing defends against offline cracking after a breach, whereas secrets hygiene prevents credentials from ever landing in source control or logs.
+
+## Constant-Time Signature Verification
+
+```ts
+import crypto from 'node:crypto';
+
+export function verifyHmac(payload: string, secret: string, receivedHex: string): boolean {
+  const expected = crypto.createHmac('sha256', secret).update(payload, 'utf8').digest();
+  const received = Buffer.from(receivedHex, 'hex');
+  if (expected.length !== received.length) return false;
+  return crypto.timingSafeEqual(expected, received);
+}
+```
+
+## Checklist
+
+- Use **Argon2id** (preferred) or **scrypt/bcrypt** with tuned memory and cost factors.
+- Never commit `.env`, API keys, or private keys; inject via secret managers at runtime.
+- Redact authorization headers, cookies, and passwords from structured logs.

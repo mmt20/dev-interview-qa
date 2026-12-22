@@ -1,0 +1,25 @@
+---
+title: "Containers vs Virtual Machines"
+summary: "Virtual machines virtualize hardware and boot full guest operating systems via a hypervisor; containers share the host Linux kernel and isolate processes using namespaces and cgroups for fast, lightweight startup."
+seniorInsight: "Containers are not a hard security boundary on their own—a kernel exploit can allow container escape. When running untrusted multi-tenant workloads, layer sandboxing technologies like gVisor, Firecracker microVMs, or dedicated node pools."
+followUps:
+  - "What exact Linux kernel primitives provide container isolation and resource limits?"
+  - "Why do containers usually start in milliseconds compared to VMs?"
+  - "When would you still choose a VM or microVM over a standard container?"
+---
+
+Containers package an application and its userspace dependencies without carrying a duplicate kernel or full OS boot sequence.
+
+## Comparison
+
+| Aspect | Virtual Machine | Container |
+| --- | --- | --- |
+| Isolation layer | Hardware via hypervisor | Host kernel (namespaces + cgroups) |
+| Guest OS | Full separate OS kernel | Shares host kernel |
+| Boot time | Tens of seconds | Milliseconds to ~1 second |
+| Disk footprint | Gigabytes | Tens to hundreds of megabytes |
+
+## Core Kernel Primitives
+
+- **Namespaces:** Isolate PID, network, mount, UTS, IPC, and user views.
+- **cgroups:** Cap and account for CPU, memory, and I/O consumption.

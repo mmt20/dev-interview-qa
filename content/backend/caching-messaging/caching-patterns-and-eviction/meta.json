@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "be-cache-caching-patterns-and-eviction",
+  "level": "mid",
+  "tags": ["caching", "redis", "architecture", "performance"],
+  "order": 1,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [
+    {
+      "title": "Redis Key Eviction Policies",
+      "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

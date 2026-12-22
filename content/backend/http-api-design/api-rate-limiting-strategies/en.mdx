@@ -1,0 +1,45 @@
+---
+title: "API Rate Limiting Strategies"
+summary: "Rate limiting bounds how many requests a client can make in a time window using algorithms like token bucket, leaky bucket, fixed window, or sliding window log/counter to protect services from abuse and overload."
+seniorInsight: "Fixed windows allow double-burst traffic across minute boundaries. Token bucket or sliding window counter implemented via atomic Redis Lua scripts handles bursts gracefully while returning standard 429 Too Many Requests with Retry-After headers."
+followUps:
+  - "Why must Redis rate-limit updates run inside a Lua script or atomic transaction?"
+  - "What should happen if the Redis rate-limiter cluster goes down: fail open or fail closed?"
+  - "Which client identifier should you limit by behind a NAT or corporate VPN?"
+---
+
+Rate limiting enforces fair usage and prevents noisy neighbors or credential-stuffing attacks from saturating backend compute and databases.
+
+## Atomic Token Bucket Concept
+
+```ts
+// Simplified Lua-backed token bucket check invoked via Redis
+const result = await redis.eval(
+  TOKEN_BUCKET_LUA,
+  1,
+  `ratelimit:${clientKey}`,
+  String(capacity),
+  String(refillPerSec),
+  String(Date.now()),
+);
+
+const [allowed, remaining, retryAfterSec] = result as [number, number, number];
+if (!allowed) {
+  return new Response('Too Many Requests', {
+    status: 429,
+    headers: {
+      'Retry-After': String(retryAfterSec),
+      'X-RateLimit-Remaining': String(remaining),
+    },
+  });
+}
+```
+
+## Algorithm Comparison
+
+| Algorithm | Burst Handling | Memory per Key | Accuracy |
+| --- | --- | --- | --- |
+| Fixed Window | Allows 2x burst on boundary | O(1) | Low |
+| Sliding Window Log | Smooth | O(requests) | Exact |
+| Sliding Window Counter | Smooth approximation | O(1) | High |
+| Token Bucket | Controlled burst up to capacity | O(1) | High |

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "be-api-offset-vs-cursor-pagination",
+  "level": "junior",
+  "tags": ["pagination", "sql", "rest", "api-design"],
+  "order": 1,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "PostgreSQL LIMIT and OFFSET",
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html",
+      "type": "official-docs"
+    },
+    {
+      "title": "Use The Index, Luke — Keyset Pagination",
+      "url": "https://use-the-index-luke.com/no-offset",
+      "type": "article"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

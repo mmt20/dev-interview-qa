@@ -1,0 +1,26 @@
+---
+title: "Request → Middleware → DB Lifecycle"
+summary: "Every HTTP request flows through TLS termination, cross-cutting middleware (logging, auth, rate limiting, validation), domain handlers, pooled database queries, and serialized responses with consistent error mapping."
+seniorInsight: "Attach a correlation/request ID in the very first middleware and propagate it into logs and outbound calls. Validate and sanitize inputs at the edge before touching business logic so domain code stays focused and predictable."
+followUps:
+  - "Why must middleware order place request ID and logging before auth?"
+  - "Where should database errors be mapped into HTTP status codes?"
+  - "Why should handlers never leak raw stack traces to API callers?"
+---
+
+Understanding the full request lifecycle lets you place observability, security checks, timeouts, and error handling at exactly the right layer.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Thin Handler Boundary
+
+```ts
+export async function handleCreateOrder(req: Request): Promise<Response> {
+  const input = CreateOrderSchema.safeParse(await req.json());
+  if (!input.success) {
+    return Response.json({ error: 'Invalid payload' }, { status: 400 });
+  }
+  const order = await orderService.create(input.data);
+  return Response.json(order, { status: 201 });
+}
+```

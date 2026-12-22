@@ -1,0 +1,19 @@
+---
+title: "Logs vs Metrics vs Traces (OpenTelemetry)"
+summary: "Logs capture discrete structured events, metrics track aggregated numeric time series for cheap alerting and dashboards, and distributed traces follow a single request across service boundaries to pinpoint latency bottlenecks."
+seniorInsight: "Never put high-cardinality values like user_id, request_id, or raw URL paths with IDs into metric labels—cardinality explosions can OOM Prometheus. Put high-cardinality details in structured logs and trace span attributes instead."
+followUps:
+  - "Why should you include trace_id in structured JSON logs?"
+  - "What is the difference between head-based and tail-based trace sampling?"
+  - "Why are percentiles (P95/P99) better than averages for latency?"
+---
+
+OpenTelemetry standardizes generating and exporting all three telemetry signals without locking application code to a single observability vendor.
+
+## Signal Comparison
+
+| Signal | Strength | Watch Out For |
+| --- | --- | --- |
+| Logs | Rich per-event context | Storage cost & PII leakage |
+| Metrics | Fast alerts, dashboards, trends | High-cardinality label explosions |
+| Traces | Cross-service latency waterfall | Sampling overhead at high QPS |

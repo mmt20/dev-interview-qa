@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "do-dock-container-security-non-root-distroless",
+  "level": "mid",
+  "tags": ["docker", "security", "distroless", "kubernetes"],
+  "order": 4,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Kubernetes Pod Security Context",
+      "url": "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+      "type": "official-docs"
+    },
+    {
+      "title": "OWASP Docker Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

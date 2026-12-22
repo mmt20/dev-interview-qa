@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "do-dock-containers-vs-virtual-machines",
+  "level": "junior",
+  "tags": ["docker", "containers", "linux", "virtualization"],
+  "order": 1,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Docker Overview",
+      "url": "https://docs.docker.com/get-started/docker-overview/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

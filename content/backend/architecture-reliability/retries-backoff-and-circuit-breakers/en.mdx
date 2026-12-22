@@ -1,0 +1,37 @@
+---
+title: "Retries, Exponential Backoff, and Circuit Breakers"
+summary: "Retries recover from transient blips when paired with exponential backoff and jitter; circuit breakers fail fast when a dependency is consistently down so callers avoid cascading exhaustion."
+seniorInsight: "Only retry idempotent requests and transient errors (429, 502, 503, 504, network resets)—never blindly retry 400s or non-idempotent POSTs. Retrying at every microservice layer simultaneously creates retry amplification storms."
+followUps:
+  - "Why is jitter critical when thousands of clients back off after an outage?"
+  - "What are the Closed, Open, and Half-Open states of a circuit breaker?"
+  - "How do strict per-request timeouts prevent thread/socket exhaustion?"
+---
+
+Naive immediate retries turn brief brownouts into self-inflicted DDoS outages. Always bound attempts, add jitter, and wrap flaky dependencies in timeouts.
+
+## Exponential Backoff with Full Jitter
+
+```ts
+export async function retryWithBackoff<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt === maxAttempts - 1) break;
+      const capMs = Math.min(2000, 100 * 2 ** attempt);
+      const delayMs = Math.round(Math.random() * capMs);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  throw lastError;
+}
+```
+
+## Circuit Breaker States
+
+- **Closed:** Normal traffic passes through; failure rate is monitored.
+- **Open:** Trips after threshold; requests fail fast without hitting the downed dependency.
+- **Half-Open:** Lets a small probe through after cooldown to verify recovery.

@@ -1,0 +1,26 @@
+---
+title: "Sessions vs JWT"
+summary: "Server-side sessions store auth state in a DB or Redis referenced by an opaque HttpOnly cookie, while JWTs encode signed claims directly in the token so servers verify authenticity without a session lookup."
+seniorInsight: "JWTs are not inherently better or more scalable than sessions. Immediate revocation (logout everywhere, banned user, role downgrade) is trivial with sessions and hard with long-lived JWTs—use short-lived access tokens plus revocable refresh tokens if you adopt JWTs."
+followUps:
+  - "How do you revoke a compromised JWT before it expires?"
+  - "Why should session cookies use HttpOnly, Secure, and SameSite=Lax?"
+  - "What goes wrong if you sign a JWT with a weak symmetric secret?"
+---
+
+Both opaque sessions and JWTs authenticate requests; the core trade-off is stateless verification versus effortless instant revocation.
+
+## Comparison
+
+| Aspect | Opaque Session Cookie | Signed JWT |
+| --- | --- | --- |
+| Revocation | Instant (delete row in Redis/DB) | Hard until exp (needs denylist or short TTL) |
+| Lookup cost | 1 fast Redis/DB read | CPU signature check only |
+| Payload visibility | Opaque random ID | Base64-encoded (readable, never store secrets) |
+| Best fit | First-party web apps | Short-lived API tokens across services |
+
+## Cookie Hardening Flags
+
+```http
+Set-Cookie: sid=r4nd0m_op4qu3_id; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400
+```

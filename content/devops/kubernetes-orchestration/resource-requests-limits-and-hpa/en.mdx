@@ -1,0 +1,28 @@
+---
+title: "Resource Requests, Limits, and HPA"
+summary: "Requests tell the Kubernetes scheduler how much CPU/memory to reserve; limits cap runtime usage (CPU throttles, memory OOM-kills). Horizontal Pod Autoscaler scales replicas from metrics relative to requests."
+seniorInsight: "Setting tight CPU limits often induces latency tail spikes due to CFS throttling even when the node has spare CPU. Always set memory request equal to memory limit for predictable QoS, and measure real P95 usage before setting HPA targets."
+followUps:
+  - "Why does exceeding memory limit trigger OOMKilled whereas CPU only throttles?"
+  - "How do requests affect HPA percentage calculations?"
+  - "What are Guaranteed, Burstable, and BestEffort QoS classes?"
+---
+
+Requests govern scheduling and autoscaling math; limits govern runtime containment.
+
+## Example Resource Block
+
+```yaml
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 512Mi
+```
+
+## Quick Rules
+
+- **Missing requests:** HPA cannot compute CPU utilization percentages.
+- **No memory limits:** One leaking Pod can destabilize neighboring workloads on the same node.
+- **Aggressive scale-down:** Configure HPA `behavior.scaleDown.stabilizationWindowSeconds` to avoid flapping.

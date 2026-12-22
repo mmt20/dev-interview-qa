@@ -1,0 +1,21 @@
+---
+title: "Linux Processes, Signals, and Troubleshooting Basics"
+summary: "When diagnosing slow or failing Linux services, systematically check CPU/load, memory, disk space/inodes, and network sockets using standard signals (SIGTERM before SIGKILL) and tools like ss, df, free, and top."
+seniorInsight: "Disk exhaustion often looks like weird application crashes—and a deleted open log file can still hold 100% of disk space until the owning process closes it or restarts (check lsof +L1)."
+followUps:
+  - "What is the difference between SIGTERM (15) and SIGKILL (9)?"
+  - "How can a disk report 100% full when du shows plenty of free space?"
+  - "What is a zombie process and why does it stay in the process table?"
+---
+
+A calm, repeatable triage checklist beats guessing during an incident.
+
+## First-5-Minutes Triage Commands
+
+```bash
+uptime          # Load average vs CPU core count
+free -h         # Available RAM, cache, and swap pressure
+df -h && df -i  # Disk space AND inode exhaustion
+ss -tulpn       # Listening TCP/UDP sockets and owning PIDs
+dmesg -T | tail # Recent kernel OOM kills or hardware errors
+```

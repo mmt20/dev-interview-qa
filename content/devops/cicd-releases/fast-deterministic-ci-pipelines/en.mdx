@@ -1,0 +1,30 @@
+---
+title: "Designing Fast and Deterministic CI Pipelines"
+summary: "A strong CI pipeline pins toolchain versions, installs strictly from frozen lockfiles, caches dependencies safely, runs independent fast checks in parallel, builds once, and promotes the exact signed artifact."
+seniorInsight: "Never rebuild an artifact separately for production after testing staging—if a transitive package or timestamp changed, you are shipping untested code. Run cheap fail-fast gates (lint, typecheck, unit tests) in parallel before slow E2E suites."
+followUps:
+  - "Why should CI always use --frozen-lockfile or npm ci?"
+  - "How do you prevent flaky E2E tests from training teams to ignore red builds?"
+  - "What security risks exist when caching node_modules across pull requests from forks?"
+---
+
+Fast, trustworthy CI gives engineers confidence to ship small changes frequently instead of batching risky weekly releases.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Least-Privilege Workflow Permissions
+
+```yaml
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build
+```

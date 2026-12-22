@@ -1,0 +1,25 @@
+---
+title: "SLIs, SLOs, Error Budgets, and Actionable Alerting"
+summary: "An SLI measures a user-facing signal (availability, latency), an SLO sets its target over a window (e.g., 99.9% over 30 days), and the error budget is the allowed unreliability that balances release speed against stability."
+seniorInsight: "Page on-call engineers on user-facing symptom burn rates (fast error-budget exhaustion), never on noisy causes like a single transient CPU spike. If an alert fires without a clear human action or runbook, delete it or downgrade it to a ticket."
+followUps:
+  - "Why is 99.99% availability exponentially more expensive than 99.9%?"
+  - "What is a multi-window, multi-burn-rate alert?"
+  - "How should a team respond when their 30-day error budget hits zero?"
+---
+
+SLOs give engineering and product teams a shared, measurable contract for reliability so shipping speed and uptime are explicit trade-offs.
+
+## Example Error Budget Math
+
+| Availability SLO (30 days) | Allowed Downtime |
+| --- | --- |
+| 99.0% | ~7.2 hours |
+| 99.9% | ~43.2 minutes |
+| 99.95% | ~21.6 minutes |
+| 99.99% | ~4.3 minutes |
+
+## Alert Hygiene
+
+- **Page:** Fast burn rate affecting real users right now, with a linked runbook.
+- **Ticket:** Slow degradation or upcoming capacity limits needing daytime triage.

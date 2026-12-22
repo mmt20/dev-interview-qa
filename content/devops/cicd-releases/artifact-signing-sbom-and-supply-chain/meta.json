@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "do-cicd-artifact-signing-sbom-and-supply-chain",
+  "level": "senior",
+  "tags": ["supply-chain", "security", "sbom", "sigstore"],
+  "order": 3,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "SLSA Supply-Chain Levels Framework",
+      "url": "https://slsa.dev/",
+      "type": "spec"
+    },
+    {
+      "title": "Sigstore Cosign Documentation",
+      "url": "https://docs.sigstore.dev/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

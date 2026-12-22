@@ -1,0 +1,33 @@
+---
+title: "Docker Image Layers and Multi-Stage Builds"
+summary: "Docker images are immutable stacks of cached filesystem layers. Multi-stage builds compile in a full toolchain image and copy only the minimal runtime artifacts into a lean final image."
+seniorInsight: "Order Dockerfile instructions from least-frequently changed to most-frequently changed—copy lockfiles and install dependencies before copying source code so edits do not invalidate the heavy dependency layer."
+followUps:
+  - "Why does deleting a file in a later RUN instruction not shrink the final image?"
+  - "How does a well-tuned .dockerignore speed up CI builds and avoid leaking secrets?"
+  - "When should you pin base images by SHA256 digest instead of :latest?"
+---
+
+Multi-stage Dockerfiles shrink image size, reduce attack surface (no compilers or shells in prod), and speed up Kubernetes pod pulls.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Multi-Stage Node.js Example
+
+```dockerfile
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+USER node
+COPY --from=builder --chown=node:node /app/.next ./.next
+COPY --from=builder --chown=node:node /app/package.json ./
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+CMD ["node_modules/.bin/next", "start"]
+```

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "request-middleware-db",
+  "title": {
+    "en": "Request -> Middleware -> DB Lifecycle"
+  },
+  "ariaLabel": {
+    "en": "HTTP request lifecycle through middleware, handler, database pool, and response"
+  },
+  "lanes": [
+    {
+      "id": "lane-req",
+      "label": {
+        "en": "Lifecycle"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "Client request"
+          },
+          "explanation": {
+            "en": "TLS terminates at the proxy and the HTTP request enters the server with a request ID."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "Middleware"
+          },
+          "explanation": {
+            "en": "Runs structured logging, rate limiting, auth verification, and schema validation."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "Handler & DB"
+          },
+          "explanation": {
+            "en": "Executes business logic and queries PostgreSQL via a pooled connection."
+          }
+        },
+        {
+          "id": "s3",
+          "title": {
+            "en": "HTTP response"
+          },
+          "explanation": {
+            "en": "Maps errors cleanly and returns typed JSON with appropriate status and cache headers."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 120
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "n-c",
+        "x": 8,
+        "y": 36,
+        "w": 78,
+        "h": 42,
+        "rx": 7,
+        "label": "Client",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-1",
+        "d": "M86 57 H116",
+        "animateDot": true,
+        "activeSteps": [0, 1]
+      },
+      {
+        "kind": "node",
+        "id": "n-m",
+        "x": 116,
+        "y": 36,
+        "w": 96,
+        "h": 42,
+        "rx": 7,
+        "label": "Middleware",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-2",
+        "d": "M212 57 H242",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "n-h",
+        "x": 242,
+        "y": 36,
+        "w": 84,
+        "h": 42,
+        "rx": 7,
+        "label": "Handler",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [2, 3]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-3",
+        "d": "M326 57 H356",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "n-d",
+        "x": 356,
+        "y": 36,
+        "w": 76,
+        "h": 42,
+        "rx": 7,
+        "label": "DB Pool",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [2]
+      }
+    ]
+  }
+}

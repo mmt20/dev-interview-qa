@@ -1,0 +1,21 @@
+---
+title: "DNS, TLS Handshake, and Reverse Proxies"
+summary: "A browser resolves a hostname via DNS, establishes TCP and TLS 1.3 encryption (1-RTT handshake authenticating the server certificate), and sends HTTP to an L7 reverse proxy that terminates TLS and routes to upstream backends."
+seniorInsight: "TLS certificate expiry is one of the easiest outages to eliminate permanently via automated ACME renewal and alerting at 30/14/7 days. Also verify whether your security model requires mTLS between the reverse proxy and internal upstreams."
+followUps:
+  - "What makes TLS 1.3 faster and safer than TLS 1.2?"
+  - "Why does DNS TTL caching slow down emergency IP failovers?"
+  - "What headers does a reverse proxy set so apps see the real client IP?"
+---
+
+DNS finds the edge, TLS secures the wire, and an L7 reverse proxy centralizes routing, header policies, compression, and connection pooling.
+
+<InteractiveDiagram file="main.diagram.json" />
+
+## Proxy Headers to Set Explicitly
+
+```nginx
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto $scheme;
+```

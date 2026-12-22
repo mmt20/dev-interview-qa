@@ -1,0 +1,46 @@
+---
+title: "Pods, Deployments, and Services"
+summary: "A Pod is the smallest deployable unit wrapping one or more containers; a Deployment manages stateless Pod replicas and rolling updates via ReplicaSets; a Service gives ephemeral Pods a stable virtual IP and DNS name."
+seniorInsight: "Never run standalone bare Pods in production—if the node dies, nothing reschedules them. Services select Pods strictly by label selectors, so a single typo in selector labels silently results in zero Endpoints and failed traffic."
+followUps:
+  - "Why do Kubernetes Pod IPs change frequently and how do Services hide that?"
+  - "What is the difference between ClusterIP, NodePort, and LoadBalancer Services?"
+  - "When would you use a StatefulSet instead of a Deployment?"
+---
+
+Kubernetes separates *what runs* (Pod), *how many replicas stay alive* (Deployment), and *how callers find them* (Service).
+
+## Minimal Deployment + ClusterIP Service
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-api
+  template:
+    metadata:
+      labels:
+        app: web-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/org/web-api:1.4.2
+          ports:
+            - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-api
+spec:
+  selector:
+    app: web-api
+  ports:
+    - port: 80
+      targetPort: 3000
+```

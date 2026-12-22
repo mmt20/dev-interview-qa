@@ -1,0 +1,25 @@
+---
+title: "Message Queues vs Event Streams"
+summary: "Message queues route each job to a single competing worker and delete it after acknowledgement; event streams append immutable facts to an ordered log that multiple independent consumers can read and replay."
+seniorInsight: "Most distributed systems provide at-least-once delivery, not magically lossless exactly-once processing. Always design consumers to be idempotent, track dead-letter queues (DLQs), and alert on consumer lag instead of only CPU."
+followUps:
+  - "What is the Transactional Outbox pattern and which bug does it solve?"
+  - "How do Kafka partition keys affect message ordering?"
+  - "Why can poison-pill messages stall an entire consumer group?"
+---
+
+Async messaging decouples slow or failure-prone work from user-facing HTTP latency. Picking a queue vs a log changes replayability and fan-out semantics.
+
+## Comparison
+
+| Aspect | Message Queue (RabbitMQ / SQS) | Event Stream (Kafka) |
+| --- | --- | --- |
+| Primary model | Work items / commands | Immutable append-only facts |
+| Retention | Deleted after ACK | Retained by time/size for replay |
+| Multiple consumers | Competing workers share work | Each consumer group reads full log |
+| Ordering | Best-effort (FIFO optional) | Guaranteed within a partition |
+
+## Consumer Safety Rules
+
+- Always handle **duplicate deliveries** idempotently (store processed event IDs).
+- Route repeatedly failing messages to a **Dead-Letter Queue** after bounded retries.

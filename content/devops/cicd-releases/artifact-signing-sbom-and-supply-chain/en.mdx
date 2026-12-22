@@ -1,0 +1,17 @@
+---
+title: "Artifact Signing, SBOM, and Supply Chain Basics"
+summary: "Software supply chain security defends build artifacts from tampering using pinned dependencies, SBOM inventories (SPDX/CycloneDX), SLSA provenance attestations, and keyless cryptographic signing such as Sigstore Cosign."
+seniorInsight: "Scanning an image once at build time is not enough—a zero-day announced next week affects already-running images. Storing an SBOM per deployed digest lets you answer \"are we impacted by CVE-X?\" in seconds without rebuilding."
+followUps:
+  - "What problem does keyless signing (Sigstore/Fulcio/OIDC) solve compared to static private keys?"
+  - "Why should GitHub Actions be pinned by commit SHA instead of mutable tags?"
+  - "How do admission controllers enforce that only signed images run in Kubernetes?"
+---
+
+Modern attacks increasingly target CI pipelines and package registries rather than production firewalls directly.
+
+## Core Controls
+
+- **Lockfiles + SHA pinning:** Prevent silent dependency or GitHub Action tag substitution.
+- **SBOM generation:** Emit SPDX/CycloneDX inventory alongside every release image.
+- **Attestation & signing:** Sign container digests with Sigstore Cosign and verify via cluster admission policy.

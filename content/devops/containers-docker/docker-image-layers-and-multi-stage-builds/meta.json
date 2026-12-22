@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "do-dock-docker-image-layers-and-multi-stage-builds",
+  "level": "junior",
+  "tags": ["docker", "build", "caching", "containers"],
+  "order": 2,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [
+    {
+      "title": "Docker Multi-Stage Builds",
+      "url": "https://docs.docker.com/build/building/multi-stage/",
+      "type": "official-docs"
+    },
+    {
+      "title": "Docker Layer Caching Best Practices",
+      "url": "https://docs.docker.com/build/cache/",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

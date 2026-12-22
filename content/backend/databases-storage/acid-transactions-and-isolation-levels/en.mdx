@@ -1,0 +1,30 @@
+---
+title: "ACID Transactions and Isolation Levels"
+summary: "ACID guarantees Atomicity, Consistency, Isolation, and Durability. SQL isolation levels trade concurrency overhead against read anomalies such as dirty reads, non-repeatable reads, phantom reads, and write skew."
+seniorInsight: "PostgreSQL defaults to Read Committed, which prevents dirty reads but still allows lost updates on read-modify-write patterns. Use SELECT ... FOR UPDATE, atomic conditional UPDATEs, or Serializable with retry logic on serialization failure (SQLSTATE 40001)."
+followUps:
+  - "What is write skew and why can Snapshot Isolation / Repeatable Read allow it?"
+  - "When is an atomic conditional UPDATE safer and faster than SELECT FOR UPDATE?"
+  - "Why do applications using Serializable isolation need retry loops?"
+---
+
+Isolation levels define what concurrent transactions are permitted to observe from one another while keeping throughput practical.
+
+## Anomalies by Standard Level
+
+| Isolation Level | Dirty Read | Non-Repeatable Read | Phantom Read | Write Skew |
+| --- | --- | --- | --- | --- |
+| Read Uncommitted | Allowed (PG treats as RC) | Allowed | Allowed | Allowed |
+| Read Committed (PG default) | Prevented | Allowed | Allowed | Allowed |
+| Repeatable Read (PG MVCC) | Prevented | Prevented | Prevented in PG | Possible |
+| Serializable | Prevented | Prevented | Prevented | Prevented |
+
+## Preventing Lost Updates
+
+```sql
+-- Safe atomic balance debit without read-modify-write race
+UPDATE accounts
+SET balance_cents = balance_cents - 500
+WHERE id = 101 AND balance_cents >= 500
+RETURNING balance_cents;
+```

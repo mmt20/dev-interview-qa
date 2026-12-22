@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "be-rel-request-middleware-db-lifecycle",
+  "level": "junior",
+  "tags": ["http", "middleware", "architecture", "backend"],
+  "order": 1,
+  "diagrams": [
+    {
+      "key": "main",
+      "type": "interactive",
+      "file": "main.diagram.json"
+    }
+  ],
+  "references": [
+    {
+      "title": "MDN HTTP Overview",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

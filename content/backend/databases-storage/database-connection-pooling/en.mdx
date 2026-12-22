@@ -1,0 +1,31 @@
+---
+title: "Database Connection Pooling"
+summary: "Connection pooling reuses a small bounded set of open database connections across many application requests so you avoid expensive TCP/TLS/process setup and prevent exhausting max_connections."
+seniorInsight: "In serverless deployments, each concurrent lambda instance opens its own pool, which multiplies rapidly and overwhelms PostgreSQL. Place a transaction-mode pooler like PgBouncer between compute and the DB, and remember transaction pooling disables session-level prepared statements unless configured carefully."
+followUps:
+  - "Why does PostgreSQL scale poorly with thousands of active backend processes?"
+  - "What is the difference between session pooling and transaction pooling in PgBouncer?"
+  - "How do you calculate a sensible pool size relative to database CPU cores?"
+---
+
+Opening a fresh PostgreSQL connection forks a backend OS process, allocates memory, performs TLS negotiation, and authenticates. At high request rates, connection churn cripples throughput before CPU queries ever max out.
+
+## Pooling Modes
+
+| Mode | Connection Returned | Supports SET / Temp Tables? | Best For |
+| --- | --- | --- | --- |
+| Session pooling | When client disconnects | Yes | Legacy stateful clients |
+| Transaction pooling | When transaction commits/rolls back | No (session state leaks) | High-concurrency APIs & serverless |
+| Statement pooling | After each single statement | No | Rare autocommit-only workloads |
+
+## App Pool Sizing Rule
+
+```ts
+import { Pool } from 'pg';
+
+export const pool = new Pool({
+  max: Number(process.env.DB_POOL_MAX ?? 10),
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 5_000,
+});
+```

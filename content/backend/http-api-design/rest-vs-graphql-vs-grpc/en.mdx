@@ -1,0 +1,41 @@
+---
+title: "REST vs GraphQL vs gRPC"
+summary: "REST models resources over HTTP with standard caching, GraphQL lets clients query exact nested fields from a typed graph, and gRPC uses HTTP/2 with Protocol Buffers for high-throughput service-to-service RPC."
+seniorInsight: "Pick REST for public cacheable APIs, GraphQL when diverse clients suffer from over-fetching across many relationships, and gRPC for internal low-latency polyglot microservices. GraphQL shifts query cost control onto the server, requiring depth and complexity limits."
+followUps:
+  - "Why is HTTP edge caching simpler with REST than with GraphQL POST requests?"
+  - "How do you prevent N+1 database queries inside GraphQL resolvers?"
+  - "What operational trade-offs come with exposing gRPC directly to browsers?"
+---
+
+Each API style optimizes for a different boundary: external cacheability, flexible client aggregation, or strict low-overhead RPC.
+
+## gRPC Contract Example
+
+```protobuf
+syntax = "proto3";
+package orders.v1;
+
+service OrderService {
+  rpc GetOrder (GetOrderRequest) returns (OrderResponse);
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+}
+
+message OrderResponse {
+  string order_id = 1;
+  string status = 2;
+  int64 total_cents = 3;
+}
+```
+
+## Comparison
+
+| Dimension | REST (JSON/HTTP) | GraphQL | gRPC (Protobuf/HTTP2) |
+| --- | --- | --- | --- |
+| Primary fit | Public APIs, CRUD, CDN caching | Complex UIs, multiple client shapes | Internal microservices, streaming |
+| Payload format | Text (JSON) | Text (JSON) | Binary (Protobuf) |
+| Caching | Native HTTP GET / ETag | Requires persisted queries / client cache | Custom or application-level |
+| Contract enforcement | OpenAPI (optional) | Strong schema required | Strong .proto schema required |

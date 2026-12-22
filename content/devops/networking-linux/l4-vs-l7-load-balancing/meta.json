@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "do-net-l4-vs-l7-load-balancing",
+  "level": "mid",
+  "tags": ["load-balancing", "networking", "proxy", "architecture"],
+  "order": 3,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "Envoy Proxy Architecture",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+      "type": "official-docs"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}

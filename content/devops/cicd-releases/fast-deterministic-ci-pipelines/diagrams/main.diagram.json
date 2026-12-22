@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "cicd-pipeline-gates",
+  "title": {
+    "en": "CI/CD Pipeline Gates"
+  },
+  "ariaLabel": {
+    "en": "Deterministic CI/CD pipeline flowing from commit through parallel checks, build, and deploy"
+  },
+  "lanes": [
+    {
+      "id": "lane-ci",
+      "label": {
+        "en": "Pipeline Stages"
+      },
+      "steps": [
+        {
+          "id": "s0",
+          "title": {
+            "en": "Frozen install"
+          },
+          "explanation": {
+            "en": "Pins Node and pnpm versions and installs with --frozen-lockfile for reproducible builds."
+          }
+        },
+        {
+          "id": "s1",
+          "title": {
+            "en": "Parallel gates"
+          },
+          "explanation": {
+            "en": "Runs lint, format check, typecheck, and unit tests simultaneously to fail fast."
+          }
+        },
+        {
+          "id": "s2",
+          "title": {
+            "en": "Build artifact"
+          },
+          "explanation": {
+            "en": "Compiles once, runs CSP/security checks, and tags the immutable artifact with commit SHA."
+          }
+        },
+        {
+          "id": "s3",
+          "title": {
+            "en": "E2E & deploy"
+          },
+          "explanation": {
+            "en": "Tests the exact built artifact with Playwright before promoting to production."
+          }
+        }
+      ]
+    }
+  ],
+  "scene": {
+    "kind": "primitives",
+    "viewBox": {
+      "width": 440,
+      "height": 130
+    },
+    "elements": [
+      {
+        "kind": "node",
+        "id": "n-inst",
+        "x": 8,
+        "y": 38,
+        "w": 92,
+        "h": 46,
+        "rx": 7,
+        "label": "Install",
+        "tone": "c1",
+        "mono": true,
+        "activeSteps": [0]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-1",
+        "d": "M100 61 H122",
+        "animateDot": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "node",
+        "id": "n-chk",
+        "x": 122,
+        "y": 38,
+        "w": 94,
+        "h": 46,
+        "rx": 7,
+        "label": "Lint/Test",
+        "tone": "c2",
+        "mono": true,
+        "activeSteps": [1]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-2",
+        "d": "M216 61 H238",
+        "animateDot": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "node",
+        "id": "n-bld",
+        "x": 238,
+        "y": 38,
+        "w": 86,
+        "h": 46,
+        "rx": 7,
+        "label": "Build",
+        "tone": "c3",
+        "mono": true,
+        "activeSteps": [2]
+      },
+      {
+        "kind": "arrow",
+        "id": "a-3",
+        "d": "M324 61 H346",
+        "animateDot": true,
+        "activeSteps": [3]
+      },
+      {
+        "kind": "node",
+        "id": "n-dep",
+        "x": 346,
+        "y": 38,
+        "w": 86,
+        "h": 46,
+        "rx": 7,
+        "label": "E2E/Deploy",
+        "tone": "c4",
+        "mono": true,
+        "activeSteps": [3]
+      }
+    ]
+  }
+}

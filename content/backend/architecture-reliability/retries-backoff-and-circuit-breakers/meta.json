@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "be-rel-retries-backoff-and-circuit-breakers",
+  "level": "mid",
+  "tags": ["reliability", "retries", "circuit-breaker", "resilience"],
+  "order": 2,
+  "diagrams": [],
+  "references": [
+    {
+      "title": "AWS Builders Library — Timeouts, Retries, and Backoff",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "type": "article"
+    }
+  ],
+  "thirdPartyAssets": [],
+  "createdAt": "2026-12-22",
+  "updatedAt": "2026-12-22"
+}
