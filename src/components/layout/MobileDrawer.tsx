@@ -26,9 +26,16 @@ interface MobileDrawerProps {
   brand: string;
   labels: MobileNavLabels;
   progressSlot?: ReactNode;
+  bookmarkSlot?: ReactNode;
 }
 
-export function MobileDrawer({ locale, brand, labels, progressSlot }: MobileDrawerProps) {
+export function MobileDrawer({
+  locale,
+  brand,
+  labels,
+  progressSlot,
+  bookmarkSlot,
+}: MobileDrawerProps) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? '';
 
@@ -89,14 +96,15 @@ export function MobileDrawer({ locale, brand, labels, progressSlot }: MobileDraw
             </nav>
           </div>
 
-          {progressSlot ? (
+          {progressSlot || bookmarkSlot ? (
             <>
               <Separator className="my-2" />
-              <div className="px-4 py-2" onClick={() => setOpen(false)}>
+              <div className="space-y-2 px-4 py-2" onClick={() => setOpen(false)}>
                 <p className="mb-2 px-2 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                   {labels.studyHeading}
                 </p>
                 {progressSlot}
+                {bookmarkSlot}
               </div>
             </>
           ) : null}

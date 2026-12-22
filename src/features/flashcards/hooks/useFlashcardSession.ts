@@ -21,6 +21,7 @@ const DEFAULT_FILTERS: FlashcardFilterState = {
   category: 'all',
   level: 'all',
   unlearnedOnly: false,
+  savedOnly: false,
 };
 
 const EMPTY_SUBSCRIBE = () => () => {};
@@ -34,7 +35,7 @@ function getServerSearch(): string {
 }
 
 function toFilterKey(filters: FlashcardFilterState): string {
-  return `${filters.track}|${filters.category}|${filters.level}|${filters.unlearnedOnly}`;
+  return `${filters.track}|${filters.category}|${filters.level}|${filters.unlearnedOnly}|${filters.savedOnly}`;
 }
 
 function parseInitialFilters(search: string, cards: FlashcardItem[]): FlashcardFilterState {
@@ -42,6 +43,7 @@ function parseInitialFilters(search: string, cards: FlashcardItem[]): FlashcardF
   const params = new URLSearchParams(search);
   const rawTrack = params.get('track');
   const rawCategory = params.get('category');
+  const rawSaved = params.get('saved');
 
   const validTrack = rawTrack && cards.some((card) => card.track === rawTrack) ? rawTrack : 'all';
   const validCategory =
@@ -58,6 +60,7 @@ function parseInitialFilters(search: string, cards: FlashcardItem[]): FlashcardF
     category: validCategory,
     level: 'all',
     unlearnedOnly: false,
+    savedOnly: rawSaved === '1' || rawSaved === 'true',
   };
 }
 
@@ -72,10 +75,13 @@ interface SessionState {
   navDirection: CardNavDirection;
 }
 
+const EMPTY_BOOKMARKS: Record<string, boolean> = {};
+
 interface UseFlashcardSessionOptions {
   cards: FlashcardItem[];
   learned: Record<string, boolean>;
   leitnerBoxes: Record<string, LeitnerBox>;
+  bookmarks?: Record<string, boolean>;
   onRateCard: (questionId: string, box: LeitnerBox) => void;
 }
 
@@ -83,6 +89,7 @@ export function useFlashcardSession({
   cards,
   learned,
   leitnerBoxes,
+  bookmarks = EMPTY_BOOKMARKS,
   onRateCard,
 }: UseFlashcardSessionOptions) {
   const urlSearch = useSyncExternalStore(EMPTY_SUBSCRIBE, getClientSearch, getServerSearch);
@@ -94,7 +101,10 @@ export function useFlashcardSession({
   const filters = userFilters ?? urlInitialFilters;
   const filterKey = toFilterKey(filters);
 
-  const defaultQueue = useMemo(() => filterFlashcards(cards, filters, {}), [cards, filters]);
+  const defaultQueue = useMemo(
+    () => filterFlashcards(cards, filters, learned, bookmarks),
+    [bookmarks, cards, filters, learned],
+  );
 
   const [sessionState, setSessionState] = useState<SessionState | null>(null);
 
@@ -153,9 +163,9 @@ export function useFlashcardSession({
   const handleFilterChange = useCallback(
     (next: FlashcardFilterState) => {
       setUserFilters(next);
-      resetDeck(filterFlashcards(cards, next, learned), toFilterKey(next));
+      resetDeck(filterFlashcards(cards, next, learned, bookmarks), toFilterKey(next));
     },
-    [cards, learned, resetDeck],
+    [bookmarks, cards, learned, resetDeck],
   );
 
   const currentCard = queue[pointer];
@@ -243,7 +253,13 @@ export function useFlashcardSession({
     filters.track !== 'all' ||
     filters.category !== 'all' ||
     filters.level !== 'all' ||
-    filters.unlearnedOnly;
+    filters.unlearnedOnly ||
+    filters.savedOnly;
+
+  const totalSavedCount = useMemo(
+    () => cards.filter((c) => bookmarks[c.id] === true).length,
+    [bookmarks, cards],
+  );
 
   const activeDeckCards = useMemo(() => {
     const seen = new Set<string>();
@@ -262,6 +278,7 @@ export function useFlashcardSession({
   return {
     filters,
     hasActiveFilters,
+    totalSavedCount,
     queue,
     activeDeckCards,
     pointer,
@@ -284,6 +301,6 @@ export function useFlashcardSession({
     resetFilters: () => handleFilterChange(DEFAULT_FILTERS),
     handleRate,
     reviewMissed: () => resetDeck(missedCards, filterKey),
-    restart: () => resetDeck(filterFlashcards(cards, filters, learned), filterKey),
+    restart: () => resetDeck(filterFlashcards(cards, filters, learned, bookmarks), filterKey),
   };
 }

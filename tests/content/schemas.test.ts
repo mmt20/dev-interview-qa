@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { InteractiveDiagramSpecSchema } from '@/schemas/diagram.schema';
 import { LocalizedFrontmatterSchema } from '@/schemas/frontmatter.schema';
-import { ProgressExportSchema } from '@/schemas/progress-export.schema';
+import { ProgressExportSchema, ProgressExportV1Schema } from '@/schemas/progress-export.schema';
 import { QuestionMetaSchema } from '@/schemas/question-meta.schema';
 import { TracksConfigSchema } from '@/schemas/track.schema';
 
@@ -111,17 +111,26 @@ describe('shared Zod content schemas', () => {
     ).toBe(false);
   });
 
-  it('validates ProgressExportSchema and rejects invalid Leitner box', () => {
-    const valid = {
+  it('validates ProgressExportSchema (v2) and ProgressExportV1Schema and rejects invalid Leitner box', () => {
+    const validV1 = {
       schemaVersion: 1,
       exportedAt: '2026-12-22T12:00:00.000Z',
       learned: { 'fe-js-closure': true },
       leitnerBoxes: { 'fe-js-closure': 3 },
     };
-    expect(ProgressExportSchema.safeParse(valid).success).toBe(true);
+    const validV2 = {
+      schemaVersion: 2,
+      exportedAt: '2026-12-22T12:00:00.000Z',
+      learned: { 'fe-js-closure': true },
+      leitnerBoxes: { 'fe-js-closure': 3 },
+      bookmarks: { 'fe-js-closure': true },
+    };
+    expect(ProgressExportV1Schema.safeParse(validV1).success).toBe(true);
+    expect(ProgressExportSchema.safeParse(validV2).success).toBe(true);
+    expect(ProgressExportSchema.safeParse(validV1).success).toBe(false);
     expect(
       ProgressExportSchema.safeParse({
-        ...valid,
+        ...validV2,
         leitnerBoxes: { 'fe-js-closure': 4 },
       }).success,
     ).toBe(false);

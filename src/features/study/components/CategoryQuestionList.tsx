@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, CheckCircle2, Circle, Clock, Search } from 'lucide-react';
+import { ArrowRight, Bookmark, CheckCircle2, Circle, Clock, Search } from 'lucide-react';
 import Link from 'next/link';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import { Badge } from '@/components/ui/badge';
@@ -33,6 +33,9 @@ interface CategoryQuestionListProps {
   locale: Locale;
   allLevelsLabel: string;
   unlearnedOnlyLabel: string;
+  savedOnlyLabel?: string;
+  saveActionLabel?: string;
+  unsaveActionLabel?: string;
   learnedBadgeLabel: string;
   showingLabel: string;
   searchPlaceholder: string;
@@ -46,16 +49,21 @@ interface CategoryQuestionListProps {
   untranslatedBadge: string;
   minReadLabel?: string;
   learned?: Record<string, boolean>;
+  bookmarks?: Record<string, boolean>;
   onToggleLearned?: (questionId: string) => void;
+  onToggleBookmark?: (questionId: string) => void;
 }
 
-const EMPTY_LEARNED: Record<string, boolean> = {};
+const EMPTY_RECORD: Record<string, boolean> = {};
 
 export function CategoryQuestionList({
   items,
   locale,
   allLevelsLabel,
   unlearnedOnlyLabel,
+  savedOnlyLabel,
+  saveActionLabel = 'Save for review',
+  unsaveActionLabel = 'Remove from saved',
   learnedBadgeLabel,
   showingLabel,
   searchPlaceholder,
@@ -68,20 +76,25 @@ export function CategoryQuestionList({
   diagramBadge,
   untranslatedBadge,
   minReadLabel = 'min read',
-  learned = EMPTY_LEARNED,
+  learned = EMPTY_RECORD,
+  bookmarks = EMPTY_RECORD,
   onToggleLearned,
+  onToggleBookmark,
 }: CategoryQuestionListProps) {
   const {
     selectedLevel,
     setSelectedLevel,
     unlearnedOnly,
     setUnlearnedOnly,
+    savedOnly,
+    setSavedOnly,
+    savedCount,
     searchQuery,
     setSearchQuery,
     resetFilters,
     counts,
     filtered,
-  } = useLevelFilter(items, learned);
+  } = useLevelFilter(items, learned, bookmarks);
 
   return (
     <div className="space-y-5">
@@ -136,6 +149,28 @@ export function CategoryQuestionList({
             {unlearnedOnlyLabel}
           </Button>
 
+          {savedOnlyLabel ? (
+            <Button
+              type="button"
+              variant={savedOnly ? 'pill' : 'outline'}
+              size="sm"
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly(!savedOnly)}
+              className="rounded-full font-mono text-[0.7rem]"
+            >
+              <Bookmark
+                className={`size-3 ${savedOnly ? 'fill-current' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{savedOnlyLabel}</span>
+              {savedCount > 0 ? (
+                <span className={savedOnly ? 'opacity-80' : 'text-(--muted-subtle)'}>
+                  {savedCount}
+                </span>
+              ) : null}
+            </Button>
+          ) : null}
+
           <span className="ms-1 font-mono text-[0.7rem] text-muted-foreground">
             {showingLabel} {filtered.length}/{items.length}
           </span>
@@ -153,9 +188,13 @@ export function CategoryQuestionList({
         <ol className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {filtered.map((q) => {
             const isLearned = learned[q.id] === true;
+            const isSaved = bookmarks[q.id] === true;
             const toggleLabel = isLearned
               ? `${unmarkLearnedActionLabel}: ${q.title}`
               : `${markLearnedActionLabel}: ${q.title}`;
+            const bookmarkLabel = isSaved
+              ? `${unsaveActionLabel}: ${q.title}`
+              : `${saveActionLabel}: ${q.title}`;
             const displayTags = q.tags.filter((tag) => tag.toLowerCase() !== q.level).slice(0, 3);
 
             return (
@@ -189,6 +228,27 @@ export function CategoryQuestionList({
                       <Circle className="size-4" aria-hidden="true" />
                     )}
                   </Button>
+                  {onToggleBookmark ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-pressed={isSaved}
+                      aria-label={bookmarkLabel}
+                      title={isSaved ? unsaveActionLabel : saveActionLabel}
+                      onClick={() => onToggleBookmark(q.id)}
+                      className={
+                        isSaved
+                          ? 'text-brand hover:text-brand'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }
+                    >
+                      <Bookmark
+                        className={`size-3.5 ${isSaved ? 'fill-current' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </Button>
+                  ) : null}
                 </div>
 
                 <Link

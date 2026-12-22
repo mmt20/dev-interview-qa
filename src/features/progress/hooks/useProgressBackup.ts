@@ -26,10 +26,18 @@ export function useProgressBackup({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const validIdSet = useMemo(() => new Set(validQuestionIds), [validQuestionIds]);
-  const archivedLocalCount = useMemo(
-    () => Object.keys(snapshot.learned).filter((id) => !validIdSet.has(id)).length,
-    [snapshot.learned, validIdSet],
-  );
+  const archivedLocalCount = useMemo(() => {
+    const ids = new Set([
+      ...Object.keys(snapshot.learned),
+      ...Object.keys(snapshot.leitnerBoxes),
+      ...Object.keys(snapshot.bookmarks),
+    ]);
+    let count = 0;
+    for (const id of ids) {
+      if (!validIdSet.has(id)) count += 1;
+    }
+    return count;
+  }, [snapshot.bookmarks, snapshot.learned, snapshot.leitnerBoxes, validIdSet]);
 
   function handleExport() {
     const json = buildExportJson();

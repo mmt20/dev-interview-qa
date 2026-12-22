@@ -1,6 +1,6 @@
 'use client';
 
-import { RotateCcw } from 'lucide-react';
+import { Bookmark, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -19,6 +19,7 @@ interface FilterOption {
 interface FlashcardFiltersProps {
   filters: FlashcardFilterState;
   hasActiveFilters: boolean;
+  totalSavedCount: number;
   trackOptions: FilterOption[];
   categoryOptions: FilterOption[];
   labels: FlashcardLabels;
@@ -29,6 +30,7 @@ interface FlashcardFiltersProps {
 export function FlashcardFilters({
   filters,
   hasActiveFilters,
+  totalSavedCount,
   trackOptions,
   categoryOptions,
   labels,
@@ -112,6 +114,26 @@ export function FlashcardFilters({
         className="rounded-full font-mono text-[0.7rem]"
       >
         {labels.unlearnedOnly}
+      </Button>
+
+      <Button
+        type="button"
+        variant={filters.savedOnly ? 'pill' : 'outline'}
+        size="sm"
+        aria-pressed={filters.savedOnly}
+        onClick={() => onChange({ ...filters, savedOnly: !filters.savedOnly })}
+        className="rounded-full font-mono text-[0.7rem]"
+      >
+        <Bookmark
+          className={`size-3 ${filters.savedOnly ? 'fill-current' : ''}`}
+          aria-hidden="true"
+        />
+        <span>{labels.savedOnly}</span>
+        {totalSavedCount > 0 ? (
+          <span className={filters.savedOnly ? 'opacity-80' : 'text-(--muted-subtle)'}>
+            {totalSavedCount}
+          </span>
+        ) : null}
       </Button>
 
       {hasActiveFilters ? (

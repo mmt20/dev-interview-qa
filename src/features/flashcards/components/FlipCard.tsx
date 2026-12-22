@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Bookmark } from 'lucide-react';
 import Link from 'next/link';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import type { Locale } from '@/config/locales';
@@ -13,10 +13,12 @@ interface FlipCardProps {
   card: FlashcardItem;
   box: LeitnerBox;
   isFlipped: boolean;
+  isBookmarked?: boolean;
   navDirection?: CardNavDirection;
   locale: Locale;
   labels: FlashcardLabels;
   onFlip: () => void;
+  onToggleBookmark?: () => void;
 }
 
 const BOX_STEPS = [1, 2, 3] as const;
@@ -25,10 +27,12 @@ export function FlipCard({
   card,
   box,
   isFlipped,
+  isBookmarked = false,
   navDirection = 'none',
   locale,
   labels,
   onFlip,
+  onToggleBookmark,
 }: FlipCardProps) {
   const detailUrl = isFlipped
     ? `/md/${locale}/${card.track}/${card.category}/${card.slug}.md`
@@ -110,14 +114,33 @@ export function FlipCard({
                 {labels.showAnswer}
               </button>
 
-              <Link
-                href={`/${locale}/${card.track}/${card.category}/${card.slug}`}
-                tabIndex={isFlipped ? -1 : 0}
-                className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-              >
-                <span>{labels.viewQuestion}</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex items-center gap-3">
+                {onToggleBookmark ? (
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? -1 : 0}
+                    aria-pressed={isBookmarked}
+                    onClick={onToggleBookmark}
+                    className={`inline-flex cursor-pointer items-center gap-1 text-xs font-medium transition-colors ${
+                      isBookmarked ? 'text-brand' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`size-3.5 ${isBookmarked ? 'fill-current' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span>{isBookmarked ? labels.savedBookmark : labels.saveBookmark}</span>
+                  </button>
+                ) : null}
+                <Link
+                  href={`/${locale}/${card.track}/${card.category}/${card.slug}`}
+                  tabIndex={isFlipped ? -1 : 0}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                >
+                  <span>{labels.viewQuestion}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -190,14 +213,33 @@ export function FlipCard({
                 {labels.hideAnswer}
               </button>
 
-              <Link
-                href={`/${locale}/${card.track}/${card.category}/${card.slug}`}
-                tabIndex={isFlipped ? 0 : -1}
-                className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-              >
-                <span>{labels.viewQuestion}</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex items-center gap-3">
+                {onToggleBookmark ? (
+                  <button
+                    type="button"
+                    tabIndex={isFlipped ? 0 : -1}
+                    aria-pressed={isBookmarked}
+                    onClick={onToggleBookmark}
+                    className={`inline-flex cursor-pointer items-center gap-1 text-xs font-medium transition-colors ${
+                      isBookmarked ? 'text-brand' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Bookmark
+                      className={`size-3.5 ${isBookmarked ? 'fill-current' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span>{isBookmarked ? labels.savedBookmark : labels.saveBookmark}</span>
+                  </button>
+                ) : null}
+                <Link
+                  href={`/${locale}/${card.track}/${card.category}/${card.slug}`}
+                  tabIndex={isFlipped ? 0 : -1}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                >
+                  <span>{labels.viewQuestion}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>

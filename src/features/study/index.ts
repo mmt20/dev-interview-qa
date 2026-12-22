@@ -16,6 +16,7 @@ export { MobileTrackTopicsDrawer } from './components/MobileTrackTopicsDrawer';
 export { PrevNextNav } from './components/PrevNextNav';
 export { QuestionActionsMenu, type QuestionActionsLabels } from './components/QuestionActionsMenu';
 export { ReferencesList } from './components/ReferencesList';
+export { SavedQuestionsList, type SavedQuestionItem } from './components/SavedQuestionsList';
 export { SeniorInsightBox } from './components/SeniorInsightBox';
 export { TableOfContents, type TocHeading } from './components/TableOfContents';
 export { TrackCategoryGrid } from './components/TrackCategoryGrid';

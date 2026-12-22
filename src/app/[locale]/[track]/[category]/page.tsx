@@ -259,6 +259,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             locale={locale}
             allLevelsLabel={dict.filters.allLevels}
             unlearnedOnlyLabel={dict.filters.unlearnedOnly}
+            savedOnlyLabel={dict.filters.savedOnly}
+            saveActionLabel={dict.filters.saveAction}
+            unsaveActionLabel={dict.filters.unsaveAction}
             learnedBadgeLabel={dict.filters.learnedBadge}
             showingLabel={dict.filters.showingLabel}
             searchPlaceholder={dict.filters.searchPlaceholder}

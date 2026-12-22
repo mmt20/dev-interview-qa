@@ -1,5 +1,6 @@
 import {
   CURRENT_PROGRESS_SCHEMA_VERSION,
+  LEGACY_PROGRESS_STORAGE_KEY,
   PROGRESS_STORAGE_KEY,
   type ImportMode,
   type LeitnerBox,
@@ -20,6 +21,7 @@ import {
 const SERVER_SNAPSHOT: ProgressSnapshot = Object.freeze({
   learned: Object.freeze({}),
   leitnerBoxes: Object.freeze({}),
+  bookmarks: Object.freeze({}),
 });
 
 let currentSnapshot: ProgressSnapshot = createEmptySnapshot();
@@ -28,10 +30,15 @@ const listeners = new Set<() => void>();
 
 function readFromStorage(): ProgressSnapshot {
   try {
-    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-    if (!raw) return createEmptySnapshot();
-    const parsed = JSON.parse(raw) as unknown;
-    return parseStoredProgress(parsed);
+    const rawV2 = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (rawV2) {
+      return parseStoredProgress(JSON.parse(rawV2) as unknown);
+    }
+    const rawV1 = window.localStorage.getItem(LEGACY_PROGRESS_STORAGE_KEY);
+    if (rawV1) {
+      return parseStoredProgress(JSON.parse(rawV1) as unknown);
+    }
+    return createEmptySnapshot();
   } catch {
     return createEmptySnapshot();
   }
@@ -43,6 +50,7 @@ function writeToStorage(snapshot: ProgressSnapshot): void {
     exportedAt: new Date().toISOString(),
     learned: snapshot.learned,
     leitnerBoxes: snapshot.leitnerBoxes,
+    bookmarks: snapshot.bookmarks,
   };
   try {
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
@@ -70,7 +78,13 @@ function commit(next: ProgressSnapshot): void {
 }
 
 function handleStorageEvent(event: StorageEvent): void {
-  if (event.key !== PROGRESS_STORAGE_KEY && event.key !== null) return;
+  if (
+    event.key !== PROGRESS_STORAGE_KEY &&
+    event.key !== LEGACY_PROGRESS_STORAGE_KEY &&
+    event.key !== null
+  ) {
+    return;
+  }
   currentSnapshot = readFromStorage();
   emit();
 }
@@ -111,7 +125,22 @@ export function toggleLearned(id: string): void {
     nextLearned[id] = true;
     nextBoxes[id] = LEITNER_MASTERED_BOX;
   }
-  commit({ learned: nextLearned, leitnerBoxes: nextBoxes });
+  commit({ learned: nextLearned, leitnerBoxes: nextBoxes, bookmarks: currentSnapshot.bookmarks });
+}
+
+export function toggleBookmark(id: string): void {
+  ensureHydrated();
+  const nextBookmarks = { ...currentSnapshot.bookmarks };
+  if (nextBookmarks[id] === true) {
+    delete nextBookmarks[id];
+  } else {
+    nextBookmarks[id] = true;
+  }
+  commit({
+    learned: currentSnapshot.learned,
+    leitnerBoxes: currentSnapshot.leitnerBoxes,
+    bookmarks: nextBookmarks,
+  });
 }
 
 export function recordLeitnerBox(id: string, box: LeitnerBox): void {
@@ -124,7 +153,7 @@ export function recordLeitnerBox(id: string, box: LeitnerBox): void {
     ...currentSnapshot.leitnerBoxes,
     [id]: box,
   };
-  commit({ learned: nextLearned, leitnerBoxes: nextBoxes });
+  commit({ learned: nextLearned, leitnerBoxes: nextBoxes, bookmarks: currentSnapshot.bookmarks });
 }
 
 export function buildExportJson(): string {
@@ -135,6 +164,7 @@ export function buildExportJson(): string {
     exportedAt: new Date().toISOString(),
     learned: normalized.learned,
     leitnerBoxes: normalized.leitnerBoxes,
+    bookmarks: normalized.bookmarks,
   };
   return `${JSON.stringify(payload, null, 2)}\n`;
 }

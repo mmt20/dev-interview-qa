@@ -25,6 +25,7 @@ export interface FlashcardFilterState {
   category: string;
   level: string;
   unlearnedOnly: boolean;
+  savedOnly: boolean;
 }
 
 export interface FlashcardLabels {
@@ -32,6 +33,12 @@ export interface FlashcardLabels {
   categoryAll: string;
   levelAll: string;
   unlearnedOnly: string;
+  savedOnly: string;
+  savedCount: string;
+  saveBookmark: string;
+  savedBookmark: string;
+  practiceSaved: string;
+  viewAllSaved?: string;
   flipHint: string;
   showAnswer: string;
   stillLearning: string;

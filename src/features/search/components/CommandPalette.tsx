@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Clock, Search, Trash2 } from 'lucide-react';
+import { ArrowRight, Bookmark, Clock, Search, Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -21,6 +21,8 @@ export interface CommandPaletteLabels {
   allTracks: string;
   allLevels: string;
   diagramsOnly: string;
+  savedFlashcards?: string;
+  savedQuestions?: string;
   recentSearches: string;
   clearRecent: string;
   quickJumps: string;
@@ -206,6 +208,28 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
                   <span>Flashcards</span>
                   <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
                 </Button>
+                {labels.savedQuestions ? (
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => navigateToPath(`/${locale}/saved`)}
+                  >
+                    <Bookmark className="size-3 text-brand" aria-hidden="true" />
+                    <span>{labels.savedQuestions}</span>
+                    <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
+                  </Button>
+                ) : null}
+                {labels.savedFlashcards ? (
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => navigateToPath(`/${locale}/flashcards?saved=1`)}
+                  >
+                    <Bookmark className="size-3 text-brand" aria-hidden="true" />
+                    <span>{labels.savedFlashcards}</span>
+                    <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
+                  </Button>
+                ) : null}
               </div>
             </div>
           ) : null}

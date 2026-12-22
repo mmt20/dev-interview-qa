@@ -10,7 +10,7 @@ export const LEITNER_MASTERED_BOX: LeitnerBox = 3;
 const QUESTION_ID_PATTERN = /^(fe|be|do)-[a-z0-9]+-[a-z0-9-]+$/;
 
 export function createEmptySnapshot(): ProgressSnapshot {
-  return { learned: {}, leitnerBoxes: {} };
+  return { learned: {}, leitnerBoxes: {}, bookmarks: {} };
 }
 
 function clampBox(value: number | undefined): LeitnerBox {
@@ -54,12 +54,22 @@ export function parseStoredProgress(raw: unknown): ProgressSnapshot {
     }
   }
 
-  return normalizeProgressSnapshot({ learned, leitnerBoxes }).snapshot;
+  const bookmarks: Record<string, boolean> = {};
+  if (isRecord(raw.bookmarks)) {
+    for (const [key, value] of Object.entries(raw.bookmarks)) {
+      if (QUESTION_ID_PATTERN.test(key) && value === true) {
+        bookmarks[key] = true;
+      }
+    }
+  }
+
+  return normalizeProgressSnapshot({ learned, leitnerBoxes, bookmarks }).snapshot;
 }
 
 /**
  * Enforces canonical invariant non-destructively (Blueprint §6.2):
  *   learned[id] === true  <=>  leitnerBoxes[id] === 3
+ * Bookmarks are intentionally independent of mastery status.
  */
 export function normalizeProgressSnapshot(raw: ProgressSnapshot): {
   snapshot: ProgressSnapshot;
@@ -94,7 +104,14 @@ export function normalizeProgressSnapshot(raw: ProgressSnapshot): {
     }
   }
 
-  return { snapshot: { learned, leitnerBoxes }, normalizedCount };
+  const bookmarks: Record<string, boolean> = {};
+  for (const [id, val] of Object.entries(raw.bookmarks ?? {})) {
+    if (val === true) {
+      bookmarks[id] = true;
+    }
+  }
+
+  return { snapshot: { learned, leitnerBoxes, bookmarks }, normalizedCount };
 }
 
 export function mergeProgressSnapshots(
@@ -124,7 +141,18 @@ export function mergeProgressSnapshots(
     }
   }
 
-  return { learned, leitnerBoxes };
+  const bookmarks: Record<string, boolean> = {};
+  const allBookmarkIds = new Set([
+    ...Object.keys(normLocal.bookmarks),
+    ...Object.keys(normImported.bookmarks),
+  ]);
+  for (const id of allBookmarkIds) {
+    if (normLocal.bookmarks[id] === true || normImported.bookmarks[id] === true) {
+      bookmarks[id] = true;
+    }
+  }
+
+  return { learned, leitnerBoxes, bookmarks };
 }
 
 export function replaceProgressSnapshot(imported: ProgressSnapshot): ProgressSnapshot {
@@ -137,6 +165,7 @@ export function pruneArchivedIds(
 ): ProgressSnapshot {
   const learned: Record<string, boolean> = {};
   const leitnerBoxes: Record<string, LeitnerBox> = {};
+  const bookmarks: Record<string, boolean> = {};
 
   for (const [id, val] of Object.entries(snapshot.learned)) {
     if (validIds.has(id)) learned[id] = val;
@@ -144,5 +173,8 @@ export function pruneArchivedIds(
   for (const [id, val] of Object.entries(snapshot.leitnerBoxes)) {
     if (validIds.has(id)) leitnerBoxes[id] = val;
   }
-  return { learned, leitnerBoxes };
+  for (const [id, val] of Object.entries(snapshot.bookmarks)) {
+    if (validIds.has(id) && val === true) bookmarks[id] = true;
+  }
+  return { learned, leitnerBoxes, bookmarks };
 }

@@ -1,3 +1,5 @@
+export { BookmarkButton } from './components/BookmarkButton';
+export { HeaderBookmarkLink } from './components/HeaderBookmarkLink';
 export { HeaderProgressChip } from './components/HeaderProgressChip';
 export { MarkLearnedButton } from './components/MarkLearnedButton';
 export { ProgressBackupTrigger } from './components/ProgressBackupTrigger';

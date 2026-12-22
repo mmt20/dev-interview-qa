@@ -9,12 +9,14 @@ export function filterFlashcards(
   cards: FlashcardItem[],
   filters: FlashcardFilterState,
   learned: Record<string, boolean>,
+  bookmarks: Record<string, boolean> = {},
 ): FlashcardItem[] {
   return cards.filter((card) => {
     if (filters.track !== 'all' && card.track !== filters.track) return false;
     if (filters.category !== 'all' && card.category !== filters.category) return false;
     if (filters.level !== 'all' && card.level !== filters.level) return false;
     if (filters.unlearnedOnly && learned[card.id] === true) return false;
+    if (filters.savedOnly && bookmarks[card.id] !== true) return false;
     return true;
   });
 }

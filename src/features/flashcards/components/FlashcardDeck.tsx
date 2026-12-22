@@ -21,9 +21,13 @@ interface FlashcardDeckProps {
   labels: FlashcardLabels;
   learned: Record<string, boolean>;
   leitnerBoxes: Record<string, LeitnerBox>;
+  bookmarks?: Record<string, boolean>;
   onRateCard: (questionId: string, box: LeitnerBox) => void;
+  onToggleBookmark?: (questionId: string) => void;
   sidebarTopSlot?: ReactNode;
 }
+
+const EMPTY_BOOKMARKS: Record<string, boolean> = {};
 
 export function FlashcardDeck({
   cards,
@@ -31,12 +35,15 @@ export function FlashcardDeck({
   labels,
   learned,
   leitnerBoxes,
+  bookmarks = EMPTY_BOOKMARKS,
   onRateCard,
+  onToggleBookmark,
   sidebarTopSlot,
 }: FlashcardDeckProps) {
   const {
     filters,
     hasActiveFilters,
+    totalSavedCount,
     queue,
     activeDeckCards,
     pointer,
@@ -60,7 +67,7 @@ export function FlashcardDeck({
     handleRate,
     reviewMissed,
     restart,
-  } = useFlashcardSession({ cards, learned, leitnerBoxes, onRateCard });
+  } = useFlashcardSession({ cards, learned, leitnerBoxes, bookmarks, onRateCard });
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -68,6 +75,7 @@ export function FlashcardDeck({
         <FlashcardFilters
           filters={filters}
           hasActiveFilters={hasActiveFilters}
+          totalSavedCount={totalSavedCount}
           trackOptions={trackOptions}
           categoryOptions={categoryOptions}
           labels={labels}
@@ -113,10 +121,14 @@ export function FlashcardDeck({
               card={currentCard}
               box={leitnerBoxes[currentCard.id] ?? LEITNER_MIN_BOX}
               isFlipped={isFlipped}
+              isBookmarked={bookmarks[currentCard.id] === true}
               navDirection={navDirection}
               locale={locale}
               labels={labels}
               onFlip={flip}
+              onToggleBookmark={
+                onToggleBookmark ? () => onToggleBookmark(currentCard.id) : undefined
+              }
             />
 
             <RatingBar
@@ -134,11 +146,15 @@ export function FlashcardDeck({
       </div>
 
       <FlashcardStatsSidebar
+        locale={locale}
         activeDeckCards={activeDeckCards}
         leitnerBoxes={leitnerBoxes}
         knownCount={knownCount}
         learningCount={learningCount}
         pointer={pointer}
+        totalSavedCount={totalSavedCount}
+        savedOnlyActive={filters.savedOnly}
+        onToggleSavedOnly={() => handleFilterChange({ ...filters, savedOnly: !filters.savedOnly })}
         labels={labels}
         onRestart={restart}
         topSlot={sidebarTopSlot}

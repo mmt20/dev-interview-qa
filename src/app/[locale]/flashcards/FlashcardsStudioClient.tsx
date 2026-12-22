@@ -28,7 +28,7 @@ export function FlashcardsStudioClient({
   backupButtonLabel,
   backupLabels,
 }: FlashcardsStudioClientProps) {
-  const { learned, leitnerBoxes, recordLeitnerBox } = useProgress();
+  const { learned, leitnerBoxes, bookmarks, recordLeitnerBox, toggleBookmark } = useProgress();
   const validQuestionIds = cards.map((c) => c.id);
 
   function handleRateCard(questionId: string, box: LeitnerBox) {
@@ -42,7 +42,9 @@ export function FlashcardsStudioClient({
       labels={labels}
       learned={learned}
       leitnerBoxes={leitnerBoxes}
+      bookmarks={bookmarks}
       onRateCard={handleRateCard}
+      onToggleBookmark={toggleBookmark}
       sidebarTopSlot={
         <Card className="space-y-4 p-4">
           <ProgressBar questionIds={validQuestionIds} completedLabel={completedLabel} />

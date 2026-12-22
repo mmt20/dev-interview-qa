@@ -6,10 +6,18 @@ import { CategoryQuestionList } from '@/features/study';
 
 type CategoryQuestionListClientProps = Omit<
   ComponentProps<typeof CategoryQuestionList>,
-  'learned' | 'onToggleLearned'
+  'learned' | 'bookmarks' | 'onToggleLearned' | 'onToggleBookmark'
 >;
 
 export function CategoryQuestionListClient(props: CategoryQuestionListClientProps) {
-  const { learned, toggleLearned } = useProgress();
-  return <CategoryQuestionList {...props} learned={learned} onToggleLearned={toggleLearned} />;
+  const { learned, bookmarks, toggleLearned, toggleBookmark } = useProgress();
+  return (
+    <CategoryQuestionList
+      {...props}
+      learned={learned}
+      bookmarks={bookmarks}
+      onToggleLearned={toggleLearned}
+      onToggleBookmark={toggleBookmark}
+    />
+  );
 }

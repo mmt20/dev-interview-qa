@@ -129,6 +129,39 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(page.getByRole('button', { name: /know it/i })).toBeVisible();
     await page.keyboard.press('2');
     await expect(page.getByText(/card 2 \/ 154/i)).toBeVisible();
+
+    // Bookmark flow: Save on question page -> persists across reload -> Saved only in category -> ?saved=1 in Flashcards
+    await page.goto('/en/frontend/javascript/closure');
+    const saveBtn = page.getByRole('button', { name: /^save$/i }).first();
+    await saveBtn.click();
+    await expect(page.getByRole('button', { name: /^saved$/i }).first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^saved$/i }).first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await page.goto('/en/frontend/javascript');
+    const savedOnlyBtn = page.locator('main').getByRole('button', { name: /saved only/i });
+    await savedOnlyBtn.click();
+    await expect(savedOnlyBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('li.question-list-item')).toHaveCount(1);
+    await expect(page.locator('li.question-list-item').first()).toContainText(/closure/i);
+
+    await page.goto('/en/flashcards?saved=1');
+    await expect(page.getByText(/card 1 \/ 1/i)).toBeVisible();
+    await expect(page.locator('.flashcard-front')).toContainText(/closure/i);
+
+    await page.locator('header a[href="/en/saved"]').click();
+    await expect(page).toHaveURL(/\/en\/saved$/);
+    await expect(page.locator('main li.question-list-item')).toHaveCount(1);
+    await expect(page.locator('main li.question-list-item').first()).toContainText(/closure/i);
+    await expect(
+      page.locator('main').getByRole('link', { name: /practice saved in flashcards/i }),
+    ).toHaveAttribute('href', '/en/flashcards?saved=1');
   });
 
   test('track metric strip, flashcards deep-link, and category inline search/toggle work', async ({
@@ -612,6 +645,8 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
         '/en/frontend/javascript/event-loop',
         '/ar/frontend/javascript/closure',
         '/en/flashcards',
+        '/en/saved',
+        '/ar/saved',
       ]) {
         await page.goto(route, { waitUntil: 'networkidle' });
         const overflow = await page.evaluate(

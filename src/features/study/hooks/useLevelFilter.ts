@@ -21,9 +21,11 @@ export interface LevelFilterItem {
 export function useLevelFilter<T extends LevelFilterItem>(
   items: T[],
   learned: Record<string, boolean> = {},
+  bookmarks: Record<string, boolean> = {},
 ) {
   const [selectedLevel, setSelectedLevel] = useState<'all' | DifficultyLevel>('all');
   const [unlearnedOnly, setUnlearnedOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const counts = useMemo(() => {
@@ -39,12 +41,18 @@ export function useLevelFilter<T extends LevelFilterItem>(
     return result;
   }, [items]);
 
+  const savedCount = useMemo(
+    () => items.filter((item) => bookmarks[item.id] === true).length,
+    [bookmarks, items],
+  );
+
   const trimmedQuery = searchQuery.trim().toLowerCase();
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
       if (selectedLevel !== 'all' && item.level !== selectedLevel) return false;
       if (unlearnedOnly && learned[item.id] === true) return false;
+      if (savedOnly && bookmarks[item.id] !== true) return false;
       if (trimmedQuery.length > 0) {
         const haystack = [item.title ?? '', item.summary ?? '', ...(item.tags ?? [])]
           .join(' ')
@@ -53,13 +61,15 @@ export function useLevelFilter<T extends LevelFilterItem>(
       }
       return true;
     });
-  }, [items, learned, selectedLevel, trimmedQuery, unlearnedOnly]);
+  }, [bookmarks, items, learned, savedOnly, selectedLevel, trimmedQuery, unlearnedOnly]);
 
-  const hasActiveFilters = selectedLevel !== 'all' || unlearnedOnly || trimmedQuery.length > 0;
+  const hasActiveFilters =
+    selectedLevel !== 'all' || unlearnedOnly || savedOnly || trimmedQuery.length > 0;
 
   const resetFilters = useCallback(() => {
     setSelectedLevel('all');
     setUnlearnedOnly(false);
+    setSavedOnly(false);
     setSearchQuery('');
   }, []);
 
@@ -68,6 +78,9 @@ export function useLevelFilter<T extends LevelFilterItem>(
     setSelectedLevel,
     unlearnedOnly,
     setUnlearnedOnly,
+    savedOnly,
+    setSavedOnly,
+    savedCount,
     searchQuery,
     setSearchQuery,
     hasActiveFilters,

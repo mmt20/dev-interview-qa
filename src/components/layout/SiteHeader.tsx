@@ -16,6 +16,8 @@ interface SiteHeaderProps {
   searchSlot?: ReactNode;
   progressSlot?: ReactNode;
   mobileProgressSlot?: ReactNode;
+  bookmarkSlot?: ReactNode;
+  mobileBookmarkSlot?: ReactNode;
 }
 
 export function SiteHeader({
@@ -23,6 +25,8 @@ export function SiteHeader({
   searchSlot,
   progressSlot,
   mobileProgressSlot,
+  bookmarkSlot,
+  mobileBookmarkSlot,
 }: SiteHeaderProps) {
   const dict = getDictionary(locale);
 
@@ -49,11 +53,12 @@ export function SiteHeader({
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
           {searchSlot}
           {progressSlot}
           <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 lg:gap-1">
+            {bookmarkSlot}
             <a
               href={GITHUB_CONFIG.repoUrl}
               target="_blank"
@@ -73,6 +78,7 @@ export function SiteHeader({
               locale={locale}
               brand={dict.brand}
               progressSlot={mobileProgressSlot}
+              bookmarkSlot={mobileBookmarkSlot}
               labels={{
                 openMenu: dict.nav.openMenu,
                 closeMenu: dict.nav.closeMenu,

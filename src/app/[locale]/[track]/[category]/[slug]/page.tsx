@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { MarkLearnedButton } from '@/features/progress';
+import { BookmarkButton, MarkLearnedButton } from '@/features/progress';
 import {
   Breadcrumbs,
   Callout,
@@ -372,11 +372,18 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
                 {dict.study.questionLabel} {questionIndex} {dict.study.ofLabel} {categoryTotal}
               </span>
             ) : null}
-            <MarkLearnedButton
-              questionId={question.meta.id}
-              markLabel={dict.progress.markLearned}
-              learnedLabel={dict.progress.learned}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <MarkLearnedButton
+                questionId={question.meta.id}
+                markLabel={dict.progress.markLearned}
+                learnedLabel={dict.progress.learned}
+              />
+              <BookmarkButton
+                questionId={question.meta.id}
+                saveLabel={dict.progress.saveBookmark}
+                savedLabel={dict.progress.savedBookmark}
+              />
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -410,11 +417,18 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
                 {dict.study.questionLabel} {questionIndex} {dict.study.ofLabel} {categoryTotal}
               </p>
             ) : null}
-            <MarkLearnedButton
-              questionId={question.meta.id}
-              markLabel={dict.progress.markLearned}
-              learnedLabel={dict.progress.learned}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <MarkLearnedButton
+                questionId={question.meta.id}
+                markLabel={dict.progress.markLearned}
+                learnedLabel={dict.progress.learned}
+              />
+              <BookmarkButton
+                questionId={question.meta.id}
+                saveLabel={dict.progress.saveBookmark}
+                savedLabel={dict.progress.savedBookmark}
+              />
+            </div>
             <div className="space-y-1.5 border-t border-border pt-3 text-xs">
               <Link
                 href={categoryHref}

@@ -56,29 +56,41 @@ describe('Leitner flashcard engine', () => {
     expect(transition.nextQueue[REINSERT_OFFSET]?.id).toBe('fe-js-q0');
   });
 
-  it('filters by track, category, level, and unlearnedOnly', () => {
+  it('filters by track, category, level, unlearnedOnly, and savedOnly', () => {
     const cards = [
       makeCard('fe-js-a', { level: 'junior' }),
       makeCard('fe-react-b', { category: 'react', level: 'senior' }),
       makeCard('be-db-c', { track: 'backend', category: 'databases', level: 'mid' }),
     ];
     const learned = { 'fe-js-a': true };
+    const bookmarks = { 'fe-js-a': true, 'be-db-c': true };
 
     expect(
       filterFlashcards(
         cards,
-        { track: 'frontend', category: 'all', level: 'all', unlearnedOnly: true },
+        { track: 'frontend', category: 'all', level: 'all', unlearnedOnly: true, savedOnly: false },
         learned,
+        bookmarks,
       ).map((c) => c.id),
     ).toEqual(['fe-react-b']);
 
     expect(
       filterFlashcards(
         cards,
-        { track: 'all', category: 'all', level: 'senior', unlearnedOnly: false },
+        { track: 'all', category: 'all', level: 'senior', unlearnedOnly: false, savedOnly: false },
         learned,
+        bookmarks,
       ).map((c) => c.id),
     ).toEqual(['fe-react-b']);
+
+    expect(
+      filterFlashcards(
+        cards,
+        { track: 'all', category: 'all', level: 'all', unlearnedOnly: false, savedOnly: true },
+        learned,
+        bookmarks,
+      ).map((c) => c.id),
+    ).toEqual(['fe-js-a', 'be-db-c']);
   });
 
   it('weights lower-box cards earlier using injected RNG', () => {

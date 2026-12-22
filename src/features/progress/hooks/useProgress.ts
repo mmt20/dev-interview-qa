@@ -9,6 +9,7 @@ import {
   pruneArchivedProgress,
   recordLeitnerBox,
   subscribeProgress,
+  toggleBookmark,
   toggleLearned,
 } from '../store/progress-store';
 
@@ -23,7 +24,9 @@ export function useProgress() {
     snapshot,
     learned: snapshot.learned,
     leitnerBoxes: snapshot.leitnerBoxes,
+    bookmarks: snapshot.bookmarks,
     toggleLearned,
+    toggleBookmark,
     recordLeitnerBox,
     buildExportJson,
     applyImportSnapshot,

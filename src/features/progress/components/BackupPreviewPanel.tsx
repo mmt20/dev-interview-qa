@@ -7,6 +7,7 @@ export interface BackupPreviewLabels {
   previewTitle: string;
   validIdsLabel: string;
   newlyLearnedLabel: string;
+  newlyBookmarkedLabel?: string;
   boxUpgradesLabel: string;
   normalizedLabel: string;
   archivedLabel: string;
@@ -47,6 +48,12 @@ export function BackupPreviewPanel({
           <dt>{labels.newlyLearnedLabel}</dt>
           <dd className="font-mono text-foreground">{preview.newlyLearnedCount}</dd>
         </div>
+        {labels.newlyBookmarkedLabel ? (
+          <div>
+            <dt>{labels.newlyBookmarkedLabel}</dt>
+            <dd className="font-mono text-foreground">{preview.newlyBookmarkedCount}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>{labels.boxUpgradesLabel}</dt>
           <dd className="font-mono text-foreground">{preview.boxUpgradeCount}</dd>

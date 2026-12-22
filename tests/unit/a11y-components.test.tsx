@@ -32,6 +32,7 @@ import {
   MobileTrackTopicsDrawer,
   QuestionActionsMenu,
   ReferencesList,
+  SavedQuestionsList,
   TrackCategoryGrid,
   TrackContinueCta,
   TrackTopicsSidebar,
@@ -110,6 +111,11 @@ const FLASHCARD_LABELS: FlashcardLabels = {
   categoryAll: 'All categories',
   levelAll: 'All levels',
   unlearnedOnly: 'Unlearned only',
+  savedOnly: 'Saved only',
+  savedCount: 'Saved',
+  saveBookmark: 'Save',
+  savedBookmark: 'Saved',
+  practiceSaved: 'Practice saved',
   flipHint: 'Click to flip',
   showAnswer: 'Show answer',
   stillLearning: 'Still learning',
@@ -188,6 +194,7 @@ describe('component interactions and accessibility', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const onRateCard = vi.fn();
+    const onToggleBookmark = vi.fn();
     const { container } = render(
       <FlashcardDeck
         cards={SAMPLE_CARDS}
@@ -195,12 +202,18 @@ describe('component interactions and accessibility', () => {
         labels={FLASHCARD_LABELS}
         learned={{}}
         leitnerBoxes={{}}
+        bookmarks={{ 'fe-js-closure': true }}
         onRateCard={onRateCard}
+        onToggleBookmark={onToggleBookmark}
       />,
     );
     expect(container.querySelector('.flashcard-inner')).toHaveAttribute('data-flipped', 'false');
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /unlearned only/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getByRole('button', { name: /saved only/i })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -409,8 +422,9 @@ describe('component interactions and accessibility', () => {
     expect(results.violations).toHaveLength(0);
   });
 
-  it('renders CategoryQuestionList with inline search, reset empty state, sibling toggle button, and zero axe violations', async () => {
+  it('renders CategoryQuestionList with inline search, reset empty state, sibling toggle buttons, and zero axe violations', async () => {
     const onToggleLearned = vi.fn();
+    const onToggleBookmark = vi.fn();
     const { container } = render(
       <CategoryQuestionList
         items={[
@@ -450,6 +464,9 @@ describe('component interactions and accessibility', () => {
         locale="en"
         allLevelsLabel="All levels"
         unlearnedOnlyLabel="Unlearned only"
+        savedOnlyLabel="Saved only"
+        saveActionLabel="Save for review"
+        unsaveActionLabel="Remove from saved"
         learnedBadgeLabel="Learned"
         showingLabel="Showing"
         searchPlaceholder="Filter questions in this category..."
@@ -462,7 +479,9 @@ describe('component interactions and accessibility', () => {
         diagramBadge="Diagram"
         untranslatedBadge="EN"
         learned={{ 'fe-js-closure': true }}
+        bookmarks={{ 'fe-js-hoisting': true }}
         onToggleLearned={onToggleLearned}
+        onToggleBookmark={onToggleBookmark}
       />,
     );
 
@@ -471,6 +490,15 @@ describe('component interactions and accessibility', () => {
     expect(unmarkBtn.closest('a')).toBeNull();
     fireEvent.click(unmarkBtn);
     expect(onToggleLearned).toHaveBeenCalledWith('fe-js-closure');
+
+    const unsaveBtn = screen.getByRole('button', { name: /remove from saved: hoisting/i });
+    expect(unsaveBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(unsaveBtn.closest('a')).toBeNull();
+    fireEvent.click(unsaveBtn);
+    expect(onToggleBookmark).toHaveBeenCalledWith('fe-js-hoisting');
+
+    const savedFilterBtn = screen.getByRole('button', { name: /saved only/i });
+    expect(savedFilterBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Duplicate level tag ('mid') is excluded next to the Mid LevelBadge
     expect(screen.queryByText('mid')).toBeNull();
@@ -843,6 +871,110 @@ describe('component interactions and accessibility', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     results = await axe(dialog);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders SavedQuestionsList empty state and multi-track filtered list with zero axe violations', async () => {
+    const onToggleLearned = vi.fn();
+    const onToggleBookmark = vi.fn();
+    const tracks = [
+      { slug: 'frontend', title: 'Frontend', href: '/en/frontend' },
+      { slug: 'backend', title: 'Backend', href: '/en/backend' },
+    ];
+    const items = [
+      {
+        id: 'fe-js-closure',
+        track: 'frontend',
+        trackTitle: 'Frontend',
+        category: 'javascript',
+        categoryTitle: 'JavaScript',
+        slug: 'closure',
+        level: 'mid' as const,
+        title: 'Closure',
+        summary: 'Inner function retains outer scope.',
+        tags: ['scope'],
+        contentLocale: 'en' as const,
+        contentDir: 'ltr' as const,
+        hasDiagram: true,
+        showUntranslatedBadge: false,
+        readMinutes: 2,
+      },
+      {
+        id: 'be-api-rate-limit',
+        track: 'backend',
+        trackTitle: 'Backend',
+        category: 'http-api-design',
+        categoryTitle: 'HTTP & API Design',
+        slug: 'api-rate-limiting-strategies',
+        level: 'senior' as const,
+        title: 'API Rate Limiting Strategies',
+        summary: 'Token bucket and sliding window algorithms.',
+        tags: ['redis'],
+        contentLocale: 'en' as const,
+        contentDir: 'ltr' as const,
+        hasDiagram: false,
+        showUntranslatedBadge: false,
+        readMinutes: 3,
+      },
+    ];
+
+    const sharedProps = {
+      items,
+      tracks,
+      locale: 'en' as const,
+      allTracksLabel: 'All tracks',
+      allLevelsLabel: 'All levels',
+      showingLabel: 'Showing',
+      searchPlaceholder: 'Filter saved questions...',
+      searchAriaLabel: 'Filter saved questions',
+      emptyTitle: 'No saved questions yet',
+      emptyBody: 'Bookmark any question while studying.',
+      emptyFilteredLabel: 'No saved questions match.',
+      resetFiltersLabel: 'Reset filters',
+      practiceSavedLabel: 'Practice saved in Flashcards',
+      markLearnedActionLabel: 'Mark as learned',
+      unmarkLearnedActionLabel: 'Mark as unlearned',
+      learnedBadgeLabel: 'Learned',
+      saveActionLabel: 'Save for review',
+      unsaveActionLabel: 'Remove from saved',
+      diagramBadge: 'Diagram',
+      untranslatedBadge: 'EN',
+      minReadLabel: 'min read',
+      levelLabels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+    };
+
+    const { container, rerender } = render(
+      <SavedQuestionsList {...sharedProps} learned={{}} bookmarks={{}} />,
+    );
+    expect(screen.getByText('No saved questions yet')).toBeInTheDocument();
+    let results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+
+    rerender(
+      <SavedQuestionsList
+        {...sharedProps}
+        learned={{ 'fe-js-closure': true }}
+        bookmarks={{ 'fe-js-closure': true, 'be-api-rate-limit': true }}
+        onToggleLearned={onToggleLearned}
+        onToggleBookmark={onToggleBookmark}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: /practice saved in flashcards/i })).toHaveAttribute(
+      'href',
+      '/en/flashcards?saved=1',
+    );
+    expect(screen.getByRole('link', { name: /closure/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /api rate limiting/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /backend/i }));
+    expect(screen.queryByRole('link', { name: /closure/i })).toBeNull();
+    expect(screen.getByRole('link', { name: /api rate limiting/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /remove from saved: api rate limiting/i }));
+    expect(onToggleBookmark).toHaveBeenCalledWith('be-api-rate-limit');
+
+    results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });
 });

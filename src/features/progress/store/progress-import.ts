@@ -1,4 +1,4 @@
-import { ProgressExportSchema } from '@/schemas/progress-export.schema';
+import { ProgressExportSchema, ProgressExportV1Schema } from '@/schemas/progress-export.schema';
 import {
   CURRENT_PROGRESS_SCHEMA_VERSION,
   type ImportPreview,
@@ -15,7 +15,7 @@ export class FutureSchemaVersionError extends Error {
 }
 
 /**
- * Strict Zod validation and migration for untrusted user-imported backup JSON.
+ * Strict Zod validation and migration (v1 -> v2) for untrusted user-imported backup JSON.
  * Kept separate from progress-store.ts so Zod stays strictly inside the lazy BackupModal chunk.
  */
 export function migrateProgressPayload(raw: unknown): ProgressExport {
@@ -25,6 +25,16 @@ export function migrateProgressPayload(raw: unknown): ProgressExport {
   const version = (raw as { schemaVersion?: unknown }).schemaVersion;
   if (typeof version === 'number' && version > CURRENT_PROGRESS_SCHEMA_VERSION) {
     throw new FutureSchemaVersionError(version);
+  }
+  if (version === 1) {
+    const v1 = ProgressExportV1Schema.parse(raw);
+    return {
+      schemaVersion: CURRENT_PROGRESS_SCHEMA_VERSION,
+      exportedAt: v1.exportedAt,
+      learned: v1.learned,
+      leitnerBoxes: v1.leitnerBoxes,
+      bookmarks: {},
+    };
   }
   return ProgressExportSchema.parse(raw);
 }
@@ -39,16 +49,19 @@ export function previewProgressImport(
   const { snapshot: normalizedImported, normalizedCount } = normalizeProgressSnapshot({
     learned: migrated.learned,
     leitnerBoxes: migrated.leitnerBoxes,
+    bookmarks: migrated.bookmarks,
   });
 
   const importedIds = new Set([
     ...Object.keys(normalizedImported.learned),
     ...Object.keys(normalizedImported.leitnerBoxes),
+    ...Object.keys(normalizedImported.bookmarks),
   ]);
 
   const archivedIds: string[] = [];
   let validCount = 0;
   let newlyLearnedCount = 0;
+  let newlyBookmarkedCount = 0;
   let boxUpgradeCount = 0;
 
   for (const id of importedIds) {
@@ -65,11 +78,15 @@ export function previewProgressImport(
     if (normalizedImported.learned[id] === true && normalizedLocal.learned[id] !== true) {
       newlyLearnedCount += 1;
     }
+    if (normalizedImported.bookmarks[id] === true && normalizedLocal.bookmarks[id] !== true) {
+      newlyBookmarkedCount += 1;
+    }
   }
 
   return {
     validCount,
     newlyLearnedCount,
+    newlyBookmarkedCount,
     boxUpgradeCount,
     normalizedCount,
     archivedIds,

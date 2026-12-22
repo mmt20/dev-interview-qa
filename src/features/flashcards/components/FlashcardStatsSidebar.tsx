@@ -1,31 +1,41 @@
 'use client';
 
-import { RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Bookmark, RotateCcw } from 'lucide-react';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Kbd } from '@/components/ui/kbd';
+import type { Locale } from '@/config/locales';
 import type { LeitnerBox } from '@/types/progress';
 import { LEITNER_MASTERED_BOX, LEITNER_MIN_BOX } from '../engine/leitner';
 import type { FlashcardItem, FlashcardLabels } from '../types/flashcards';
 
 interface FlashcardStatsSidebarProps {
+  locale: Locale;
   activeDeckCards: FlashcardItem[];
   leitnerBoxes: Record<string, LeitnerBox>;
   knownCount: number;
   learningCount: number;
   pointer: number;
+  totalSavedCount: number;
+  savedOnlyActive: boolean;
+  onToggleSavedOnly: () => void;
   labels: FlashcardLabels;
   onRestart: () => void;
   topSlot?: ReactNode;
 }
 
 export function FlashcardStatsSidebar({
+  locale,
   activeDeckCards,
   leitnerBoxes,
   knownCount,
   learningCount,
   pointer,
+  totalSavedCount,
+  savedOnlyActive,
+  onToggleSavedOnly,
   labels,
   onRestart,
   topSlot,
@@ -118,6 +128,36 @@ export function FlashcardStatsSidebar({
             <RotateCcw className="size-3.5" aria-hidden="true" />
             <span>{labels.restart}</span>
           </Button>
+        ) : null}
+        <Button
+          type="button"
+          variant={savedOnlyActive ? 'secondary' : 'outline'}
+          size="sm"
+          aria-pressed={savedOnlyActive}
+          onClick={onToggleSavedOnly}
+          className={`w-full justify-between ${
+            savedOnlyActive ? 'border border-(--brand)/40 bg-(--brand-soft) text-brand' : ''
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Bookmark
+              className={`size-3.5 ${savedOnlyActive ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{savedOnlyActive ? labels.savedCount : labels.practiceSaved}</span>
+          </span>
+          <span dir="ltr" className="font-mono text-xs">
+            {totalSavedCount}
+          </span>
+        </Button>
+        {labels.viewAllSaved ? (
+          <Link
+            href={`/${locale}/saved`}
+            className="flex items-center justify-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span>{labels.viewAllSaved}</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
         ) : null}
       </Card>
 

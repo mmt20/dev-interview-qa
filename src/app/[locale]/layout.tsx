@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { LOCALES } from '@/config/locales';
 import { SITE_CONFIG } from '@/config/site';
-import { HeaderProgressChip } from '@/features/progress';
+import { HeaderBookmarkLink, HeaderProgressChip } from '@/features/progress';
 import { SearchTrigger } from '@/features/search';
 import { getAllQuestions } from '@/lib/content';
 import { getDictionary, getDirection, isLocale } from '@/lib/i18n';
@@ -98,6 +98,22 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               className="w-full justify-between"
             />
           }
+          bookmarkSlot={
+            <HeaderBookmarkLink
+              href={`/${locale}/saved`}
+              label={dict.nav.saved}
+              questionIds={allQuestionIds}
+            />
+          }
+          mobileBookmarkSlot={
+            <HeaderBookmarkLink
+              href={`/${locale}/saved`}
+              label={dict.nav.saved}
+              questionIds={allQuestionIds}
+              showLabel
+              className="w-full"
+            />
+          }
           searchSlot={
             <SearchTrigger
               locale={locale}
@@ -111,6 +127,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 allTracks: dict.search.allTracks,
                 allLevels: dict.search.allLevels,
                 diagramsOnly: dict.search.diagramsOnly,
+                savedFlashcards: dict.search.savedFlashcards,
+                savedQuestions: dict.search.savedQuestions,
                 recentSearches: dict.search.recentSearches,
                 clearRecent: dict.search.clearRecent,
                 quickJumps: dict.search.quickJumps,

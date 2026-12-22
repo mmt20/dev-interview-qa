@@ -75,6 +75,11 @@ export function SiteFooter({ locale }: SiteFooterProps) {
               </Link>
             </li>
             <li>
+              <Link href={`/${locale}/saved`} className="transition-colors hover:text-foreground">
+                {dict.nav.saved}
+              </Link>
+            </li>
+            <li>
               <Link
                 href={`/${locale}/frontend/javascript`}
                 className="transition-colors hover:text-foreground"
