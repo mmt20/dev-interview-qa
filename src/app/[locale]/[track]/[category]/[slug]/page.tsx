@@ -14,11 +14,11 @@ import {
   ReferencesList,
   SeniorInsightBox,
   TableOfContents,
-  type CategorySidebarItem,
-  type TocHeading,
 } from '@/features/study';
 import { SITE_CONFIG } from '@/config/site';
 import {
+  buildQuestionSidebarItems,
+  buildQuestionTocItems,
   estimateReadingMinutes,
   getAllQuestionParams,
   getCategoryBySlug,
@@ -70,19 +70,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
     : 0;
   const categoryTotal = categoryData?.questions.length ?? 0;
 
-  const sidebarItems: CategorySidebarItem[] = (categoryData?.questions ?? []).map((q, index) => {
-    const useAr = locale === 'ar' && q.arFrontmatter !== null;
-    const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-    return {
-      id: q.id,
-      orderIndex: index + 1,
-      level: q.level,
-      href: `/${locale}/${q.track}/${q.category}/${q.slug}`,
-      title: fm.title,
-      contentLocale: useAr ? 'ar' : 'en',
-      contentDir: useAr ? 'rtl' : 'ltr',
-    };
-  });
+  const sidebarItems = buildQuestionSidebarItems(categoryData?.questions ?? [], locale);
 
   const mdxComponents = await buildQuestionMdxComponents(question, dict);
 
@@ -110,16 +98,33 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
 
   const displayTags = getDisplayTags(question.meta.tags, question.meta.level);
 
-  const tocItems: TocHeading[] = [
-    ...headings,
-    { id: 'senior-insight-heading', text: dict.study.seniorInsight },
-    ...(question.frontmatter.followUps.length > 0
-      ? [{ id: 'follow-ups-heading', text: dict.study.followUps }]
-      : []),
-    ...(question.meta.references.length > 0
-      ? [{ id: 'references-heading', text: dict.study.references }]
-      : []),
-  ];
+  const tocItems = buildQuestionTocItems(
+    headings,
+    {
+      seniorInsight: dict.study.seniorInsight,
+      followUps: dict.study.followUps,
+      references: dict.study.references,
+    },
+    {
+      hasFollowUps: question.frontmatter.followUps.length > 0,
+      hasReferences: question.meta.references.length > 0,
+    },
+  );
+
+  const sidebarProps = {
+    locale,
+    items: sidebarItems,
+    currentQuestionId: question.meta.id,
+    questionIndex,
+    categoryTitle: catTitle,
+    categoryHref,
+    sectionLabel: dict.study.categoryQuestions,
+    openAriaLabel: dict.study.openCategoryQuestions,
+    learnedLabel: dict.progress.learned,
+    allLabel: dict.search.allTracks,
+    allLevelsAriaLabel: dict.filters.allLevels,
+    levelLabels: dict.levels,
+  };
 
   const jsonLd = buildQuestionJsonLd(question, question.category);
   const editFile = question.contentLocale === 'ar' ? 'ar.mdx' : 'en.mdx';
@@ -142,21 +147,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
         className="hidden lg:block lg:border-e lg:border-(--border-subtle) lg:pe-5"
       >
         <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pe-1">
-          <CategorySidebarClient
-            variant="desktop"
-            locale={locale}
-            items={sidebarItems}
-            currentQuestionId={question.meta.id}
-            questionIndex={questionIndex}
-            categoryTitle={catTitle}
-            categoryHref={categoryHref}
-            sectionLabel={dict.study.categoryQuestions}
-            openAriaLabel={dict.study.openCategoryQuestions}
-            learnedLabel={dict.progress.learned}
-            allLabel={dict.search.allTracks}
-            allLevelsAriaLabel={dict.filters.allLevels}
-            levelLabels={dict.levels}
-          />
+          <CategorySidebarClient variant="desktop" {...sidebarProps} />
         </div>
       </aside>
 
@@ -168,21 +159,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
           }}
         />
 
-        <CategorySidebarClient
-          variant="mobile"
-          locale={locale}
-          items={sidebarItems}
-          currentQuestionId={question.meta.id}
-          questionIndex={questionIndex}
-          categoryTitle={catTitle}
-          categoryHref={categoryHref}
-          sectionLabel={dict.study.categoryQuestions}
-          openAriaLabel={dict.study.openCategoryQuestions}
-          learnedLabel={dict.progress.learned}
-          allLabel={dict.search.allTracks}
-          allLevelsAriaLabel={dict.filters.allLevels}
-          levelLabels={dict.levels}
-        />
+        <CategorySidebarClient variant="mobile" {...sidebarProps} />
 
         <Breadcrumbs
           items={[

@@ -1,67 +1,28 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Database,
-  Languages,
-  Layers,
-  Layout,
-  Terminal,
-  Workflow,
-  Zap,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Languages, Layers, Workflow, Zap } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GitHubIcon } from '@/components/shared/GitHubIcon';
 import { LevelBadge } from '@/components/shared/LevelBadge';
+import { TrackIcon } from '@/components/shared/TrackIcon';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { GITHUB_CONFIG } from '@/config/github';
 import { ProgressBackupTrigger, ProgressBar } from '@/features/progress';
-import { getAllQuestions, getTrackSummaries, type QuestionListItem } from '@/lib/content';
+import {
+  getAllQuestions,
+  getTrackSummaries,
+  groupQuestionIdsByTrack,
+  localizeQuestionItem,
+  selectBalancedFeaturedQuestions,
+} from '@/lib/content';
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildHomeMetadata } from '@/lib/seo';
 import { buildBackupModalLabels } from './_lib/label-builders';
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
-}
-
-const TRACK_ICONS = {
-  frontend: Layout,
-  backend: Database,
-  devops: Terminal,
-};
-
-function selectBalancedFeatured(questions: QuestionListItem[], limit = 6): QuestionListItem[] {
-  const byTrack = new Map<string, QuestionListItem[]>();
-  for (const q of questions) {
-    if (!q.hasDiagram) continue;
-    const list = byTrack.get(q.track) ?? [];
-    list.push(q);
-    byTrack.set(q.track, list);
-  }
-
-  const orderedTracks = ['frontend', 'backend', 'devops', ...byTrack.keys()];
-  const uniqueTracks = [...new Set(orderedTracks)].filter((t) => (byTrack.get(t)?.length ?? 0) > 0);
-  const selected: QuestionListItem[] = [];
-  let round = 0;
-
-  while (selected.length < limit) {
-    let addedInRound = false;
-    for (const track of uniqueTracks) {
-      const candidate = byTrack.get(track)?.[round];
-      if (candidate && selected.length < limit) {
-        selected.push(candidate);
-        addedInRound = true;
-      }
-    }
-    if (!addedInRound) break;
-    round += 1;
-  }
-
-  return selected;
 }
 
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
@@ -83,14 +44,8 @@ export default async function HomePage({ params }: HomePageProps) {
   const allQuestionIds = allQuestions.map((q) => q.id);
   const totalDiagramCount = allQuestions.filter((q) => q.hasDiagram).length;
 
-  const trackQuestionIds = new Map<string, string[]>();
-  for (const q of allQuestions) {
-    const existing = trackQuestionIds.get(q.track) ?? [];
-    existing.push(q.id);
-    trackQuestionIds.set(q.track, existing);
-  }
-
-  const featuredQuestions = selectBalancedFeatured(allQuestions, 6);
+  const trackQuestionIds = groupQuestionIdsByTrack(allQuestions);
+  const featuredQuestions = selectBalancedFeaturedQuestions(allQuestions, 6);
 
   const pillars = [
     { key: 'diagrams', Icon: Workflow, ...dict.hero.pillars.diagrams },
@@ -209,7 +164,6 @@ export default async function HomePage({ params }: HomePageProps) {
           {trackSummaries.map((track) => {
             const title = pickLocalized(track.config.title, locale);
             const description = pickLocalized(track.config.description, locale);
-            const Icon = TRACK_ICONS[track.config.slug as keyof typeof TRACK_ICONS] ?? Layout;
             const qIds = trackQuestionIds.get(track.config.slug) ?? [];
             const previewCategories = track.categories.slice(0, 3);
             const remainingCount = Math.max(0, track.categories.length - previewCategories.length);
@@ -223,7 +177,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground">
-                      <Icon className="size-4" aria-hidden="true" />
+                      <TrackIcon track={track.config.slug} className="size-4" />
                     </span>
                     <ArrowRight
                       className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
@@ -289,12 +243,11 @@ export default async function HomePage({ params }: HomePageProps) {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featuredQuestions.map((q) => {
-              const useAr = locale === 'ar' && q.arFrontmatter !== null;
-              const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
+              const view = localizeQuestionItem(q, locale);
               return (
                 <Link
                   key={q.id}
-                  href={`/${locale}/${q.track}/${q.category}/${q.slug}`}
+                  href={view.href}
                   className="group flex flex-col justify-between gap-3 rounded-lg border border-border bg-card p-5 transition-colors hover:border-(--border-strong) hover:bg-secondary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <div className="space-y-2">
@@ -308,14 +261,14 @@ export default async function HomePage({ params }: HomePageProps) {
                       />
                     </div>
                     <h3 className="text-sm font-semibold leading-snug text-foreground group-hover:text-brand">
-                      {fm.title}
+                      {view.title}
                     </h3>
                     <p
-                      lang={useAr ? 'ar' : 'en'}
-                      dir={useAr ? 'rtl' : 'ltr'}
+                      lang={view.contentLocale}
+                      dir={view.contentDir}
                       className="line-clamp-2 text-xs text-muted-foreground"
                     >
-                      {fm.summary}
+                      {view.summary}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 pt-1">

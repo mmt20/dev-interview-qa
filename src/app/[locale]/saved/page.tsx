@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALES } from '@/config/locales';
-import { Breadcrumbs, type SavedQuestionItem } from '@/features/study';
-import { getAllQuestions, getTracksConfig } from '@/lib/content';
-import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
+import { Breadcrumbs } from '@/features/study';
+import { buildQuestionCatalogData, getAllQuestions, getTracksConfig } from '@/lib/content';
+import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildSavedMetadata } from '@/lib/seo';
 import { buildSavedQuestionsListLabels } from '../_lib/label-builders';
 import { SavedQuestionsClient } from './SavedQuestionsClient';
@@ -30,42 +30,11 @@ export default async function SavedPage({ params }: SavedPageProps) {
   if (!isLocale(locale)) notFound();
 
   const dict = getDictionary(locale);
-  const tracks = getTracksConfig().tracks;
-  const trackMap = new Map(tracks.map((t) => [t.slug, t]));
-
-  const trackOptions = tracks
-    .slice()
-    .sort((a, b) => a.order - b.order)
-    .map((track) => ({
-      slug: track.slug,
-      title: pickLocalized(track.title, locale),
-      href: `/${locale}/${track.slug}`,
-    }));
-
-  const items: SavedQuestionItem[] = getAllQuestions().map((q) => {
-    const track = trackMap.get(q.track);
-    const cat = track?.categories.find((c) => c.slug === q.category);
-    const useAr = locale === 'ar' && q.arFrontmatter !== null;
-    const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-    const readMinutes = useAr && q.readMinutes.ar ? q.readMinutes.ar : q.readMinutes.en;
-    return {
-      id: q.id,
-      track: q.track,
-      trackTitle: track ? pickLocalized(track.title, locale) : q.track,
-      category: q.category,
-      categoryTitle: cat ? pickLocalized(cat.title, locale) : q.category,
-      slug: q.slug,
-      level: q.level,
-      title: fm.title,
-      summary: fm.summary,
-      tags: q.tags,
-      contentLocale: useAr ? 'ar' : 'en',
-      contentDir: useAr ? 'rtl' : 'ltr',
-      hasDiagram: q.hasDiagram,
-      showUntranslatedBadge: locale === 'ar' && !q.hasArabicTranslation,
-      readMinutes,
-    };
-  });
+  const { trackOptions, entries: items } = buildQuestionCatalogData(
+    getAllQuestions(),
+    getTracksConfig().tracks,
+    locale,
+  );
 
   return (
     <div>

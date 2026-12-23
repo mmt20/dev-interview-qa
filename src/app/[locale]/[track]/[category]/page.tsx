@@ -5,16 +5,14 @@ import { notFound } from 'next/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ProgressBar } from '@/features/progress';
+import { Breadcrumbs, CategoryPrevNextNav } from '@/features/study';
 import {
-  Breadcrumbs,
-  CategoryPrevNextNav,
-  type CategoryNavTarget,
-  type CategoryQuestionRow,
-  type TrackQuestionTarget,
-  type TrackTopicSidebarItem,
-} from '@/features/study';
-import { getAllCategoryParams, getCategoryBySlug, getTrackBySlug } from '@/lib/content';
-import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
+  buildCategoryPageData,
+  getAllCategoryParams,
+  getCategoryBySlug,
+  getTrackBySlug,
+} from '@/lib/content';
+import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildCategoryMetadata } from '@/lib/seo';
 import { buildCategoryQuestionListLabels } from '../../_lib/label-builders';
 import { CategoryContinueCtaClient } from './CategoryContinueCtaClient';
@@ -46,96 +44,49 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const data = getCategoryBySlug(trackSlug, categorySlug);
   if (!data) notFound();
 
-  const trackSummary = getTrackBySlug(trackSlug);
-  const categories = trackSummary?.categories ?? [];
-  const rawIdx = categories.findIndex((c) => c.config.slug === categorySlug);
-  const catIndex = rawIdx >= 0 ? rawIdx + 1 : 0;
-  const totalCategories = categories.length;
-
-  const toNavTarget = (idx: number): CategoryNavTarget | null => {
-    const entry = categories[idx];
-    if (!entry) return null;
-    return {
-      href: `/${locale}/${data.track.slug}/${entry.config.slug}`,
-      title: pickLocalized(entry.config.title, locale),
-      questionCount: entry.questionCount,
-    };
-  };
-
-  const prevCategory = rawIdx > 0 ? toNavTarget(rawIdx - 1) : null;
-  const nextCategory =
-    rawIdx >= 0 && rawIdx < categories.length - 1 ? toNavTarget(rawIdx + 1) : null;
-
   const dict = getDictionary(locale);
-  const trackTitle = pickLocalized(data.track.title, locale);
-  const catTitle = pickLocalized(data.category.config.title, locale);
-
-  const questionIds = data.questions.map((q) => q.id);
-  const diagramCount = data.questions.filter((q) => q.hasDiagram).length;
+  const trackSummary = getTrackBySlug(trackSlug);
+  const {
+    trackTitle,
+    catTitle,
+    trackHref,
+    catIndex,
+    totalCategories,
+    prevCategory,
+    nextCategory,
+    questionIds,
+    diagramCount,
+    totalReadMinutes,
+    sidebarItems,
+    questionTargets,
+    rows,
+  } = buildCategoryPageData(
+    data.track,
+    data.category,
+    data.questions,
+    trackSummary?.categories ?? [],
+    locale,
+  );
   const levels = data.category.levels;
-  const trackHref = `/${locale}/${data.track.slug}`;
 
-  const sidebarItems: TrackTopicSidebarItem[] = categories.map((entry, idx) => ({
-    slug: entry.config.slug,
-    orderIndex: idx + 1,
-    href: `/${locale}/${data.track.slug}/${entry.config.slug}`,
-    title: pickLocalized(entry.config.title, locale),
-    questionCount: entry.questionCount,
-    questionIds: entry.questionIds,
-    diagramCount: entry.diagramCount,
-  }));
-
-  const questionTargets: TrackQuestionTarget[] = data.questions.map((q) => {
-    const useAr = locale === 'ar' && q.arFrontmatter !== null;
-    const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-    return {
-      id: q.id,
-      href: `/${locale}/${q.track}/${q.category}/${q.slug}`,
-      title: fm.title,
-    };
-  });
-
-  const rows: CategoryQuestionRow[] = data.questions.map((q, index) => {
-    const useAr = locale === 'ar' && q.arFrontmatter !== null;
-    const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-    const readMinutes = useAr && q.readMinutes.ar ? q.readMinutes.ar : q.readMinutes.en;
-    return {
-      id: q.id,
-      orderIndex: index + 1,
-      track: q.track,
-      category: q.category,
-      slug: q.slug,
-      level: q.level,
-      title: fm.title,
-      summary: fm.summary,
-      tags: q.tags,
-      contentLocale: useAr ? 'ar' : 'en',
-      contentDir: useAr ? 'rtl' : 'ltr',
-      hasDiagram: q.hasDiagram,
-      showUntranslatedBadge: locale === 'ar' && !q.hasArabicTranslation,
-      readMinutes,
-    };
-  });
-
-  const totalReadMinutes = rows.reduce((sum, row) => sum + (row.readMinutes ?? 0), 0);
+  const sidebarProps = {
+    locale,
+    items: sidebarItems,
+    currentCategorySlug: data.category.config.slug,
+    currentCategoryTitle: catTitle,
+    currentIndex: catIndex,
+    trackTitle,
+    trackHref,
+    sectionLabel: dict.tracks.trackTopics,
+    openAriaLabel: dict.tracks.openTrackTopics,
+    completedLabel: dict.progress.completed,
+  };
 
   return (
     <div className="lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[248px_minmax(0,1fr)] xl:gap-10">
       <aside className="hidden lg:block">
         <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pe-2">
-          <TrackTopicsSidebarClient
-            variant="desktop"
-            locale={locale}
-            items={sidebarItems}
-            currentCategorySlug={data.category.config.slug}
-            currentCategoryTitle={catTitle}
-            currentIndex={catIndex}
-            trackTitle={trackTitle}
-            trackHref={trackHref}
-            sectionLabel={dict.tracks.trackTopics}
-            openAriaLabel={dict.tracks.openTrackTopics}
-            completedLabel={dict.progress.completed}
-          />
+          <TrackTopicsSidebarClient variant="desktop" {...sidebarProps} />
         </div>
       </aside>
 
@@ -149,19 +100,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             ]}
           />
 
-          <TrackTopicsSidebarClient
-            variant="mobile"
-            locale={locale}
-            items={sidebarItems}
-            currentCategorySlug={data.category.config.slug}
-            currentCategoryTitle={catTitle}
-            currentIndex={catIndex}
-            trackTitle={trackTitle}
-            trackHref={trackHref}
-            sectionLabel={dict.tracks.trackTopics}
-            openAriaLabel={dict.tracks.openTrackTopics}
-            completedLabel={dict.progress.completed}
-          />
+          <TrackTopicsSidebarClient variant="mobile" {...sidebarProps} />
 
           <section className="grid gap-6 border-b border-border pb-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-end">
             <div className="space-y-4">

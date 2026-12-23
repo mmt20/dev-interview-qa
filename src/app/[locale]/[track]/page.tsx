@@ -1,17 +1,19 @@
-import { Database, Layers, Layout, Terminal } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { TrackIcon } from '@/components/shared/TrackIcon';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ProgressBar } from '@/features/progress';
+import { Breadcrumbs } from '@/features/study';
 import {
-  Breadcrumbs,
-  type TrackCategoryCardItem,
-  type TrackQuestionTarget,
-} from '@/features/study';
-import { getAllQuestions, getAllTrackParams, getTrackBySlug } from '@/lib/content';
-import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
+  buildTrackPageData,
+  getAllQuestions,
+  getAllTrackParams,
+  getTrackBySlug,
+} from '@/lib/content';
+import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildTrackMetadata } from '@/lib/seo';
 import { buildTrackCategoryGridLabels } from '../_lib/label-builders';
 import { TrackCategoryGridClient } from './TrackCategoryGridClient';
@@ -26,12 +28,6 @@ export function generateStaticParams() {
 interface TrackPageProps {
   params: Promise<{ locale: string; track: string }>;
 }
-
-const TRACK_ICONS = {
-  frontend: Layout,
-  backend: Database,
-  devops: Terminal,
-};
 
 export async function generateMetadata({ params }: TrackPageProps): Promise<Metadata> {
   const { locale, track: trackSlug } = await params;
@@ -49,71 +45,15 @@ export default async function TrackPage({ params }: TrackPageProps) {
   if (!track) notFound();
 
   const dict = getDictionary(locale);
-  const trackTitle = pickLocalized(track.config.title, locale);
-  const trackDesc = pickLocalized(track.config.description, locale);
-  const TrackIcon = TRACK_ICONS[track.config.slug as keyof typeof TRACK_ICONS] ?? Layout;
-  const trackQuestions = getAllQuestions().filter((q) => q.track === track.config.slug);
-  const trackQuestionIds = trackQuestions.map((q) => q.id);
-  const trackDiagramCount = trackQuestions.filter((q) => q.hasDiagram).length;
-
-  let juniorCount = 0;
-  let midCount = 0;
-  let seniorCount = 0;
-
-  const questionsByCategory = new Map<string, typeof trackQuestions>();
-  const categoryDiagramCounts = new Map<string, number>();
-
-  for (const q of trackQuestions) {
-    if (q.level === 'junior') juniorCount += 1;
-    else if (q.level === 'mid') midCount += 1;
-    else seniorCount += 1;
-
-    const existing = questionsByCategory.get(q.category) ?? [];
-    existing.push(q);
-    questionsByCategory.set(q.category, existing);
-
-    if (q.hasDiagram) {
-      categoryDiagramCounts.set(q.category, (categoryDiagramCounts.get(q.category) ?? 0) + 1);
-    }
-  }
-
-  const trackTargets: TrackQuestionTarget[] = [];
-  const categoryItems: TrackCategoryCardItem[] = track.categories.map((cat, index) => {
-    const catTitle = pickLocalized(cat.config.title, locale);
-    const catQuestions = questionsByCategory.get(cat.config.slug) ?? [];
-    const hasArPreview =
-      locale === 'ar' && catQuestions.slice(0, 3).some((q) => q.arFrontmatter !== null);
-
-    const previewTitles = catQuestions.slice(0, 3).map((q) => {
-      const useAr = locale === 'ar' && q.arFrontmatter !== null;
-      const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-      return fm.title;
-    });
-
-    for (const q of catQuestions) {
-      const useAr = locale === 'ar' && q.arFrontmatter !== null;
-      const fm = useAr && q.arFrontmatter ? q.arFrontmatter : q.enFrontmatter;
-      trackTargets.push({
-        id: q.id,
-        href: `/${locale}/${q.track}/${q.category}/${q.slug}`,
-        title: fm.title,
-      });
-    }
-
-    return {
-      slug: cat.config.slug,
-      orderIndex: index + 1,
-      href: `/${locale}/${track.config.slug}/${cat.config.slug}`,
-      title: catTitle,
-      questionCount: cat.questionCount,
-      questionIds: catQuestions.map((q) => q.id),
-      diagramCount: categoryDiagramCounts.get(cat.config.slug) ?? 0,
-      levels: cat.levels,
-      previewTitles,
-      contentLocale: hasArPreview ? 'ar' : 'en',
-      contentDir: hasArPreview ? 'rtl' : 'ltr',
-    };
-  });
+  const {
+    trackTitle,
+    trackDesc,
+    trackQuestionIds,
+    trackDiagramCount,
+    levelCounts,
+    trackTargets,
+    categoryItems,
+  } = buildTrackPageData(track, getAllQuestions(), locale);
 
   return (
     <div className="space-y-10">
@@ -125,7 +65,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
         <section className="grid gap-8 border-b border-border pb-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-muted-foreground">
-              <TrackIcon className="size-3.5 text-brand" aria-hidden="true" />
+              <TrackIcon track={track.config.slug} className="size-3.5 text-brand" />
               <span>{dict.tracks.trackEyebrow}</span>
             </div>
 
@@ -187,10 +127,10 @@ export default async function TrackPage({ params }: TrackPageProps) {
                 </dt>
                 <dd
                   dir="ltr"
-                  title={`${dict.levels.junior}: ${juniorCount} · ${dict.levels.mid}: ${midCount} · ${dict.levels.senior}: ${seniorCount}`}
+                  title={`${dict.levels.junior}: ${levelCounts.junior} · ${dict.levels.mid}: ${levelCounts.mid} · ${dict.levels.senior}: ${levelCounts.senior}`}
                   className="mt-1 text-sm font-semibold text-foreground sm:text-base"
                 >
-                  {juniorCount} · {midCount} · {seniorCount}
+                  {levelCounts.junior} · {levelCounts.mid} · {levelCounts.senior}
                 </dd>
               </div>
             </dl>
