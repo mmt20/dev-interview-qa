@@ -37,7 +37,7 @@ export function FlipCard({
   const detailUrl = isFlipped
     ? `/md/${locale}/${card.track}/${card.category}/${card.slug}.md`
     : null;
-  const { blocks, loading } = useDetailedAnswer(detailUrl, card.summary);
+  const { blocks, loading, error, retry } = useDetailedAnswer(detailUrl, card.summary);
 
   const slideClass =
     navDirection === 'next'
@@ -173,8 +173,12 @@ export function FlipCard({
                 <DetailedAnswerBody
                   blocks={blocks}
                   loading={loading}
+                  error={error}
                   headingLabel={labels.detailedAnswer}
                   loadingLabel={labels.loadingDetails}
+                  errorLabel={labels.detailsError}
+                  retryLabel={labels.retryDetails}
+                  onRetry={retry}
                 />
 
                 {card.seniorInsight ? (

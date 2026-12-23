@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useCopyCode } from '../hooks/useCopyCode';
+import { useQuestionActions } from '../hooks/useQuestionActions';
 
 export interface QuestionActionsLabels {
   copyMarkdown: string;
@@ -37,28 +37,14 @@ export function QuestionActionsMenu({
   markdownPath,
   labels,
 }: QuestionActionsMenuProps) {
-  const { status, liveMessage, copyText } = useCopyCode({
-    copiedText: labels.markdownCopied,
-    failedText: labels.markdownFailed,
+  const { status, liveMessage, handleCopyMarkdown, chatGptUrl, claudeUrl } = useQuestionActions({
+    title,
+    trackTitle,
+    categoryTitle,
+    canonicalUrl,
+    markdownPath,
+    labels,
   });
-
-  async function handleCopyMarkdown() {
-    try {
-      const response = await fetch(markdownPath);
-      if (!response.ok) {
-        await copyText('');
-        return;
-      }
-      const text = await response.text();
-      await copyText(text);
-    } catch {
-      await copyText('');
-    }
-  }
-
-  const prompt = `Read this technical interview question (${trackTitle} / ${categoryTitle}: "${title}") and help me practice it with deeper follow-ups and edge cases.\n\nPage: ${canonicalUrl}\nMarkdown: ${new URL(markdownPath, canonicalUrl).toString()}`;
-  const chatGptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
-  const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
 
   return (
     <div className="inline-flex items-center">

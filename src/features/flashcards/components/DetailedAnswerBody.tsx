@@ -1,13 +1,19 @@
 'use client';
 
+import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import type { AnswerBlock } from '../engine/parse-markdown-answer';
 
 interface DetailedAnswerBodyProps {
   blocks: AnswerBlock[] | null;
   loading: boolean;
+  error?: boolean;
   headingLabel: string;
   loadingLabel: string;
+  errorLabel?: string;
+  retryLabel?: string;
+  onRetry?: () => void;
 }
 
 function renderInlineTokens(text: string): ReactNode[] {
@@ -38,8 +44,12 @@ function renderInlineTokens(text: string): ReactNode[] {
 export function DetailedAnswerBody({
   blocks,
   loading,
+  error = false,
   headingLabel,
   loadingLabel,
+  errorLabel = 'Could not load the detailed explanation.',
+  retryLabel = 'Retry',
+  onRetry,
 }: DetailedAnswerBodyProps) {
   if (loading) {
     return (
@@ -52,6 +62,23 @@ export function DetailedAnswerBody({
           <div className="h-3 w-full animate-pulse rounded bg-secondary" />
           <div className="h-3 w-2/3 animate-pulse rounded bg-secondary" />
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/30 px-3.5 py-2.5"
+      >
+        <p className="text-xs text-muted-foreground">{errorLabel}</p>
+        {onRetry ? (
+          <Button type="button" variant="outline" size="xs" onClick={onRetry}>
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>{retryLabel}</span>
+          </Button>
+        ) : null}
       </div>
     );
   }

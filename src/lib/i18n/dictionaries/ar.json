@@ -193,6 +193,8 @@
     "hideAnswer": "إظهار السؤال",
     "detailedAnswer": "الشرح التفصيلي",
     "loadingDetails": "جاري تحميل الشرح التفصيلي...",
+    "detailsError": "تعذّر تحميل الشرح التفصيلي.",
+    "retryDetails": "إعادة المحاولة",
     "followUps": "أسئلة متابعة"
   },
   "study": {

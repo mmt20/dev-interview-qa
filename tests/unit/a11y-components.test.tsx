@@ -382,6 +382,96 @@ describe('component interactions and accessibility', () => {
     expect(results.violations).toHaveLength(0);
   });
 
+  it('announces copy failure in QuestionActionsMenu when markdown fetch fails', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, text: async () => '' });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <QuestionActionsMenu
+        title="Closure"
+        trackTitle="Frontend"
+        categoryTitle="JavaScript"
+        canonicalUrl="https://dev-interview-qa.example.com/en/frontend/javascript/closure"
+        markdownPath="/md/en/frontend/javascript/closure.md"
+        labels={{
+          copyMarkdown: 'Copy Markdown',
+          markdownCopied: 'Markdown copied',
+          markdownFailed: 'Copy failed',
+          moreActions: 'More question actions',
+          viewMarkdown: 'View as Markdown',
+          openInChatGpt: 'Open in ChatGPT',
+          openInClaude: 'Open in Claude',
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /copy markdown/i }));
+    await vi.waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
+    });
+
+    fetchMock.mockRejectedValueOnce(new Error('network down'));
+    fireEvent.click(screen.getByRole('button', { name: /copy markdown/i }));
+    await vi.waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
+    });
+
+    vi.unstubAllGlobals();
+  });
+
+  it('retries failed flashcard detailed answer fetches instead of caching errors', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, text: async () => '' })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: async () => '# Event Loop\n\n## Details\n\nRecovered explanation.\n',
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <FlashcardDeck
+        cards={[
+          {
+            id: 'fe-js-event-loop-retry',
+            track: 'frontend',
+            trackTitle: 'Frontend',
+            category: 'javascript',
+            categoryTitle: 'JavaScript',
+            slug: 'event-loop-retry-test',
+            level: 'senior',
+            title: 'Event Loop',
+            summary: 'Coordinates microtasks and macrotasks.',
+            contentLocale: 'en',
+            contentDir: 'ltr',
+            hasArabicTranslation: true,
+          },
+        ]}
+        locale="en"
+        labels={{
+          ...FLASHCARD_LABELS,
+          detailsError: 'Could not load details.',
+          retryDetails: 'Retry',
+        }}
+        learned={{}}
+        leitnerBoxes={{}}
+        onRateCard={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(window, { key: ' ' });
+    await vi.waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not load details.');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    await vi.waitFor(() => {
+      expect(screen.getByText('Recovered explanation.')).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
   it('renders CodeBlock with sibling live region, copies text, never disables button, and passes axe', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {

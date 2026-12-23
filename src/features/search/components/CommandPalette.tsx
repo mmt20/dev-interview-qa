@@ -35,6 +35,12 @@ export interface CommandPaletteLabels {
     mid: string;
     senior: string;
   };
+  trackNames?: {
+    frontend: string;
+    backend: string;
+    devops: string;
+  };
+  flashcardsLabel?: string;
 }
 
 interface CommandPaletteProps {
@@ -43,12 +49,7 @@ interface CommandPaletteProps {
   onClose: () => void;
 }
 
-const TRACK_OPTIONS: Array<{ value: SearchTrackFilter; label?: string }> = [
-  { value: 'all' },
-  { value: 'frontend', label: 'Frontend' },
-  { value: 'backend', label: 'Backend' },
-  { value: 'devops', label: 'DevOps' },
-];
+const TRACK_FILTER_VALUES: SearchTrackFilter[] = ['all', 'frontend', 'backend', 'devops'];
 
 const LEVEL_OPTIONS: SearchLevelFilter[] = ['all', 'junior', 'mid', 'senior'];
 
@@ -73,6 +74,13 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
     navigateTo,
     navigateToPath,
   } = useCommandPalette({ locale, inputRef, onClose });
+
+  const trackLabels: Record<Exclude<SearchTrackFilter, 'all'>, string> = {
+    frontend: labels.trackNames?.frontend ?? 'Frontend',
+    backend: labels.trackNames?.backend ?? 'Backend',
+    devops: labels.trackNames?.devops ?? 'DevOps',
+  };
+  const flashcardsText = labels.flashcardsLabel ?? 'Flashcards';
 
   const showDiscovery = query.trim().length === 0 && !hasActiveFilters;
 
@@ -101,19 +109,24 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/60 px-3 py-2">
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Track filter">
-            {TRACK_OPTIONS.map((opt) => {
-              const active = trackFilter === opt.value;
+          <div
+            className="flex flex-wrap items-center gap-1"
+            role="group"
+            aria-label={labels.allTracks}
+          >
+            {TRACK_FILTER_VALUES.map((value) => {
+              const active = trackFilter === value;
+              const text = value === 'all' ? labels.allTracks : trackLabels[value];
               return (
                 <Button
-                  key={opt.value}
+                  key={value}
                   variant={active ? 'default' : 'ghost'}
                   size="xs"
                   aria-pressed={active}
-                  onClick={() => handleTrackChange(opt.value)}
+                  onClick={() => handleTrackChange(value)}
                   className="rounded-full"
                 >
-                  {opt.label ?? labels.allTracks}
+                  {text}
                 </Button>
               );
             })}
@@ -181,7 +194,7 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
                   size="xs"
                   onClick={() => navigateToPath(`/${locale}/frontend`)}
                 >
-                  <span>Frontend</span>
+                  <span>{trackLabels.frontend}</span>
                   <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
                 </Button>
                 <Button
@@ -189,7 +202,7 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
                   size="xs"
                   onClick={() => navigateToPath(`/${locale}/backend`)}
                 >
-                  <span>Backend</span>
+                  <span>{trackLabels.backend}</span>
                   <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
                 </Button>
                 <Button
@@ -197,7 +210,7 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
                   size="xs"
                   onClick={() => navigateToPath(`/${locale}/devops`)}
                 >
-                  <span>DevOps</span>
+                  <span>{trackLabels.devops}</span>
                   <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
                 </Button>
                 <Button
@@ -205,7 +218,7 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
                   size="xs"
                   onClick={() => navigateToPath(`/${locale}/flashcards`)}
                 >
-                  <span>Flashcards</span>
+                  <span>{flashcardsText}</span>
                   <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
                 </Button>
                 {labels.savedQuestions ? (

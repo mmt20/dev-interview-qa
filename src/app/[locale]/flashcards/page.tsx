@@ -139,6 +139,8 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
           hideAnswer: dict.flashcards.hideAnswer,
           detailedAnswer: dict.flashcards.detailedAnswer,
           loadingDetails: dict.flashcards.loadingDetails,
+          detailsError: dict.flashcards.detailsError,
+          retryDetails: dict.flashcards.retryDetails,
           followUps: dict.flashcards.followUps,
           levelNames: dict.levels,
         }}
