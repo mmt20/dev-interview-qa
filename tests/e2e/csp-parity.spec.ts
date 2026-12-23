@@ -97,6 +97,8 @@ test.describe('Production CSP parity, HTTP status & build traceability', () => {
     const homeHtml = await homeRes.text();
     expect(homeHtml).toContain(info.version);
     expect(homeHtml).toContain(info.commitShortSha);
+    expect(homeHtml).toMatch(/rel="icon"[^>]*href="\/icon\.svg/);
+    expect(homeHtml).toMatch(/rel="apple-touch-icon"[^>]*href="\/apple-icon/);
   });
 
   test('enforces exact hash parity across pages, all 3 404 classes, and edge cases', async ({
@@ -182,6 +184,8 @@ test.describe('Production CSP parity, HTTP status & build traceability', () => {
 
     // Static / non-page endpoints carry zero page inline-script hashes
     for (const asset of [
+      '/icon.svg',
+      '/apple-icon',
       '/scripts/theme-init.js',
       '/robots.txt',
       '/sitemap.xml',
@@ -190,6 +194,12 @@ test.describe('Production CSP parity, HTTP status & build traceability', () => {
     ]) {
       const res = await request.get(asset);
       expect(res.status(), asset).toBe(200);
+      if (asset === '/icon.svg') {
+        expect(res.headers()['content-type']).toContain('image/svg+xml');
+      }
+      if (asset === '/apple-icon') {
+        expect(res.headers()['content-type']).toContain('image/png');
+      }
       expect(parseHeaderScriptHashes(res.headers()['content-security-policy'] ?? '')).toHaveLength(
         0,
       );
