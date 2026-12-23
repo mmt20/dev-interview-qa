@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 WORKDIR /app
 ENV COREPACK_ENABLE_STRICT=0
 RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
@@ -35,7 +35,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN pnpm build && test -f .next/csp-hashes.json
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 LABEL org.opencontainers.image.title="dev-interview-qa" \
