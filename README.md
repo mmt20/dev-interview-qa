@@ -7,7 +7,7 @@
 [![Content License: CC BY 4.0](https://img.shields.io/badge/Content-CC%20BY%204.0-emerald?style=flat-square)](./LICENSE-CONTENT)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](./CONTRIBUTING.md)
 
-**100% free, open-source, Git-first technical interview preparation** covering **Frontend**, **Backend**, and **DevOps** — built with **Next.js 16 (Build-Time SSG)**, English-first with full **Arabic + RTL** reading support, zero database, zero login, and strict hash-based production CSP.
+**Open-source, Git-first technical interview preparation** covering **Frontend**, **Backend**, and **DevOps** — built with **Next.js 16 (Build-Time SSG)**, interactive diagrams, spaced-repetition flashcards, full **Arabic + RTL** support, and strict hash-based production CSP.
 
 **Live Demo:** [English (`/en`)](https://dev-interview-qa.onrender.com/en) · [العربية (`/ar`)](https://dev-interview-qa.onrender.com/ar) · [Build Provenance (`/api/version`)](https://dev-interview-qa.onrender.com/api/version)
 
