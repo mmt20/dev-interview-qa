@@ -13,9 +13,9 @@
     "githubRepo": "مستودع GitHub"
   },
   "hero": {
-    "eyebrow": "مراجعة مقابلات تقنية مفتوحة المصدر",
+    "eyebrow": "مجاني ومفتوح المصدر · MIT / CC BY 4.0",
     "title": "أسئلة وأجوبة منظمة لمقابلات هندسة البرمجيات.",
-    "subtitle": "منصة دراسة ثابتة ومعتمدة على Git تغطي Frontend وBackend وDevOps — بالإنجليزية أولًا مع دعم كامل للعربية واتجاه RTL.",
+    "subtitle": "منصة مجانية 100% ومعتمدة على Git لمقابلات Frontend وBackend وDevOps — بدون تسجيل أو اشتراك، بالإنجليزية مع دعم كامل للعربية واتجاه RTL.",
     "startStudying": "ابدأ المذاكرة",
     "featuredTitle": "مخططات تفاعلية وشروحات متعمقة",
     "featuredSubtitle": "استكشف أبرز الأسئلة المزودة بمخططات تفاعلية خطوة بخطوة.",
@@ -258,10 +258,33 @@
   },
   "contribute": {
     "eyebrow": "مفتوح المصدر",
-    "heading": "ساهم في توسيع مكتبة أسئلة المقابلات",
-    "description": "أضف سؤال مقابلة عملي، أو صمّم مخططًا تفاعليًا، أو ساهم بترجمة عربية عبر طلب سحب على GitHub.",
-    "ctaGitHub": "ساهم على GitHub",
-    "ctaFlashcards": "تدرّب بالبطاقات"
+    "heading": "مبني بشفافية — ويطوّره مهندسون مثلك",
+    "description": "كل سؤال وترجمة ومخطط تفاعلي محفوظ في Git كملفات MDX وJSON واضحة. انسخ المستودع، افتح Pull Request، أو اختر مسار مساهمة أدناه.",
+    "ctaGitHub": "تصفّح على GitHub",
+    "ctaGuide": "دليل المساهمة",
+    "ctaIssues": "تصفّح المشكلات والمقترحات",
+    "licenseSummary": "ترخيص مزدوج لسهولة الاستخدام وإعادة النشر:",
+    "codeLicenseLabel": "الكود والواجهة: MIT",
+    "contentLicenseLabel": "المحتوى والمخططات: CC BY 4.0",
+    "paths": {
+      "addQuestion": {
+        "title": "أضف سؤال مقابلة",
+        "description": "أضف سؤالًا عمليًا في Frontend أو Backend أو DevOps مع رؤية Senior وأسئلة متابعة ومراجع رسمية.",
+        "action": "اقترح سؤالًا"
+      },
+      "translateArabic": {
+        "title": "ساهم بالترجمة العربية",
+        "description": "ساعد في إكمال الترجمة العربية لمساري Backend وDevOps بإضافة ملف ar.mdx مع دعم RTL.",
+        "badgeSuffix": "بانتظار الترجمة",
+        "allTranslatedBadge": "مترجم بالكامل",
+        "action": "اختر سؤالًا للترجمة"
+      },
+      "addDiagram": {
+        "title": "صمّم أو طوّر مخططًا",
+        "description": "أنشئ مخططًا تفاعليًا خطوة بخطوة بصيغة JSON أو رسم SVG واضح لتبسيط المفاهيم المعقدة.",
+        "action": "اقترح مخططًا"
+      }
+    }
   },
   "notFound": {
     "title": "الصفحة غير موجودة",

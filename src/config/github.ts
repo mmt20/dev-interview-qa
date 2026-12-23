@@ -9,11 +9,20 @@ export const GITHUB_CONFIG = {
   get repoUrl(): string {
     return `https://github.com/${this.owner}/${this.repo}`;
   },
+  get issuesUrl(): string {
+    return `${this.repoUrl}/issues`;
+  },
   commitUrl(sha: string): string {
     return `${this.repoUrl}/commit/${sha}`;
   },
   folderUrl(relativePath: string): string {
     return `${this.repoUrl}/tree/${this.branch}/${relativePath}`;
+  },
+  fileUrl(relativePath: string): string {
+    return `${this.repoUrl}/blob/${this.branch}/${relativePath}`;
+  },
+  issueTemplateUrl(template: string): string {
+    return `${this.repoUrl}/issues/new?template=${encodeURIComponent(template)}`;
   },
   newFileUrl(folderPath: string, filename: string): string {
     return `${this.repoUrl}/new/${this.branch}/${folderPath}?filename=${encodeURIComponent(filename)}`;

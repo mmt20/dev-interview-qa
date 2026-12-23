@@ -13,9 +13,9 @@
     "githubRepo": "GitHub repository"
   },
   "hero": {
-    "eyebrow": "Open-Source Interview Prep",
+    "eyebrow": "Free & Open-Source · MIT / CC BY 4.0",
     "title": "Structured technical interview Q&A for engineers.",
-    "subtitle": "Git-first, statically generated study platform covering Frontend, Backend, and DevOps — English-first with Arabic and RTL support.",
+    "subtitle": "100% free, Git-first technical interview prep covering Frontend, Backend, and DevOps — no account, no paywall, with English and Arabic RTL support.",
     "startStudying": "Start studying",
     "featuredTitle": "Interactive diagrams & deep dives",
     "featuredSubtitle": "Explore flagship questions paired with step-by-step visual explanations.",
@@ -258,10 +258,33 @@
   },
   "contribute": {
     "eyebrow": "Open Source",
-    "heading": "Help grow the interview knowledge base",
-    "description": "Add a battle-tested interview question, design an interactive diagram, or contribute an Arabic translation via GitHub pull request.",
-    "ctaGitHub": "Contribute on GitHub",
-    "ctaFlashcards": "Practice Flashcards"
+    "heading": "Built in the open — shaped by engineers like you",
+    "description": "Every question, translation, and interactive diagram lives in Git as plain MDX and JSON. Fork the repo, open a pull request, or pick a contribution path below.",
+    "ctaGitHub": "Star & browse on GitHub",
+    "ctaGuide": "Contributing guide",
+    "ctaIssues": "Browse open issues",
+    "licenseSummary": "Dual-licensed for open reuse:",
+    "codeLicenseLabel": "Code & UI: MIT",
+    "contentLicenseLabel": "Content & Diagrams: CC BY 4.0",
+    "paths": {
+      "addQuestion": {
+        "title": "Add an interview question",
+        "description": "Submit a battle-tested Frontend, Backend, or DevOps Q&A with Senior Insight, follow-ups, and official references.",
+        "action": "Propose question"
+      },
+      "translateArabic": {
+        "title": "Translate to Arabic",
+        "description": "Help complete Arabic RTL coverage for Backend and DevOps tracks by adding an ar.mdx translation.",
+        "badgeSuffix": "need Arabic",
+        "allTranslatedBadge": "100% translated",
+        "action": "Claim translation"
+      },
+      "addDiagram": {
+        "title": "Design or improve a diagram",
+        "description": "Create a step-by-step interactive JSON diagram or clean SVG walkthrough to make complex systems click.",
+        "action": "Suggest diagram"
+      }
+    }
   },
   "notFound": {
     "title": "Page not found",

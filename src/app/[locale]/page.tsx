@@ -36,6 +36,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const allQuestions = getAllQuestions();
   const allQuestionIds = allQuestions.map((q) => q.id);
   const totalDiagrams = allQuestions.filter((q) => q.hasDiagram).length;
+  const untranslatedCount = allQuestions.filter((q) => !q.hasArabicTranslation).length;
   const trackQuestionIds = groupQuestionIdsByTrack(allQuestions);
   const featuredQuestions = selectBalancedFeaturedQuestions(allQuestions, 6);
 
@@ -89,7 +90,7 @@ export default async function HomePage({ params }: HomePageProps) {
         }}
       />
 
-      <HomeContributeSection locale={locale} labels={dict.contribute} />
+      <HomeContributeSection untranslatedCount={untranslatedCount} labels={dict.contribute} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { HomeContributeSection } from '@/app/[locale]/_components/HomeContributeSection';
 import { HeaderNavLinks } from '@/components/layout/HeaderNavLinks';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
@@ -37,6 +38,7 @@ import {
   TrackContinueCta,
   TrackTopicsSidebar,
 } from '@/features/study';
+import enDict from '@/lib/i18n/dictionaries/en.json';
 import type { InteractiveDiagramSpec } from '@/schemas/diagram.schema';
 
 beforeEach(() => {
@@ -1077,6 +1079,41 @@ describe('component interactions and accessibility', () => {
     expect(onToggleBookmark).toHaveBeenCalledWith('be-api-rate-limit');
 
     results = await axe(container);
+    expect(results.violations).toHaveLength(0);
+  });
+
+  it('renders HomeContributeSection with contribution paths, live badge, license links, and zero axe violations', async () => {
+    const { container } = render(
+      <HomeContributeSection untranslatedCount={36} labels={enDict.contribute} />,
+    );
+
+    expect(screen.getByText('36 need Arabic')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /add an interview question/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('issues/new?template=new-question.yml'),
+    );
+    expect(screen.getByRole('link', { name: /translate to arabic/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('issues/new?template=translation.yml'),
+    );
+    expect(screen.getByRole('link', { name: /design or improve a diagram/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('issues/new?template=diagram.yml'),
+    );
+    expect(screen.getByRole('link', { name: /contributing guide/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('CONTRIBUTING.md'),
+    );
+    expect(screen.getByRole('link', { name: /code & ui: mit/i })).toHaveAttribute(
+      'href',
+      'https://opensource.org/licenses/MIT',
+    );
+    expect(screen.getByRole('link', { name: /content & diagrams: cc by 4\.0/i })).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
+
+    const results = await axe(container);
     expect(results.violations).toHaveLength(0);
   });
 });
