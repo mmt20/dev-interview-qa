@@ -4,6 +4,8 @@ import { LOCALES } from '@/config/locales';
 import { Breadcrumbs, type SavedQuestionItem } from '@/features/study';
 import { getAllQuestions, getTracksConfig } from '@/lib/content';
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
+import { buildSavedMetadata } from '@/lib/seo';
+import { buildSavedQuestionsListLabels } from '../_lib/label-builders';
 import { SavedQuestionsClient } from './SavedQuestionsClient';
 
 export const dynamicParams = false;
@@ -20,14 +22,7 @@ export async function generateMetadata({ params }: SavedPageProps): Promise<Meta
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
-  return {
-    title: dict.saved.title,
-    description: dict.saved.subtitle,
-    robots: {
-      index: false,
-      follow: true,
-    },
-  };
+  return buildSavedMetadata(dict.saved.title, dict.saved.subtitle);
 }
 
 export default async function SavedPage({ params }: SavedPageProps) {
@@ -93,26 +88,7 @@ export default async function SavedPage({ params }: SavedPageProps) {
         items={items}
         tracks={trackOptions}
         locale={locale}
-        labels={{
-          allTracks: dict.saved.allTracks,
-          allLevels: dict.filters.allLevels,
-          showing: dict.filters.showingLabel,
-          searchPlaceholder: dict.saved.searchPlaceholder,
-          searchAriaLabel: dict.saved.searchAriaLabel,
-          emptyTitle: dict.saved.emptyTitle,
-          emptyBody: dict.saved.emptyBody,
-          emptyFiltered: dict.saved.emptyFiltered,
-          resetFilters: dict.filters.resetFilters,
-          practiceSaved: dict.saved.practiceSavedFlashcards,
-          markLearnedAction: dict.filters.markLearnedAction,
-          unmarkLearnedAction: dict.filters.unmarkLearnedAction,
-          learnedBadge: dict.filters.learnedBadge,
-          unsaveAction: dict.filters.unsaveAction,
-          diagramBadge: dict.study.diagramBadge,
-          untranslatedBadge: dict.study.untranslatedBadge,
-          minRead: dict.study.minRead,
-          levels: dict.levels,
-        }}
+        labels={buildSavedQuestionsListLabels(dict)}
       />
     </div>
   );

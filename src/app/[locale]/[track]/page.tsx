@@ -13,6 +13,7 @@ import {
 import { getAllQuestions, getAllTrackParams, getTrackBySlug } from '@/lib/content';
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildTrackMetadata } from '@/lib/seo';
+import { buildTrackCategoryGridLabels } from '../_lib/label-builders';
 import { TrackCategoryGridClient } from './TrackCategoryGridClient';
 import { TrackContinueCtaClient } from './TrackContinueCtaClient';
 
@@ -206,29 +207,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
         </section>
       </div>
 
-      <TrackCategoryGridClient
-        items={categoryItems}
-        labels={{
-          searchPlaceholder: dict.tracks.filterCategoriesPlaceholder,
-          searchAriaLabel: dict.tracks.filterCategoriesAriaLabel,
-          all: dict.tracks.allCategories,
-          withDiagrams: dict.tracks.withDiagrams,
-          incomplete: dict.tracks.incompleteOnly,
-          showing: dict.tracks.categoriesShowing,
-          empty: dict.tracks.emptyFilteredCategories,
-          reset: dict.filters.resetFilters,
-          completed: dict.progress.completed,
-          questions: dict.tracks.questionsLabel,
-          comingSoon: dict.tracks.comingSoon,
-          diagrams: dict.tracks.diagramsLabel,
-          diagramSingular: dict.tracks.diagramSingular,
-          levelShort: {
-            junior: dict.tracks.levelJuniorShort,
-            mid: dict.tracks.levelMidShort,
-            senior: dict.tracks.levelSeniorShort,
-          },
-        }}
-      />
+      <TrackCategoryGridClient items={categoryItems} labels={buildTrackCategoryGridLabels(dict)} />
     </div>
   );
 }

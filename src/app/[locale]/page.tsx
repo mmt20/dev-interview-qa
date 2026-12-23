@@ -22,6 +22,7 @@ import { ProgressBackupTrigger, ProgressBar } from '@/features/progress';
 import { getAllQuestions, getTrackSummaries, type QuestionListItem } from '@/lib/content';
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildHomeMetadata } from '@/lib/seo';
+import { buildBackupModalLabels } from './_lib/label-builders';
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -166,25 +167,7 @@ export default async function HomePage({ params }: HomePageProps) {
             <ProgressBackupTrigger
               buttonLabel={dict.progress.backupButton}
               validQuestionIds={allQuestionIds}
-              labels={{
-                exportJson: dict.progress.exportJson,
-                importJson: dict.progress.importJson,
-                mergeMode: dict.progress.mergeMode,
-                replaceMode: dict.progress.replaceMode,
-                replaceConfirm: dict.progress.replaceConfirm,
-                applyImport: dict.progress.applyImport,
-                pruneArchived: dict.progress.pruneArchived,
-                previewTitle: dict.progress.previewTitle,
-                validIdsLabel: dict.progress.validIdsLabel,
-                newlyLearnedLabel: dict.progress.newlyLearnedLabel,
-                boxUpgradesLabel: dict.progress.boxUpgradesLabel,
-                normalizedLabel: dict.progress.normalizedLabel,
-                archivedLabel: dict.progress.archivedLabel,
-                invalidFile: dict.progress.invalidFile,
-                futureVersionError: dict.progress.futureVersionError,
-                close: dict.progress.close,
-                importSuccess: dict.progress.importSuccess,
-              }}
+              labels={buildBackupModalLabels(dict)}
             />
           </div>
         </Card>

@@ -16,6 +16,7 @@ import {
 import { getAllCategoryParams, getCategoryBySlug, getTrackBySlug } from '@/lib/content';
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildCategoryMetadata } from '@/lib/seo';
+import { buildCategoryQuestionListLabels } from '../../_lib/label-builders';
 import { CategoryContinueCtaClient } from './CategoryContinueCtaClient';
 import { CategoryQuestionListClient } from './CategoryQuestionListClient';
 import { TrackTopicsSidebarClient } from './TrackTopicsSidebarClient';
@@ -256,25 +257,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CategoryQuestionListClient
             items={rows}
             locale={locale}
-            labels={{
-              allLevels: dict.filters.allLevels,
-              unlearnedOnly: dict.filters.unlearnedOnly,
-              savedOnly: dict.filters.savedOnly,
-              saveAction: dict.filters.saveAction,
-              unsaveAction: dict.filters.unsaveAction,
-              learnedBadge: dict.filters.learnedBadge,
-              showing: dict.filters.showingLabel,
-              searchPlaceholder: dict.filters.searchPlaceholder,
-              searchAriaLabel: dict.filters.searchAriaLabel,
-              emptyFiltered: dict.filters.emptyFiltered,
-              resetFilters: dict.filters.resetFilters,
-              markLearnedAction: dict.filters.markLearnedAction,
-              unmarkLearnedAction: dict.filters.unmarkLearnedAction,
-              levels: dict.levels,
-              diagramBadge: dict.study.diagramBadge,
-              untranslatedBadge: dict.study.untranslatedBadge,
-              minRead: dict.study.minRead,
-            }}
+            labels={buildCategoryQuestionListLabels(dict)}
           />
         )}
 

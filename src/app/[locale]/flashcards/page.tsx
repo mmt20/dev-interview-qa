@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LOCALES } from '@/config/locales';
-import { SITE_CONFIG } from '@/config/site';
 import type { FlashcardItem } from '@/features/flashcards';
 import { Breadcrumbs } from '@/features/study';
 import { getAllQuestions, getTracksConfig } from '@/lib/content';
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
+import { buildFlashcardsMetadata } from '@/lib/seo';
+import { buildBackupModalLabels, buildFlashcardLabels } from '../_lib/label-builders';
 import { FlashcardsStudioClient } from './FlashcardsStudioClient';
 
 export const dynamicParams = false;
@@ -22,26 +23,7 @@ export async function generateMetadata({ params }: FlashcardsPageProps): Promise
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
-  const path = `/${locale}/flashcards`;
-  return {
-    title: dict.flashcards.title,
-    description: dict.flashcards.subtitle,
-    alternates: {
-      canonical: path,
-      languages: {
-        en: '/en/flashcards',
-        ar: '/ar/flashcards',
-        'x-default': '/en/flashcards',
-      },
-    },
-    openGraph: {
-      title: dict.flashcards.title,
-      description: dict.flashcards.subtitle,
-      url: `${SITE_CONFIG.baseUrl}${path}`,
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      type: 'website',
-    },
-  };
+  return buildFlashcardsMetadata(locale, dict.flashcards.title, dict.flashcards.subtitle);
 }
 
 export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
@@ -97,75 +79,10 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
       <FlashcardsStudioClient
         cards={cards}
         locale={locale}
-        labels={{
-          trackAll: dict.flashcards.trackAll,
-          categoryAll: dict.flashcards.categoryAll,
-          levelAll: dict.flashcards.levelAll,
-          unlearnedOnly: dict.flashcards.unlearnedOnly,
-          savedOnly: dict.flashcards.savedOnly,
-          savedCount: dict.flashcards.savedCount,
-          saveBookmark: dict.progress.saveBookmark,
-          savedBookmark: dict.progress.savedBookmark,
-          practiceSaved: dict.flashcards.practiceSaved,
-          viewAllSaved: dict.flashcards.viewAllSaved,
-          flipHint: dict.flashcards.flipHint,
-          showAnswer: dict.flashcards.showAnswer,
-          stillLearning: dict.flashcards.stillLearning,
-          knowIt: dict.flashcards.knowIt,
-          reviewMissed: dict.flashcards.reviewMissed,
-          restart: dict.flashcards.restart,
-          emptyDeck: dict.flashcards.emptyDeck,
-          sessionComplete: dict.flashcards.sessionComplete,
-          viewQuestion: dict.flashcards.viewQuestion,
-          boxLabel: dict.flashcards.boxLabel,
-          shortcutsHint: dict.flashcards.shortcutsHint,
-          knownCount: dict.flashcards.knownCount,
-          learningCount: dict.flashcards.learningCount,
-          progressLabel: dict.flashcards.progressLabel,
-          seniorInsight: dict.study.seniorInsight,
-          resetFilters: dict.filters.resetFilters,
-          previousCard: dict.flashcards.previousCard,
-          nextCard: dict.flashcards.nextCard,
-          deckBreakdown: dict.flashcards.deckBreakdown,
-          boxNew: dict.flashcards.boxNew,
-          boxReviewing: dict.flashcards.boxReviewing,
-          boxMastered: dict.flashcards.boxMastered,
-          sessionStats: dict.flashcards.sessionStats,
-          shortcutsTitle: dict.flashcards.shortcutsTitle,
-          shortcutFlip: dict.flashcards.shortcutFlip,
-          shortcutNavigate: dict.flashcards.shortcutNavigate,
-          promptLabel: dict.flashcards.promptLabel,
-          answerLabel: dict.flashcards.answerLabel,
-          hideAnswer: dict.flashcards.hideAnswer,
-          detailedAnswer: dict.flashcards.detailedAnswer,
-          loadingDetails: dict.flashcards.loadingDetails,
-          detailsError: dict.flashcards.detailsError,
-          retryDetails: dict.flashcards.retryDetails,
-          followUps: dict.flashcards.followUps,
-          levelNames: dict.levels,
-        }}
+        labels={buildFlashcardLabels(dict)}
         completedLabel={dict.progress.completed}
         backupButtonLabel={dict.progress.backupButton}
-        backupLabels={{
-          exportJson: dict.progress.exportJson,
-          importJson: dict.progress.importJson,
-          mergeMode: dict.progress.mergeMode,
-          replaceMode: dict.progress.replaceMode,
-          replaceConfirm: dict.progress.replaceConfirm,
-          applyImport: dict.progress.applyImport,
-          pruneArchived: dict.progress.pruneArchived,
-          previewTitle: dict.progress.previewTitle,
-          validIdsLabel: dict.progress.validIdsLabel,
-          newlyLearnedLabel: dict.progress.newlyLearnedLabel,
-          newlyBookmarkedLabel: dict.progress.newlyBookmarkedLabel,
-          boxUpgradesLabel: dict.progress.boxUpgradesLabel,
-          normalizedLabel: dict.progress.normalizedLabel,
-          archivedLabel: dict.progress.archivedLabel,
-          invalidFile: dict.progress.invalidFile,
-          futureVersionError: dict.progress.futureVersionError,
-          close: dict.progress.close,
-          importSuccess: dict.progress.importSuccess,
-        }}
+        backupLabels={buildBackupModalLabels(dict)}
       />
     </div>
   );
