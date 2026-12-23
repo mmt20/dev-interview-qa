@@ -7,11 +7,13 @@ RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+  pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
 FROM base AS prod-deps
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+  pnpm install --prod --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
@@ -35,6 +37,12 @@ RUN pnpm build && test -f .next/csp-hashes.json
 
 FROM node:22-alpine AS runner
 WORKDIR /app
+
+LABEL org.opencontainers.image.title="dev-interview-qa" \
+  org.opencontainers.image.description="Open-source, Git-first interview preparation covering Frontend, Backend, and DevOps in English and Arabic." \
+  org.opencontainers.image.source="https://github.com/mmt20/dev-interview-qa" \
+  org.opencontainers.image.licenses="MIT AND CC-BY-4.0"
+
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
