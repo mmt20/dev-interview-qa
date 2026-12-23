@@ -17,7 +17,6 @@
     "check:arch": "tsx scripts/check-architecture.ts",
     "check:provenance": "tsx scripts/check-provenance.ts",
     "validate:content": "tsx scripts/validate-content.ts",
-    "migrate:verify": "tsx scripts/migrate-html.ts --verify",
     "generate:build-info": "tsx scripts/generate-build-info.ts",
     "generate:search": "tsx scripts/generate-search-index.ts",
     "generate:md": "tsx scripts/generate-markdown.ts",
