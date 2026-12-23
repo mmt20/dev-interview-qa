@@ -1,11 +1,11 @@
 'use client';
 
-import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
+import { SearchInput } from '@/components/shared/SearchInput';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useCategoryFilter, type TrackCategoryCardItem } from '../hooks/useCategoryFilter';
 
@@ -59,20 +59,12 @@ export function TrackCategoryGrid({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={labels.searchPlaceholder}
-            aria-label={labels.searchAriaLabel}
-            className="ps-9"
-          />
-        </div>
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder={labels.searchPlaceholder}
+          ariaLabel={labels.searchAriaLabel}
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <Button

@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowRight, Bookmark, Layers, Search } from 'lucide-react';
+import { ArrowRight, Bookmark, Layers } from 'lucide-react';
 import Link from 'next/link';
+import { SearchInput } from '@/components/shared/SearchInput';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import type { Locale } from '@/config/locales';
 import type { DifficultyLevel } from '@/types/content';
 import { LEVEL_FILTER_OPTIONS } from '../hooks/useLevelFilter';
@@ -107,20 +107,12 @@ export function SavedQuestionsList({
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={labels.searchPlaceholder}
-            aria-label={labels.searchAriaLabel}
-            className="ps-9"
-          />
-        </div>
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={labels.searchPlaceholder}
+          ariaLabel={labels.searchAriaLabel}
+        />
 
         <Link
           href={`/${locale}/flashcards?saved=1`}

@@ -1,9 +1,9 @@
 'use client';
 
-import { Bookmark, Search } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
+import { SearchInput } from '@/components/shared/SearchInput';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import type { Locale } from '@/config/locales';
 import { LEVEL_FILTER_OPTIONS, useLevelFilter } from '../hooks/useLevelFilter';
 import { QuestionRowItem, type QuestionRowBase, type QuestionRowLabels } from './QuestionRowItem';
@@ -65,20 +65,12 @@ export function CategoryQuestionList({
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={labels.searchPlaceholder}
-            aria-label={labels.searchAriaLabel}
-            className="ps-9"
-          />
-        </div>
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={labels.searchPlaceholder}
+          ariaLabel={labels.searchAriaLabel}
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={labels.allLevels}>
