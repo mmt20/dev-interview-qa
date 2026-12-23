@@ -129,6 +129,29 @@ function safeGit(args: string[]): string | null {
   }
 }
 
+export function resolvePreviousTag(
+  targetTag: string,
+  runGit: (args: string[]) => string | null = safeGit,
+): string | null {
+  const tagCommit = runGit(['rev-list', '-n', '1', `refs/tags/${targetTag}`]);
+  const headCommit = runGit(['rev-parse', 'HEAD']);
+
+  if (tagCommit && headCommit && tagCommit === headCommit) {
+    return runGit([
+      'describe',
+      '--tags',
+      '--abbrev=0',
+      '--match',
+      'v[0-9]*.[0-9]*.[0-9]*',
+      '--exclude',
+      targetTag,
+      'HEAD',
+    ]);
+  }
+
+  return runGit(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*', 'HEAD']);
+}
+
 function runCli() {
   const targetTag = getArg('--target');
   const checkChangelog = process.argv.includes('--check-changelog');
@@ -138,26 +161,16 @@ function runCli() {
     process.exit(1);
   }
 
-  const previousTag = safeGit([
-    'describe',
-    '--tags',
-    '--abbrev=0',
-    '--match',
-    'v[0-9]*.[0-9]*.[0-9]*',
-    `${targetTag}^`,
-  ]);
-  const fallbackPrev =
-    previousTag ??
-    safeGit(['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*']);
+  const previousTag = resolvePreviousTag(targetTag);
 
-  const range = fallbackPrev ? `${fallbackPrev}..HEAD` : 'HEAD';
+  const range = previousTag ? `${previousTag}..HEAD` : 'HEAD';
   const logRaw = safeGit(['log', range, '--format=%B%x1e']) ?? '';
   const commitMessages = logRaw
     .split('\x1e')
     .map((m) => m.trim())
     .filter(Boolean);
 
-  const result = validateReleaseTarget(targetTag, fallbackPrev, commitMessages);
+  const result = validateReleaseTarget(targetTag, previousTag, commitMessages);
   if (!result.ok) {
     console.error(`[validate-release-version] ERROR: ${result.reason}`);
     process.exit(1);
