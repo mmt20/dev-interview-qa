@@ -36,11 +36,23 @@ docker run -d \
   dev-interview-qa:0.1.0
 ```
 
-Or with Docker Compose:
+Or with Docker Compose (defaults to `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, `init: true`, `no-new-privileges:true`, and consistent `${PORT:-3000}` port mapping/healthcheck):
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://your-domain.com docker compose up --build -d
 ```
+
+The `Dockerfile` uses BuildKit cache mounts (`id=pnpm-store`) so `deps` and `prod-deps` share a single pnpm store, and attaches OCI metadata labels to the `runner` image.
+
+### CI Docker Runtime Smoke Test
+
+Every pull request and `main` push runs the `docker-smoke` job in `.github/workflows/ci.yml`:
+
+- Builds the production image with BuildKit and real commit/branch build args (`RENDER_GIT_COMMIT`, `RENDER_GIT_BRANCH`).
+- Starts the container with `PORT=10000` (matching Render) and verifies:
+  1. `GET /api/version` returns HTTP `200` with the expected `commitSha`.
+  2. `GET /` returns HTTP `307` redirecting to `/en`.
+  3. `GET /en` returns HTTP `200` with a strict `Content-Security-Policy` containing `script-src 'self' 'sha256-` and no `'unsafe-inline'` or `'unsafe-eval'`.
 
 ### Deploy on Render.com (Recommended Managed Host)
 

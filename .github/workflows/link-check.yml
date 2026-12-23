@@ -10,10 +10,23 @@ permissions:
 
 jobs:
   check-links:
+    name: External Reference Link Audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Placeholder external reference link audit
-        run: echo "External reference link audit activates once content/ references are populated (Phase 1+)."
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run external reference link audit
+        run: pnpm check:links

@@ -17,6 +17,7 @@
     "check:arch": "tsx scripts/check-architecture.ts",
     "check:provenance": "tsx scripts/check-provenance.ts",
     "validate:content": "tsx scripts/validate-content.ts",
+    "check:links": "tsx scripts/check-links.ts",
     "generate:build-info": "tsx scripts/generate-build-info.ts",
     "generate:search": "tsx scripts/generate-search-index.ts",
     "generate:md": "tsx scripts/generate-markdown.ts",
