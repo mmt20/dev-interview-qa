@@ -329,8 +329,18 @@ test.describe('Core app flows, RTL fallback, diagrams, flashcards, and lazy load
     await expect(featuredSection).toContainText(/frontend \//i);
     await expect(featuredSection).toContainText(/backend \//i);
     await expect(featuredSection).toContainText(/devops \//i);
+    const contributeSection = page.locator('section[aria-labelledby="contribute-heading"]');
     await expect(
-      page.getByRole('heading', { name: /help grow the interview knowledge base/i }),
+      contributeSection.getByRole('heading', { name: /built in the open/i }),
+    ).toBeVisible();
+    await expect(
+      contributeSection.getByRole('link', { name: /add an interview question/i }),
+    ).toBeVisible();
+    await expect(
+      contributeSection.getByRole('link', { name: /translate to arabic/i }),
+    ).toBeVisible();
+    await expect(
+      contributeSection.getByRole('link', { name: /design or improve a diagram/i }),
     ).toBeVisible();
 
     const footer = page.locator('footer');
