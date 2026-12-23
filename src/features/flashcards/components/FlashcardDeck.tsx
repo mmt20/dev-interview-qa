@@ -45,7 +45,7 @@ export function FlashcardDeck({
     hasActiveFilters,
     totalSavedCount,
     queue,
-    activeDeckCards,
+    deckBreakdown,
     pointer,
     isFlipped,
     navDirection,
@@ -147,8 +147,7 @@ export function FlashcardDeck({
 
       <FlashcardStatsSidebar
         locale={locale}
-        activeDeckCards={activeDeckCards}
-        leitnerBoxes={leitnerBoxes}
+        deckBreakdown={deckBreakdown}
         knownCount={knownCount}
         learningCount={learningCount}
         pointer={pointer}

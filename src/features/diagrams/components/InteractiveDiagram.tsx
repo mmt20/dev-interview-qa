@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/config/locales';
 import { pickLocalized } from '@/lib/i18n';
@@ -23,8 +23,12 @@ interface InteractiveDiagramProps {
 
 export function InteractiveDiagram({ spec, locale, labels }: InteractiveDiagramProps) {
   const figureRef = useRef<HTMLElement>(null);
-  const flattened = spec.lanes.flatMap((lane) =>
-    lane.steps.map((step, localIdx) => ({ step, localNumber: localIdx + 1 })),
+  const flattened = useMemo(
+    () =>
+      spec.lanes.flatMap((lane) =>
+        lane.steps.map((step, localIdx) => ({ step, localNumber: localIdx + 1 })),
+      ),
+    [spec.lanes],
   );
   const { currentStep, isPaused, prefersReducedMotion, selectStep, togglePause } =
     useDiagramPlayback(flattened.length, figureRef);
@@ -35,13 +39,17 @@ export function InteractiveDiagram({ spec, locale, labels }: InteractiveDiagramP
 
   const ariaLabel = pickLocalized(spec.ariaLabel, locale);
 
-  const laneEntries = spec.lanes.reduce<
-    Array<{ lane: (typeof spec.lanes)[number]; startIndex: number }>
-  >((acc, lane) => {
-    const prev = acc[acc.length - 1];
-    const startIndex = prev ? prev.startIndex + prev.lane.steps.length : 0;
-    return [...acc, { lane, startIndex }];
-  }, []);
+  const laneEntries = useMemo(
+    () =>
+      spec.lanes.reduce<
+        Array<{ lane: InteractiveDiagramSpec['lanes'][number]; startIndex: number }>
+      >((acc, lane) => {
+        const prev = acc[acc.length - 1];
+        const startIndex = prev ? prev.startIndex + prev.lane.steps.length : 0;
+        return [...acc, { lane, startIndex }];
+      }, []),
+    [spec.lanes],
+  );
 
   return (
     <figure ref={figureRef} className="dg" aria-label={ariaLabel}>

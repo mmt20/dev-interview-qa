@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyFlashcardRating,
   buildWeightedDeck,
+  computeDeckBreakdown,
   filterFlashcards,
   REINSERT_OFFSET,
 } from '@/features/flashcards/engine/leitner';
@@ -97,5 +98,36 @@ describe('Leitner flashcard engine', () => {
     const cards = [makeCard('fe-js-mastered'), makeCard('fe-js-new')];
     const deck = buildWeightedDeck(cards, { 'fe-js-mastered': 3, 'fe-js-new': 0 }, () => 0.5);
     expect(deck.map((c) => c.id)).toEqual(['fe-js-new', 'fe-js-mastered']);
+  });
+
+  it('computes deck breakdown counts and percentages accurately', () => {
+    const cards = [
+      makeCard('fe-js-new'),
+      makeCard('fe-js-r1'),
+      makeCard('fe-js-r2'),
+      makeCard('fe-js-m'),
+    ];
+    expect(
+      computeDeckBreakdown(cards, {
+        'fe-js-r1': 1,
+        'fe-js-r2': 2,
+        'fe-js-m': 3,
+      }),
+    ).toEqual({
+      total: 4,
+      newCount: 1,
+      reviewingCount: 2,
+      masteredCount: 1,
+      masteredPct: 25,
+      reviewingPct: 50,
+    });
+    expect(computeDeckBreakdown([], {})).toEqual({
+      total: 0,
+      newCount: 0,
+      reviewingCount: 0,
+      masteredCount: 0,
+      masteredPct: 0,
+      reviewingPct: 0,
+    });
   });
 });

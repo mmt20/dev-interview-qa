@@ -1,7 +1,5 @@
 'use client';
 
-import { ArrowUpRight, Bookmark } from 'lucide-react';
-import Link from 'next/link';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import type { Locale } from '@/config/locales';
 import { buildQuestionMarkdownPath } from '@/lib/utils/helpers';
@@ -9,6 +7,7 @@ import type { LeitnerBox } from '@/types/progress';
 import { useDetailedAnswer } from '../hooks/useDetailedAnswer';
 import type { CardNavDirection, FlashcardItem, FlashcardLabels } from '../types/flashcards';
 import { DetailedAnswerBody } from './DetailedAnswerBody';
+import { FlipCardFooter } from './FlipCardFooter';
 
 interface FlipCardProps {
   card: FlashcardItem;
@@ -38,6 +37,7 @@ export function FlipCard({
   const detailUrl = isFlipped
     ? buildQuestionMarkdownPath(locale, card.track, card.category, card.slug)
     : null;
+  const questionHref = `/${locale}/${card.track}/${card.category}/${card.slug}`;
   const { blocks, loading, error, retry } = useDetailedAnswer(detailUrl, card.summary);
 
   const slideClass =
@@ -105,44 +105,17 @@ export function FlipCard({
               <div className="h-4 w-full" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/25 px-6 py-3 sm:px-8">
-              <button
-                type="button"
-                tabIndex={isFlipped ? -1 : 0}
-                onClick={onFlip}
-                className="cursor-pointer font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {labels.showAnswer}
-              </button>
-
-              <div className="flex items-center gap-3">
-                {onToggleBookmark ? (
-                  <button
-                    type="button"
-                    tabIndex={isFlipped ? -1 : 0}
-                    aria-pressed={isBookmarked}
-                    onClick={onToggleBookmark}
-                    className={`inline-flex cursor-pointer items-center gap-1 text-xs font-medium transition-colors ${
-                      isBookmarked ? 'text-brand' : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Bookmark
-                      className={`size-3.5 ${isBookmarked ? 'fill-current' : ''}`}
-                      aria-hidden="true"
-                    />
-                    <span>{isBookmarked ? labels.savedBookmark : labels.saveBookmark}</span>
-                  </button>
-                ) : null}
-                <Link
-                  href={`/${locale}/${card.track}/${card.category}/${card.slug}`}
-                  tabIndex={isFlipped ? -1 : 0}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-                >
-                  <span>{labels.viewQuestion}</span>
-                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+            <FlipCardFooter
+              flipLabel={labels.showAnswer}
+              questionHref={questionHref}
+              viewQuestionLabel={labels.viewQuestion}
+              saveBookmarkLabel={labels.saveBookmark}
+              savedBookmarkLabel={labels.savedBookmark}
+              isBookmarked={isBookmarked}
+              tabIndex={isFlipped ? -1 : 0}
+              onFlip={onFlip}
+              onToggleBookmark={onToggleBookmark}
+            />
           </div>
 
           {/* Back face */}
@@ -199,8 +172,8 @@ export function FlipCard({
                       {labels.followUps}
                     </p>
                     <ul className="list-disc space-y-1 ps-5 text-sm leading-relaxed text-(--ink-secondary)">
-                      {card.followUps.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                      {card.followUps.map((item) => (
+                        <li key={`${card.id}-followup-${item}`}>{item}</li>
                       ))}
                     </ul>
                   </div>
@@ -208,44 +181,17 @@ export function FlipCard({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/25 px-6 py-3 sm:px-8">
-              <button
-                type="button"
-                tabIndex={isFlipped ? 0 : -1}
-                onClick={onFlip}
-                className="cursor-pointer font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {labels.hideAnswer}
-              </button>
-
-              <div className="flex items-center gap-3">
-                {onToggleBookmark ? (
-                  <button
-                    type="button"
-                    tabIndex={isFlipped ? 0 : -1}
-                    aria-pressed={isBookmarked}
-                    onClick={onToggleBookmark}
-                    className={`inline-flex cursor-pointer items-center gap-1 text-xs font-medium transition-colors ${
-                      isBookmarked ? 'text-brand' : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Bookmark
-                      className={`size-3.5 ${isBookmarked ? 'fill-current' : ''}`}
-                      aria-hidden="true"
-                    />
-                    <span>{isBookmarked ? labels.savedBookmark : labels.saveBookmark}</span>
-                  </button>
-                ) : null}
-                <Link
-                  href={`/${locale}/${card.track}/${card.category}/${card.slug}`}
-                  tabIndex={isFlipped ? 0 : -1}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
-                >
-                  <span>{labels.viewQuestion}</span>
-                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+            <FlipCardFooter
+              flipLabel={labels.hideAnswer}
+              questionHref={questionHref}
+              viewQuestionLabel={labels.viewQuestion}
+              saveBookmarkLabel={labels.saveBookmark}
+              savedBookmarkLabel={labels.savedBookmark}
+              isBookmarked={isBookmarked}
+              tabIndex={isFlipped ? 0 : -1}
+              onFlip={onFlip}
+              onToggleBookmark={onToggleBookmark}
+            />
           </div>
         </div>
       </div>

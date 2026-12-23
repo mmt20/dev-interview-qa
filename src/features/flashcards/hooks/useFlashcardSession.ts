@@ -5,6 +5,7 @@ import type { LeitnerBox } from '@/types/progress';
 import {
   applyFlashcardRating,
   buildWeightedDeck,
+  computeDeckBreakdown,
   filterFlashcards,
   LEITNER_MIN_BOX,
 } from '../engine/leitner';
@@ -282,6 +283,11 @@ export function useFlashcardSession({
     return unique;
   }, [queue]);
 
+  const deckBreakdown = useMemo(
+    () => computeDeckBreakdown(activeDeckCards, leitnerBoxes),
+    [activeDeckCards, leitnerBoxes],
+  );
+
   const pct = queue.length > 0 ? Math.min(100, Math.round((pointer / queue.length) * 100)) : 0;
 
   const resetFilters = useCallback(() => handleFilterChange(DEFAULT_FILTERS), [handleFilterChange]);
@@ -300,6 +306,7 @@ export function useFlashcardSession({
     totalSavedCount,
     queue,
     activeDeckCards,
+    deckBreakdown,
     pointer,
     isFlipped,
     navDirection,
