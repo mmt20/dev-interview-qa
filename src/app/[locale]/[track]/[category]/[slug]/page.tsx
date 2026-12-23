@@ -29,9 +29,10 @@ import {
   getCategoryBySlug,
   resolveQuestion,
 } from '@/lib/content';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { compileQuestionMdxWithToc } from '@/lib/mdx/compile';
 import { buildQuestionJsonLd, buildQuestionMetadata } from '@/lib/seo';
+import { buildQuestionMarkdownPath, getDisplayTags } from '@/lib/utils/helpers';
 import { CategorySidebarClient } from './CategorySidebarClient';
 
 export const dynamicParams = false;
@@ -73,8 +74,8 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
   if (!question) notFound();
 
   const dict = getDictionary(locale);
-  const trackTitle = (locale === 'ar' && question.track.title.ar) || question.track.title.en;
-  const catTitle = (locale === 'ar' && question.category.title.ar) || question.category.title.en;
+  const trackTitle = pickLocalized(question.track.title, locale);
+  const catTitle = pickLocalized(question.category.title, locale);
   const readMinutes = estimateReadingMinutes(question.mdxBody);
 
   const categoryData = getCategoryBySlug(track, category);
@@ -184,9 +185,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
     CodeBlockSlot,
   );
 
-  const displayTags = question.meta.tags
-    .filter((tag) => tag.toLowerCase() !== question.meta.level)
-    .slice(0, 3);
+  const displayTags = getDisplayTags(question.meta.tags, question.meta.level);
 
   const tocItems: TocHeading[] = [
     ...headings,
@@ -275,7 +274,12 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
                 trackTitle={trackTitle}
                 categoryTitle={catTitle}
                 canonicalUrl={`${SITE_CONFIG.baseUrl}/${locale}/${question.track.slug}/${question.category.slug}/${question.slug}`}
-                markdownPath={`/md/${locale}/${question.track.slug}/${question.category.slug}/${question.slug}.md`}
+                markdownPath={buildQuestionMarkdownPath(
+                  locale,
+                  question.track.slug,
+                  question.category.slug,
+                  question.slug,
+                )}
                 labels={{
                   copyMarkdown: dict.study.copyMarkdown,
                   markdownCopied: dict.study.markdownCopied,

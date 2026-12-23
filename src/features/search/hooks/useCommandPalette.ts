@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import type { Locale } from '@/config/locales';
+import { isRecord } from '@/lib/utils/helpers';
 import {
   clearRecentSearches,
   readRecentSearches,
@@ -14,10 +15,6 @@ import { searchEntries } from './useFuzzySearch';
 
 const VALID_TRACKS = new Set(['frontend', 'backend', 'devops']);
 const VALID_LEVELS = new Set(['junior', 'mid', 'senior']);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isSearchIndexEntry(value: unknown): value is SearchIndexEntry {
   if (!isRecord(value)) return false;

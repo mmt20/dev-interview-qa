@@ -20,7 +20,7 @@ import { Card } from '@/components/ui/card';
 import { GITHUB_CONFIG } from '@/config/github';
 import { ProgressBackupTrigger, ProgressBar } from '@/features/progress';
 import { getAllQuestions, getTrackSummaries, type QuestionListItem } from '@/lib/content';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildHomeMetadata } from '@/lib/seo';
 
 interface HomePageProps {
@@ -224,9 +224,8 @@ export default async function HomePage({ params }: HomePageProps) {
 
         <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
           {trackSummaries.map((track) => {
-            const title = (locale === 'ar' && track.config.title.ar) || track.config.title.en;
-            const description =
-              (locale === 'ar' && track.config.description.ar) || track.config.description.en;
+            const title = pickLocalized(track.config.title, locale);
+            const description = pickLocalized(track.config.description, locale);
             const Icon = TRACK_ICONS[track.config.slug as keyof typeof TRACK_ICONS] ?? Layout;
             const qIds = trackQuestionIds.get(track.config.slug) ?? [];
             const previewCategories = track.categories.slice(0, 3);
@@ -257,8 +256,7 @@ export default async function HomePage({ params }: HomePageProps) {
                   {previewCategories.length > 0 ? (
                     <div className="flex flex-wrap items-center gap-1.5">
                       {previewCategories.map((cat) => {
-                        const catTitle =
-                          (locale === 'ar' && cat.config.title.ar) || cat.config.title.en;
+                        const catTitle = pickLocalized(cat.config.title, locale);
                         return (
                           <Badge
                             key={cat.config.slug}

@@ -4,6 +4,7 @@ import { ArrowUpRight, Bookmark } from 'lucide-react';
 import Link from 'next/link';
 import { LevelBadge } from '@/components/shared/LevelBadge';
 import type { Locale } from '@/config/locales';
+import { buildQuestionMarkdownPath } from '@/lib/utils/helpers';
 import type { LeitnerBox } from '@/types/progress';
 import { useDetailedAnswer } from '../hooks/useDetailedAnswer';
 import type { CardNavDirection, FlashcardItem, FlashcardLabels } from '../types/flashcards';
@@ -35,7 +36,7 @@ export function FlipCard({
   onToggleBookmark,
 }: FlipCardProps) {
   const detailUrl = isFlipped
-    ? `/md/${locale}/${card.track}/${card.category}/${card.slug}.md`
+    ? buildQuestionMarkdownPath(locale, card.track, card.category, card.slug)
     : null;
   const { blocks, loading, error, retry } = useDetailedAnswer(detailUrl, card.summary);
 

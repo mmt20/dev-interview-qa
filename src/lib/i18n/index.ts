@@ -5,6 +5,11 @@ import ar from './dictionaries/ar.json';
 
 export type Dictionary = typeof en;
 
+export interface LocalizedText {
+  en: string;
+  ar?: string;
+}
+
 const DICTIONARIES: Record<Locale, Dictionary> = { en, ar };
 
 export function isLocale(value: string): value is Locale {
@@ -17,4 +22,8 @@ export function getDirection(locale: Locale): Direction {
 
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale];
+}
+
+export function pickLocalized(text: LocalizedText, locale: Locale): string {
+  return (locale === 'ar' && text.ar) || text.en;
 }

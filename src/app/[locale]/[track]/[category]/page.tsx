@@ -14,7 +14,7 @@ import {
   type TrackTopicSidebarItem,
 } from '@/features/study';
 import { getAllCategoryParams, getCategoryBySlug, getTrackBySlug } from '@/lib/content';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildCategoryMetadata } from '@/lib/seo';
 import { CategoryContinueCtaClient } from './CategoryContinueCtaClient';
 import { CategoryQuestionListClient } from './CategoryQuestionListClient';
@@ -56,7 +56,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     if (!entry) return null;
     return {
       href: `/${locale}/${data.track.slug}/${entry.config.slug}`,
-      title: (locale === 'ar' && entry.config.title.ar) || entry.config.title.en,
+      title: pickLocalized(entry.config.title, locale),
       questionCount: entry.questionCount,
     };
   };
@@ -66,9 +66,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     rawIdx >= 0 && rawIdx < categories.length - 1 ? toNavTarget(rawIdx + 1) : null;
 
   const dict = getDictionary(locale);
-  const trackTitle = (locale === 'ar' && data.track.title.ar) || data.track.title.en;
-  const catTitle =
-    (locale === 'ar' && data.category.config.title.ar) || data.category.config.title.en;
+  const trackTitle = pickLocalized(data.track.title, locale);
+  const catTitle = pickLocalized(data.category.config.title, locale);
 
   const questionIds = data.questions.map((q) => q.id);
   const diagramCount = data.questions.filter((q) => q.hasDiagram).length;
@@ -79,7 +78,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     slug: entry.config.slug,
     orderIndex: idx + 1,
     href: `/${locale}/${data.track.slug}/${entry.config.slug}`,
-    title: (locale === 'ar' && entry.config.title.ar) || entry.config.title.en,
+    title: pickLocalized(entry.config.title, locale),
     questionCount: entry.questionCount,
     questionIds: entry.questionIds,
     diagramCount: entry.diagramCount,

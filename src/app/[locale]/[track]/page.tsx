@@ -11,7 +11,7 @@ import {
   type TrackQuestionTarget,
 } from '@/features/study';
 import { getAllQuestions, getAllTrackParams, getTrackBySlug } from '@/lib/content';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildTrackMetadata } from '@/lib/seo';
 import { TrackCategoryGridClient } from './TrackCategoryGridClient';
 import { TrackContinueCtaClient } from './TrackContinueCtaClient';
@@ -48,8 +48,8 @@ export default async function TrackPage({ params }: TrackPageProps) {
   if (!track) notFound();
 
   const dict = getDictionary(locale);
-  const trackTitle = (locale === 'ar' && track.config.title.ar) || track.config.title.en;
-  const trackDesc = (locale === 'ar' && track.config.description.ar) || track.config.description.en;
+  const trackTitle = pickLocalized(track.config.title, locale);
+  const trackDesc = pickLocalized(track.config.description, locale);
   const TrackIcon = TRACK_ICONS[track.config.slug as keyof typeof TRACK_ICONS] ?? Layout;
   const trackQuestions = getAllQuestions().filter((q) => q.track === track.config.slug);
   const trackQuestionIds = trackQuestions.map((q) => q.id);
@@ -78,7 +78,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
 
   const trackTargets: TrackQuestionTarget[] = [];
   const categoryItems: TrackCategoryCardItem[] = track.categories.map((cat, index) => {
-    const catTitle = (locale === 'ar' && cat.config.title.ar) || cat.config.title.en;
+    const catTitle = pickLocalized(cat.config.title, locale);
     const catQuestions = questionsByCategory.get(cat.config.slug) ?? [];
     const hasArPreview =
       locale === 'ar' && catQuestions.slice(0, 3).some((q) => q.arFrontmatter !== null);

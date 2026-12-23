@@ -5,7 +5,7 @@ import { SITE_CONFIG } from '@/config/site';
 import type { FlashcardItem } from '@/features/flashcards';
 import { Breadcrumbs } from '@/features/study';
 import { getAllQuestions, getTracksConfig } from '@/lib/content';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { FlashcardsStudioClient } from './FlashcardsStudioClient';
 
 export const dynamicParams = false;
@@ -60,9 +60,9 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
     return {
       id: q.id,
       track: q.track,
-      trackTitle: track ? (locale === 'ar' && track.title.ar) || track.title.en : q.track,
+      trackTitle: track ? pickLocalized(track.title, locale) : q.track,
       category: q.category,
-      categoryTitle: cat ? (locale === 'ar' && cat.title.ar) || cat.title.en : q.category,
+      categoryTitle: cat ? pickLocalized(cat.title, locale) : q.category,
       slug: q.slug,
       level: q.level,
       title: fm.title,

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { LOCALES } from '@/config/locales';
 import { Breadcrumbs, type SavedQuestionItem } from '@/features/study';
 import { getAllQuestions, getTracksConfig } from '@/lib/content';
-import { getDictionary, isLocale } from '@/lib/i18n';
+import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { SavedQuestionsClient } from './SavedQuestionsClient';
 
 export const dynamicParams = false;
@@ -43,7 +43,7 @@ export default async function SavedPage({ params }: SavedPageProps) {
     .sort((a, b) => a.order - b.order)
     .map((track) => ({
       slug: track.slug,
-      title: (locale === 'ar' && track.title.ar) || track.title.en,
+      title: pickLocalized(track.title, locale),
       href: `/${locale}/${track.slug}`,
     }));
 
@@ -56,9 +56,9 @@ export default async function SavedPage({ params }: SavedPageProps) {
     return {
       id: q.id,
       track: q.track,
-      trackTitle: track ? (locale === 'ar' && track.title.ar) || track.title.en : q.track,
+      trackTitle: track ? pickLocalized(track.title, locale) : q.track,
       category: q.category,
-      categoryTitle: cat ? (locale === 'ar' && cat.title.ar) || cat.title.en : q.category,
+      categoryTitle: cat ? pickLocalized(cat.title, locale) : q.category,
       slug: q.slug,
       level: q.level,
       title: fm.title,
