@@ -645,17 +645,21 @@ describe('component interactions and accessibility', () => {
     ];
     const levelLabels = { junior: 'Junior', mid: 'Mid', senior: 'Senior' };
 
+    const sidebarLabels = {
+      nav: 'In this category',
+      learned: 'Learned',
+      all: 'All',
+      allLevelsAria: 'All levels',
+      levels: levelLabels,
+    };
+
     const { container, unmount } = render(
       <CategorySidebarList
         items={sidebarItems}
         currentQuestionId="fe-js-event-loop"
         categoryTitle="JavaScript"
         categoryHref="/en/frontend/javascript"
-        navLabel="In this category"
-        learnedLabel="Learned"
-        allLabel="All"
-        allLevelsAriaLabel="All levels"
-        levelLabels={levelLabels}
+        labels={sidebarLabels}
         learned={{ 'fe-js-closure': true }}
       />,
     );
@@ -689,11 +693,7 @@ describe('component interactions and accessibility', () => {
         categoryHref="/en/frontend/javascript"
         triggerLabel="In this category"
         openAriaLabel="Browse category questions"
-        navLabel="In this category"
-        learnedLabel="Learned"
-        allLabel="All"
-        allLevelsAriaLabel="All levels"
-        levelLabels={levelLabels}
+        labels={sidebarLabels}
         learned={{ 'fe-js-closure': true }}
       />,
     );
@@ -926,6 +926,11 @@ describe('component interactions and accessibility', () => {
       },
     ];
 
+    const trackSidebarLabels = {
+      nav: 'Track topics',
+      completed: 'completed',
+    };
+
     const { container } = render(
       <div>
         <TrackTopicsSidebar
@@ -933,8 +938,7 @@ describe('component interactions and accessibility', () => {
           currentCategorySlug="http-api-design"
           trackTitle="Backend"
           trackHref="/en/backend"
-          navLabel="Track topics"
-          completedLabel="completed"
+          labels={trackSidebarLabels}
           learned={{ 'be-api-1': true, 'be-db-1': true }}
         />
         <MobileTrackTopicsDrawer
@@ -947,8 +951,7 @@ describe('component interactions and accessibility', () => {
           trackHref="/en/backend"
           triggerLabel="Track topics"
           openAriaLabel="Browse track topics"
-          navLabel="Track topics"
-          completedLabel="completed"
+          labels={trackSidebarLabels}
           learned={{ 'be-api-1': true, 'be-db-1': true }}
         />
       </div>,

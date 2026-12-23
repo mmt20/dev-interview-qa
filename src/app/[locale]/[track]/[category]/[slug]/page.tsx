@@ -13,6 +13,7 @@ import {
 import { getDictionary, isLocale, pickLocalized } from '@/lib/i18n';
 import { buildQuestionJsonLd, buildQuestionMetadata } from '@/lib/seo';
 import { buildQuestionMarkdownPath, getDisplayTags } from '@/lib/utils/helpers';
+import { buildCategorySidebarLabels } from '../../../_lib/label-builders';
 import { CategorySidebarClient } from './_components/CategorySidebarClient';
 import { QuestionArticleSections } from './_components/QuestionArticleSections';
 import { QuestionHeader } from './_components/QuestionHeader';
@@ -81,10 +82,7 @@ export default async function QuestionPage({ params }: QuestionPageProps) {
     categoryHref,
     sectionLabel: dict.study.categoryQuestions,
     openAriaLabel: dict.study.openCategoryQuestions,
-    learnedLabel: dict.progress.learned,
-    allLabel: dict.search.allTracks,
-    allLevelsAriaLabel: dict.filters.allLevels,
-    levelLabels: dict.levels,
+    labels: buildCategorySidebarLabels(dict),
   };
 
   const progressCardProps = {

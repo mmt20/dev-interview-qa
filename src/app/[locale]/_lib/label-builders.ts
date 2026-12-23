@@ -2,8 +2,10 @@ import type { FlashcardLabels } from '@/features/flashcards';
 import type { BackupModalLabels } from '@/features/progress';
 import type {
   CategoryQuestionListLabels,
+  CategorySidebarLabels,
   SavedQuestionsListLabels,
   TrackCategoryGridLabels,
+  TrackTopicsSidebarLabels,
 } from '@/features/study';
 import type { Dictionary } from '@/lib/i18n';
 
@@ -145,5 +147,22 @@ export function buildTrackCategoryGridLabels(dict: Dictionary): TrackCategoryGri
       mid: dict.tracks.levelMidShort,
       senior: dict.tracks.levelSeniorShort,
     },
+  };
+}
+
+export function buildCategorySidebarLabels(dict: Dictionary): CategorySidebarLabels {
+  return {
+    nav: dict.study.categoryQuestions,
+    learned: dict.progress.learned,
+    all: dict.search.allTracks,
+    allLevelsAria: dict.filters.allLevels,
+    levels: dict.levels,
+  };
+}
+
+export function buildTrackTopicsSidebarLabels(dict: Dictionary): TrackTopicsSidebarLabels {
+  return {
+    nav: dict.tracks.trackTopics,
+    completed: dict.progress.completed,
   };
 }

@@ -6,6 +6,7 @@ import {
   MobileTrackTopicsDrawer,
   TrackTopicsSidebar,
   type TrackTopicSidebarItem,
+  type TrackTopicsSidebarLabels,
 } from '@/features/study';
 
 interface TrackTopicsSidebarClientProps {
@@ -19,7 +20,7 @@ interface TrackTopicsSidebarClientProps {
   trackHref: string;
   sectionLabel: string;
   openAriaLabel: string;
-  completedLabel: string;
+  labels: TrackTopicsSidebarLabels;
 }
 
 export function TrackTopicsSidebarClient({
@@ -33,7 +34,7 @@ export function TrackTopicsSidebarClient({
   trackHref,
   sectionLabel,
   openAriaLabel,
-  completedLabel,
+  labels,
 }: TrackTopicsSidebarClientProps) {
   const { learned } = useProgress();
 
@@ -49,8 +50,7 @@ export function TrackTopicsSidebarClient({
         trackHref={trackHref}
         triggerLabel={sectionLabel}
         openAriaLabel={openAriaLabel}
-        navLabel={sectionLabel}
-        completedLabel={completedLabel}
+        labels={labels}
         learned={learned}
       />
     );
@@ -62,8 +62,7 @@ export function TrackTopicsSidebarClient({
       currentCategorySlug={currentCategorySlug}
       trackTitle={trackTitle}
       trackHref={trackHref}
-      navLabel={sectionLabel}
-      completedLabel={completedLabel}
+      labels={labels}
       learned={learned}
     />
   );

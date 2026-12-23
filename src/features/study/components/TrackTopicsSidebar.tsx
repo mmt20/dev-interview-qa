@@ -13,13 +13,17 @@ export interface TrackTopicSidebarItem {
   diagramCount: number;
 }
 
+export interface TrackTopicsSidebarLabels {
+  nav: string;
+  completed: string;
+}
+
 interface TrackTopicsSidebarProps {
   items: TrackTopicSidebarItem[];
   currentCategorySlug: string;
   trackTitle: string;
   trackHref: string;
-  navLabel: string;
-  completedLabel: string;
+  labels: TrackTopicsSidebarLabels;
   learned?: Record<string, boolean>;
   onNavigate?: () => void;
 }
@@ -31,8 +35,7 @@ export function TrackTopicsSidebar({
   currentCategorySlug,
   trackTitle,
   trackHref,
-  navLabel,
-  completedLabel,
+  labels,
   learned = EMPTY_LEARNED,
   onNavigate,
 }: TrackTopicsSidebarProps) {
@@ -60,7 +63,7 @@ export function TrackTopicsSidebar({
         </span>
       </div>
 
-      <nav aria-label={navLabel}>
+      <nav aria-label={labels.nav}>
         <ol className="space-y-0.5">
           {items.map((item) => {
             const isActive = item.slug === currentCategorySlug;
@@ -87,7 +90,7 @@ export function TrackTopicsSidebar({
                     {isComplete ? (
                       <>
                         <CheckCircle2 className="size-3.5 text-brand" aria-hidden="true" />
-                        <span className="sr-only"> ({completedLabel})</span>
+                        <span className="sr-only"> ({labels.completed})</span>
                       </>
                     ) : null}
                     <span dir="ltr" className="font-mono text-[0.65rem] text-muted-foreground">

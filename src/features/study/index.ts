@@ -10,7 +10,11 @@ export {
   type CategoryQuestionListLabels,
   type CategoryQuestionRow,
 } from './components/CategoryQuestionList';
-export { CategorySidebarList, type CategorySidebarItem } from './components/CategorySidebarList';
+export {
+  CategorySidebarList,
+  type CategorySidebarItem,
+  type CategorySidebarLabels,
+} from './components/CategorySidebarList';
 export { CodeBlock, type CodeBlockLabels } from './components/CodeBlock';
 export { EditOnGitHub } from './components/EditOnGitHub';
 export { FallbackBanner } from './components/FallbackBanner';
@@ -29,5 +33,9 @@ export { SeniorInsightBox } from './components/SeniorInsightBox';
 export { TableOfContents, type TocHeading } from './components/TableOfContents';
 export { TrackCategoryGrid, type TrackCategoryGridLabels } from './components/TrackCategoryGrid';
 export { TrackContinueCta, type TrackQuestionTarget } from './components/TrackContinueCta';
-export { TrackTopicsSidebar, type TrackTopicSidebarItem } from './components/TrackTopicsSidebar';
+export {
+  TrackTopicsSidebar,
+  type TrackTopicSidebarItem,
+  type TrackTopicsSidebarLabels,
+} from './components/TrackTopicsSidebar';
 export type { TrackCategoryCardItem } from './hooks/useCategoryFilter';

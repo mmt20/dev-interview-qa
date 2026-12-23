@@ -10,7 +10,10 @@ import {
 } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildCategoryMetadata } from '@/lib/seo';
-import { buildCategoryQuestionListLabels } from '../../_lib/label-builders';
+import {
+  buildCategoryQuestionListLabels,
+  buildTrackTopicsSidebarLabels,
+} from '../../_lib/label-builders';
 import { CategoryHeroSection } from './_components/CategoryHeroSection';
 import { CategoryQuestionListClient } from './_components/CategoryQuestionListClient';
 import { TrackTopicsSidebarClient } from './_components/TrackTopicsSidebarClient';
@@ -74,7 +77,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     trackHref,
     sectionLabel: dict.tracks.trackTopics,
     openAriaLabel: dict.tracks.openTrackTopics,
-    completedLabel: dict.progress.completed,
+    labels: buildTrackTopicsSidebarLabels(dict),
   };
 
   return (
