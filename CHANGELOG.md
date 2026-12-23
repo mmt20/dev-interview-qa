@@ -7,10 +7,13 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 and this file is generated and maintained automatically by [`git-cliff`](https://git-cliff.org/)
 during the release workflow.
 
-## [0.1.0] - 2026-12-22
+## [0.1.0] - 2026-12-23
 
 ### Features
 
+- **ui:** Add BrandMark SVG favicon and Apple touch icon
+- **home:** Upgrade Contribute section into Open-Source Hub and refine Hero copy
+- **scripts:** Implement external reference link checker with unit tests
 - **build:** Add changelog version fallback, Render build IDs, and clean CSS warning
 - **deploy:** Add Render Docker blueprint, dynamic port, and host URL fallbacks
 - **progress:** Add local-first bookmarks, v2 migration, and saved questions page
@@ -26,6 +29,8 @@ during the release workflow.
 
 ### Bug Fixes
 
+- **progress,seo:** Unify label builders and centralize flashcards/saved metadata
+- **study,flashcards:** Fix copy errors, retryable details, and search i18n
 - **config:** Lazy-load @next/bundle-analyzer only when ANALYZE=true
 - **i18n:** Polish Arabic RTL header, badges, snapshots, and font rendering
 - **ui:** Align Geist theme styling and resolve theme script hydration errors
@@ -37,6 +42,20 @@ during the release workflow.
 
 ### Refactoring
 
+- **study:** Share StudySidebarDrawer shell and group sidebar labels
+- **search,shared:** Split CommandPalette sections and extract SearchInput
+- **question:** Decompose QuestionPage into _components and _lib modules
+- **pages:** Standardize _components folders and extract hero/header sections
+- **home:** Split HomePage into colocated section components
+- **content,pages:** Extract page view-models, TrackIcon, and sidebar props
+- **flashcards,diagrams:** Extract FlipCardFooter, breakdown, and canvas helpers
+- **study:** Split list logic, share QuestionRowItem, and decompose QuestionPage
+- **lib:** Centralize localized text, tag, record, and markdown path helpers
 - **ui:** Use and enforce Tailwind v4 canonical CSS variable syntax
+
+### Documentation
+
+- **home,readme:** Refine Hero subtitle and README opening tagline
+- **readme:** Enhance README with badges, live demo, architecture tree, and contributor guide
 
 
