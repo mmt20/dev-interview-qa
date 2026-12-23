@@ -5,8 +5,9 @@ import { Breadcrumbs } from '@/features/study';
 import { buildQuestionCatalogData, getAllQuestions, getTracksConfig } from '@/lib/content';
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildFlashcardsMetadata } from '@/lib/seo';
+import { PageIntroHeader } from '../_components/PageIntroHeader';
 import { buildBackupModalLabels, buildFlashcardLabels } from '../_lib/label-builders';
-import { FlashcardsStudioClient } from './FlashcardsStudioClient';
+import { FlashcardsStudioClient } from './_components/FlashcardsStudioClient';
 
 export const dynamicParams = false;
 
@@ -42,18 +43,11 @@ export default async function FlashcardsPage({ params }: FlashcardsPageProps) {
         items={[{ label: dict.study.home, href: `/${locale}` }, { label: dict.flashcards.title }]}
       />
 
-      <header className="mb-6 space-y-2 border-b border-border pb-5">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
-          <span>
-            Leitner · {cards.length} {dict.tracks.questionsLabel}
-          </span>
-        </div>
-        <h1 className="text-3xl font-semibold tracking-tighter text-foreground sm:text-4xl">
-          {dict.flashcards.title}
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">{dict.flashcards.subtitle}</p>
-      </header>
+      <PageIntroHeader
+        eyebrow={`Leitner · ${cards.length} ${dict.tracks.questionsLabel}`}
+        title={dict.flashcards.title}
+        subtitle={dict.flashcards.subtitle}
+      />
 
       <FlashcardsStudioClient
         cards={cards}

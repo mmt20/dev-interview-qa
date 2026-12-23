@@ -1,10 +1,6 @@
-import { Layers } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { ProgressBar } from '@/features/progress';
 import { Breadcrumbs, CategoryPrevNextNav } from '@/features/study';
 import {
   buildCategoryPageData,
@@ -15,9 +11,9 @@ import {
 import { getDictionary, isLocale } from '@/lib/i18n';
 import { buildCategoryMetadata } from '@/lib/seo';
 import { buildCategoryQuestionListLabels } from '../../_lib/label-builders';
-import { CategoryContinueCtaClient } from './CategoryContinueCtaClient';
-import { CategoryQuestionListClient } from './CategoryQuestionListClient';
-import { TrackTopicsSidebarClient } from './TrackTopicsSidebarClient';
+import { CategoryHeroSection } from './_components/CategoryHeroSection';
+import { CategoryQuestionListClient } from './_components/CategoryQuestionListClient';
+import { TrackTopicsSidebarClient } from './_components/TrackTopicsSidebarClient';
 
 export const dynamicParams = false;
 
@@ -67,7 +63,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     trackSummary?.categories ?? [],
     locale,
   );
-  const levels = data.category.levels;
 
   const sidebarProps = {
     locale,
@@ -102,92 +97,34 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
           <TrackTopicsSidebarClient variant="mobile" {...sidebarProps} />
 
-          <section className="grid gap-6 border-b border-border pb-8 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-end">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.04em] text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
-                <span>{trackTitle}</span>
-                {totalCategories > 0 && catIndex > 0 ? (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span dir="ltr">
-                      {String(catIndex).padStart(2, '0')}/{String(totalCategories).padStart(2, '0')}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-
-              <h1 className="text-3xl leading-[1.08] font-semibold tracking-tighter text-foreground sm:text-4xl">
-                {catTitle}
-              </h1>
-
-              {questionIds.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <CategoryContinueCtaClient
-                    questions={questionTargets}
-                    startLabel={dict.hero.startStudying}
-                    continueLabel={dict.tracks.continueStudying}
-                    reviewLabel={dict.tracks.reviewCategory}
-                  />
-                  <Link
-                    href={`/${locale}/flashcards?track=${data.track.slug}&category=${data.category.config.slug}`}
-                    className={buttonVariants({ variant: 'outline', size: 'lg' })}
-                  >
-                    <Layers className="size-4" aria-hidden="true" />
-                    <span>{dict.tracks.practiceFlashcards}</span>
-                  </Link>
-                </div>
-              ) : null}
-            </div>
-
-            <Card className="gap-0 overflow-hidden p-0">
-              <dl className="grid grid-cols-3 gap-px border-b border-border bg-border font-mono">
-                <div className="bg-card px-4 py-3.5">
-                  <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                    {dict.tracks.statsQuestionsHeading}
-                  </dt>
-                  <dd className="mt-1 text-xl font-semibold text-foreground">
-                    {data.questions.length}
-                  </dd>
-                </div>
-                {diagramCount > 0 ? (
-                  <div className="bg-card px-4 py-3.5">
-                    <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                      {dict.tracks.statsDiagramsHeading}
-                    </dt>
-                    <dd className="mt-1 text-xl font-semibold text-brand">{diagramCount}</dd>
-                  </div>
-                ) : (
-                  <div className="bg-card px-4 py-3.5">
-                    <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                      {dict.tracks.estReadLabel}
-                    </dt>
-                    <dd className="mt-1 text-base font-semibold text-foreground sm:text-lg">
-                      ~{totalReadMinutes} {dict.tracks.minShort}
-                    </dd>
-                  </div>
-                )}
-                <div className="bg-card px-4 py-3.5">
-                  <dt className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
-                    {dict.tracks.statsLevelsHeading}
-                  </dt>
-                  <dd
-                    dir="ltr"
-                    title={`${dict.levels.junior}: ${levels.junior} · ${dict.levels.mid}: ${levels.mid} · ${dict.levels.senior}: ${levels.senior}`}
-                    className="mt-1 text-sm font-semibold text-foreground sm:text-base"
-                  >
-                    {levels.junior} · {levels.mid} · {levels.senior}
-                  </dd>
-                </div>
-              </dl>
-
-              {questionIds.length > 0 ? (
-                <div className="p-5">
-                  <ProgressBar questionIds={questionIds} completedLabel={dict.progress.completed} />
-                </div>
-              ) : null}
-            </Card>
-          </section>
+          <CategoryHeroSection
+            locale={locale}
+            trackSlug={data.track.slug}
+            trackTitle={trackTitle}
+            categorySlug={data.category.config.slug}
+            catTitle={catTitle}
+            catIndex={catIndex}
+            totalCategories={totalCategories}
+            questionCount={data.questions.length}
+            diagramCount={diagramCount}
+            totalReadMinutes={totalReadMinutes}
+            levels={data.category.levels}
+            questionIds={questionIds}
+            questionTargets={questionTargets}
+            labels={{
+              startStudying: dict.hero.startStudying,
+              continueStudying: dict.tracks.continueStudying,
+              reviewCategory: dict.tracks.reviewCategory,
+              practiceFlashcards: dict.tracks.practiceFlashcards,
+              statsQuestionsHeading: dict.tracks.statsQuestionsHeading,
+              statsDiagramsHeading: dict.tracks.statsDiagramsHeading,
+              estReadLabel: dict.tracks.estReadLabel,
+              minShort: dict.tracks.minShort,
+              statsLevelsHeading: dict.tracks.statsLevelsHeading,
+              completed: dict.progress.completed,
+              levels: dict.levels,
+            }}
+          />
         </div>
 
         {rows.length === 0 ? (
