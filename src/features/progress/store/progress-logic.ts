@@ -1,3 +1,4 @@
+import { isRecord } from '@/lib/utils/helpers';
 import {
   CURRENT_PROGRESS_SCHEMA_VERSION,
   type LeitnerBox,
@@ -16,10 +17,6 @@ export function createEmptySnapshot(): ProgressSnapshot {
 function clampBox(value: number | undefined): LeitnerBox {
   if (value === 1 || value === 2 || value === 3) return value;
   return LEITNER_MIN_BOX;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**

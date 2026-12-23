@@ -382,6 +382,96 @@ describe('component interactions and accessibility', () => {
     expect(results.violations).toHaveLength(0);
   });
 
+  it('announces copy failure in QuestionActionsMenu when markdown fetch fails', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, text: async () => '' });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <QuestionActionsMenu
+        title="Closure"
+        trackTitle="Frontend"
+        categoryTitle="JavaScript"
+        canonicalUrl="https://dev-interview-qa.example.com/en/frontend/javascript/closure"
+        markdownPath="/md/en/frontend/javascript/closure.md"
+        labels={{
+          copyMarkdown: 'Copy Markdown',
+          markdownCopied: 'Markdown copied',
+          markdownFailed: 'Copy failed',
+          moreActions: 'More question actions',
+          viewMarkdown: 'View as Markdown',
+          openInChatGpt: 'Open in ChatGPT',
+          openInClaude: 'Open in Claude',
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /copy markdown/i }));
+    await vi.waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
+    });
+
+    fetchMock.mockRejectedValueOnce(new Error('network down'));
+    fireEvent.click(screen.getByRole('button', { name: /copy markdown/i }));
+    await vi.waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
+    });
+
+    vi.unstubAllGlobals();
+  });
+
+  it('retries failed flashcard detailed answer fetches instead of caching errors', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, text: async () => '' })
+      .mockResolvedValueOnce({
+        ok: true,
+        text: async () => '# Event Loop\n\n## Details\n\nRecovered explanation.\n',
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <FlashcardDeck
+        cards={[
+          {
+            id: 'fe-js-event-loop-retry',
+            track: 'frontend',
+            trackTitle: 'Frontend',
+            category: 'javascript',
+            categoryTitle: 'JavaScript',
+            slug: 'event-loop-retry-test',
+            level: 'senior',
+            title: 'Event Loop',
+            summary: 'Coordinates microtasks and macrotasks.',
+            contentLocale: 'en',
+            contentDir: 'ltr',
+            hasArabicTranslation: true,
+          },
+        ]}
+        locale="en"
+        labels={{
+          ...FLASHCARD_LABELS,
+          detailsError: 'Could not load details.',
+          retryDetails: 'Retry',
+        }}
+        learned={{}}
+        leitnerBoxes={{}}
+        onRateCard={vi.fn()}
+      />,
+    );
+
+    fireEvent.keyDown(window, { key: ' ' });
+    await vi.waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('Could not load details.');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    await vi.waitFor(() => {
+      expect(screen.getByText('Recovered explanation.')).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
   it('renders CodeBlock with sibling live region, copies text, never disables button, and passes axe', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -462,22 +552,25 @@ describe('component interactions and accessibility', () => {
           },
         ]}
         locale="en"
-        allLevelsLabel="All levels"
-        unlearnedOnlyLabel="Unlearned only"
-        savedOnlyLabel="Saved only"
-        saveActionLabel="Save for review"
-        unsaveActionLabel="Remove from saved"
-        learnedBadgeLabel="Learned"
-        showingLabel="Showing"
-        searchPlaceholder="Filter questions in this category..."
-        searchAriaLabel="Filter questions in this category"
-        emptyFilteredLabel="No questions match the current filters."
-        resetFiltersLabel="Reset filters"
-        markLearnedActionLabel="Mark as learned"
-        unmarkLearnedActionLabel="Mark as unlearned"
-        levelLabels={{ junior: 'Junior', mid: 'Mid', senior: 'Senior' }}
-        diagramBadge="Diagram"
-        untranslatedBadge="EN"
+        labels={{
+          allLevels: 'All levels',
+          unlearnedOnly: 'Unlearned only',
+          savedOnly: 'Saved only',
+          saveAction: 'Save for review',
+          unsaveAction: 'Remove from saved',
+          learnedBadge: 'Learned',
+          showing: 'Showing',
+          searchPlaceholder: 'Filter questions in this category...',
+          searchAriaLabel: 'Filter questions in this category',
+          emptyFiltered: 'No questions match the current filters.',
+          resetFilters: 'Reset filters',
+          markLearnedAction: 'Mark as learned',
+          unmarkLearnedAction: 'Mark as unlearned',
+          levels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+          diagramBadge: 'Diagram',
+          untranslatedBadge: 'EN',
+          minRead: 'min read',
+        }}
         learned={{ 'fe-js-closure': true }}
         bookmarks={{ 'fe-js-hoisting': true }}
         onToggleLearned={onToggleLearned}
@@ -552,17 +645,21 @@ describe('component interactions and accessibility', () => {
     ];
     const levelLabels = { junior: 'Junior', mid: 'Mid', senior: 'Senior' };
 
+    const sidebarLabels = {
+      nav: 'In this category',
+      learned: 'Learned',
+      all: 'All',
+      allLevelsAria: 'All levels',
+      levels: levelLabels,
+    };
+
     const { container, unmount } = render(
       <CategorySidebarList
         items={sidebarItems}
         currentQuestionId="fe-js-event-loop"
         categoryTitle="JavaScript"
         categoryHref="/en/frontend/javascript"
-        navLabel="In this category"
-        learnedLabel="Learned"
-        allLabel="All"
-        allLevelsAriaLabel="All levels"
-        levelLabels={levelLabels}
+        labels={sidebarLabels}
         learned={{ 'fe-js-closure': true }}
       />,
     );
@@ -596,11 +693,7 @@ describe('component interactions and accessibility', () => {
         categoryHref="/en/frontend/javascript"
         triggerLabel="In this category"
         openAriaLabel="Browse category questions"
-        navLabel="In this category"
-        learnedLabel="Learned"
-        allLabel="All"
-        allLevelsAriaLabel="All levels"
-        levelLabels={levelLabels}
+        labels={sidebarLabels}
         learned={{ 'fe-js-closure': true }}
       />,
     );
@@ -719,19 +812,21 @@ describe('component interactions and accessibility', () => {
           },
         ]}
         learned={{ 'fe-css-grid': true }}
-        searchPlaceholder="Filter categories or topics..."
-        searchAriaLabel="Filter categories in this track"
-        allLabel="All"
-        withDiagramsLabel="With diagrams"
-        incompleteLabel="Incomplete"
-        showingLabel="Showing"
-        emptyLabel="No categories match the current filters."
-        resetLabel="Reset filters"
-        completedLabel="completed"
-        questionsLabel="questions"
-        comingSoonLabel="Coming soon"
-        diagramsLabel="diagrams"
-        diagramSingularLabel="diagram"
+        labels={{
+          searchPlaceholder: 'Filter categories or topics...',
+          searchAriaLabel: 'Filter categories in this track',
+          all: 'All',
+          withDiagrams: 'With diagrams',
+          incomplete: 'Incomplete',
+          showing: 'Showing',
+          empty: 'No categories match the current filters.',
+          reset: 'Reset filters',
+          completed: 'completed',
+          questions: 'questions',
+          comingSoon: 'Coming soon',
+          diagrams: 'diagrams',
+          diagramSingular: 'diagram',
+        }}
       />,
     );
 
@@ -831,6 +926,11 @@ describe('component interactions and accessibility', () => {
       },
     ];
 
+    const trackSidebarLabels = {
+      nav: 'Track topics',
+      completed: 'completed',
+    };
+
     const { container } = render(
       <div>
         <TrackTopicsSidebar
@@ -838,8 +938,7 @@ describe('component interactions and accessibility', () => {
           currentCategorySlug="http-api-design"
           trackTitle="Backend"
           trackHref="/en/backend"
-          navLabel="Track topics"
-          completedLabel="completed"
+          labels={trackSidebarLabels}
           learned={{ 'be-api-1': true, 'be-db-1': true }}
         />
         <MobileTrackTopicsDrawer
@@ -852,8 +951,7 @@ describe('component interactions and accessibility', () => {
           trackHref="/en/backend"
           triggerLabel="Track topics"
           openAriaLabel="Browse track topics"
-          navLabel="Track topics"
-          completedLabel="completed"
+          labels={trackSidebarLabels}
           learned={{ 'be-api-1': true, 'be-db-1': true }}
         />
       </div>,
@@ -922,25 +1020,26 @@ describe('component interactions and accessibility', () => {
       items,
       tracks,
       locale: 'en' as const,
-      allTracksLabel: 'All tracks',
-      allLevelsLabel: 'All levels',
-      showingLabel: 'Showing',
-      searchPlaceholder: 'Filter saved questions...',
-      searchAriaLabel: 'Filter saved questions',
-      emptyTitle: 'No saved questions yet',
-      emptyBody: 'Bookmark any question while studying.',
-      emptyFilteredLabel: 'No saved questions match.',
-      resetFiltersLabel: 'Reset filters',
-      practiceSavedLabel: 'Practice saved in Flashcards',
-      markLearnedActionLabel: 'Mark as learned',
-      unmarkLearnedActionLabel: 'Mark as unlearned',
-      learnedBadgeLabel: 'Learned',
-      saveActionLabel: 'Save for review',
-      unsaveActionLabel: 'Remove from saved',
-      diagramBadge: 'Diagram',
-      untranslatedBadge: 'EN',
-      minReadLabel: 'min read',
-      levelLabels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+      labels: {
+        allTracks: 'All tracks',
+        allLevels: 'All levels',
+        showing: 'Showing',
+        searchPlaceholder: 'Filter saved questions...',
+        searchAriaLabel: 'Filter saved questions',
+        emptyTitle: 'No saved questions yet',
+        emptyBody: 'Bookmark any question while studying.',
+        emptyFiltered: 'No saved questions match.',
+        resetFilters: 'Reset filters',
+        practiceSaved: 'Practice saved in Flashcards',
+        markLearnedAction: 'Mark as learned',
+        unmarkLearnedAction: 'Mark as unlearned',
+        learnedBadge: 'Learned',
+        unsaveAction: 'Remove from saved',
+        diagramBadge: 'Diagram',
+        untranslatedBadge: 'EN',
+        minRead: 'min read',
+        levels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+      },
     };
 
     const { container, rerender } = render(
@@ -970,6 +1069,9 @@ describe('component interactions and accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /backend/i }));
     expect(screen.queryByRole('link', { name: /closure/i })).toBeNull();
     expect(screen.getByRole('link', { name: /api rate limiting/i })).toBeInTheDocument();
+    // Track-scoped level counts: Backend only has Senior saved, so Mid is disabled.
+    expect(screen.getByRole('button', { name: /^mid\s*0$/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^senior\s*1$/i })).not.toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: /remove from saved: api rate limiting/i }));
     expect(onToggleBookmark).toHaveBeenCalledWith('be-api-rate-limit');

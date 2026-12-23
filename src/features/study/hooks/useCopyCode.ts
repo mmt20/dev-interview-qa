@@ -24,21 +24,10 @@ export function useCopyCode({ copiedText, failedText }: UseCopyCodeOptions) {
     };
   }, []);
 
-  const copyText = useCallback(
-    async (text: string) => {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-
+  const reportResult = useCallback(
+    (ok: boolean) => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
-      }
-
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(trimmed);
-        ok = true;
-      } catch {
-        ok = false;
       }
 
       setStatus(ok ? 'copied' : 'failed');
@@ -59,5 +48,27 @@ export function useCopyCode({ copiedText, failedText }: UseCopyCodeOptions) {
     [copiedText, failedText],
   );
 
-  return { status, liveMessage, copyText };
+  const markFailed = useCallback(() => {
+    reportResult(false);
+  }, [reportResult]);
+
+  const copyText = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(trimmed);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+
+      reportResult(ok);
+    },
+    [reportResult],
+  );
+
+  return { status, liveMessage, copyText, markFailed };
 }

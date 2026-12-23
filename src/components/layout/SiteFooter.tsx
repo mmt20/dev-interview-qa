@@ -31,7 +31,10 @@ export function SiteFooter({ locale }: SiteFooterProps) {
           </p>
           <p className="inline-flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
             <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
-            <span>{dict.contribute.eyebrow} · MIT / CC BY 4.0</span>
+            <span>
+              {dict.contribute.eyebrow} · {SITE_CONFIG.licenses.code.name} /{' '}
+              {SITE_CONFIG.licenses.content.name}
+            </span>
           </p>
         </div>
 

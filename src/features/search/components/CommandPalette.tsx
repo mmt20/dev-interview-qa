@@ -1,16 +1,14 @@
 'use client';
 
-import { ArrowRight, Bookmark, Clock, Search, Trash2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Kbd } from '@/components/ui/kbd';
 import type { Locale } from '@/config/locales';
-import {
-  useCommandPalette,
-  type SearchLevelFilter,
-  type SearchTrackFilter,
-} from '../hooks/useCommandPalette';
+import { useCommandPalette, type SearchTrackFilter } from '../hooks/useCommandPalette';
+import { CommandPaletteDiscovery } from './CommandPaletteDiscovery';
+import { CommandPaletteFilters } from './CommandPaletteFilters';
 import { ResultRow } from './ResultRow';
 
 export interface CommandPaletteLabels {
@@ -35,6 +33,12 @@ export interface CommandPaletteLabels {
     mid: string;
     senior: string;
   };
+  trackNames?: {
+    frontend: string;
+    backend: string;
+    devops: string;
+  };
+  flashcardsLabel?: string;
 }
 
 interface CommandPaletteProps {
@@ -42,15 +46,6 @@ interface CommandPaletteProps {
   labels: CommandPaletteLabels;
   onClose: () => void;
 }
-
-const TRACK_OPTIONS: Array<{ value: SearchTrackFilter; label?: string }> = [
-  { value: 'all' },
-  { value: 'frontend', label: 'Frontend' },
-  { value: 'backend', label: 'Backend' },
-  { value: 'devops', label: 'DevOps' },
-];
-
-const LEVEL_OPTIONS: SearchLevelFilter[] = ['all', 'junior', 'mid', 'senior'];
 
 export default function CommandPalette({ locale, labels, onClose }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -74,6 +69,12 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
     navigateToPath,
   } = useCommandPalette({ locale, inputRef, onClose });
 
+  const trackLabels: Record<Exclude<SearchTrackFilter, 'all'>, string> = {
+    frontend: labels.trackNames?.frontend ?? 'Frontend',
+    backend: labels.trackNames?.backend ?? 'Backend',
+    devops: labels.trackNames?.devops ?? 'DevOps',
+  };
+  const flashcardsText = labels.flashcardsLabel ?? 'Flashcards';
   const showDiscovery = query.trim().length === 0 && !hasActiveFilters;
 
   return (
@@ -100,138 +101,36 @@ export default function CommandPalette({ locale, labels, onClose }: CommandPalet
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/60 px-3 py-2">
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Track filter">
-            {TRACK_OPTIONS.map((opt) => {
-              const active = trackFilter === opt.value;
-              return (
-                <Button
-                  key={opt.value}
-                  variant={active ? 'default' : 'ghost'}
-                  size="xs"
-                  aria-pressed={active}
-                  onClick={() => handleTrackChange(opt.value)}
-                  className="rounded-full"
-                >
-                  {opt.label ?? labels.allTracks}
-                </Button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1">
-            {LEVEL_OPTIONS.map((lvl) => {
-              const active = levelFilter === lvl;
-              const text = lvl === 'all' ? labels.allLevels : labels.levelNames[lvl];
-              return (
-                <Button
-                  key={lvl}
-                  variant={active ? 'secondary' : 'ghost'}
-                  size="xs"
-                  aria-pressed={active}
-                  onClick={() => handleLevelChange(lvl)}
-                >
-                  {text}
-                </Button>
-              );
-            })}
-            <Button
-              variant={diagramsOnly ? 'secondary' : 'outline'}
-              size="xs"
-              aria-pressed={diagramsOnly}
-              onClick={toggleDiagramsOnly}
-              className={diagramsOnly ? 'border-(--brand)/40 bg-(--brand-soft) text-brand' : ''}
-            >
-              {labels.diagramsOnly}
-            </Button>
-          </div>
-        </div>
+        <CommandPaletteFilters
+          trackFilter={trackFilter}
+          levelFilter={levelFilter}
+          diagramsOnly={diagramsOnly}
+          allTracksLabel={labels.allTracks}
+          allLevelsLabel={labels.allLevels}
+          diagramsOnlyLabel={labels.diagramsOnly}
+          trackLabels={trackLabels}
+          levelNames={labels.levelNames}
+          onTrackChange={handleTrackChange}
+          onLevelChange={handleLevelChange}
+          onToggleDiagramsOnly={toggleDiagramsOnly}
+        />
 
         <div className="max-h-[52vh] overflow-y-auto p-2">
-          {showDiscovery && recentSearches.length > 0 ? (
-            <div className="mb-3 space-y-1.5 border-b border-border px-1 pb-3">
-              <div className="flex items-center justify-between px-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[0.66rem] uppercase tracking-[0.04em] text-muted-foreground">
-                  <Clock className="size-3" aria-hidden="true" />
-                  <span>{labels.recentSearches}</span>
-                </span>
-                <Button variant="ghost" size="xs" onClick={clearRecents}>
-                  <Trash2 className="size-3" aria-hidden="true" />
-                  <span>{labels.clearRecent}</span>
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-1.5 px-2">
-                {recentSearches.map((item) => (
-                  <Button key={item} variant="outline" size="xs" onClick={() => selectRecent(item)}>
-                    {item}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
           {showDiscovery ? (
-            <div className="mb-2 space-y-1.5 border-b border-border px-1 pb-2.5">
-              <p className="px-2 font-mono text-[0.66rem] uppercase tracking-[0.04em] text-muted-foreground">
-                {labels.quickJumps}
-              </p>
-              <div className="flex flex-wrap gap-1.5 px-2">
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => navigateToPath(`/${locale}/frontend`)}
-                >
-                  <span>Frontend</span>
-                  <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => navigateToPath(`/${locale}/backend`)}
-                >
-                  <span>Backend</span>
-                  <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => navigateToPath(`/${locale}/devops`)}
-                >
-                  <span>DevOps</span>
-                  <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => navigateToPath(`/${locale}/flashcards`)}
-                >
-                  <span>Flashcards</span>
-                  <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
-                </Button>
-                {labels.savedQuestions ? (
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => navigateToPath(`/${locale}/saved`)}
-                  >
-                    <Bookmark className="size-3 text-brand" aria-hidden="true" />
-                    <span>{labels.savedQuestions}</span>
-                    <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
-                  </Button>
-                ) : null}
-                {labels.savedFlashcards ? (
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => navigateToPath(`/${locale}/flashcards?saved=1`)}
-                  >
-                    <Bookmark className="size-3 text-brand" aria-hidden="true" />
-                    <span>{labels.savedFlashcards}</span>
-                    <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+            <CommandPaletteDiscovery
+              locale={locale}
+              recentSearches={recentSearches}
+              recentSearchesLabel={labels.recentSearches}
+              clearRecentLabel={labels.clearRecent}
+              quickJumpsLabel={labels.quickJumps}
+              trackLabels={trackLabels}
+              flashcardsLabel={flashcardsText}
+              savedQuestionsLabel={labels.savedQuestions}
+              savedFlashcardsLabel={labels.savedFlashcards}
+              onSelectRecent={selectRecent}
+              onClearRecents={clearRecents}
+              onNavigateToPath={navigateToPath}
+            />
           ) : null}
 
           {results.length === 0 ? (

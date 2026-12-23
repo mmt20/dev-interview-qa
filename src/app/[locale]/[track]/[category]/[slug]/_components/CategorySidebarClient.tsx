@@ -6,8 +6,8 @@ import {
   CategorySidebarList,
   MobileCategoryDrawer,
   type CategorySidebarItem,
+  type CategorySidebarLabels,
 } from '@/features/study';
-import type { DifficultyLevel } from '@/types/content';
 
 interface CategorySidebarClientProps {
   variant: 'desktop' | 'mobile';
@@ -19,10 +19,7 @@ interface CategorySidebarClientProps {
   categoryHref: string;
   sectionLabel: string;
   openAriaLabel: string;
-  learnedLabel: string;
-  allLabel: string;
-  allLevelsAriaLabel: string;
-  levelLabels: Record<DifficultyLevel, string>;
+  labels: CategorySidebarLabels;
 }
 
 export function CategorySidebarClient({
@@ -35,10 +32,7 @@ export function CategorySidebarClient({
   categoryHref,
   sectionLabel,
   openAriaLabel,
-  learnedLabel,
-  allLabel,
-  allLevelsAriaLabel,
-  levelLabels,
+  labels,
 }: CategorySidebarClientProps) {
   const { learned } = useProgress();
 
@@ -53,11 +47,7 @@ export function CategorySidebarClient({
         categoryHref={categoryHref}
         triggerLabel={sectionLabel}
         openAriaLabel={openAriaLabel}
-        navLabel={sectionLabel}
-        learnedLabel={learnedLabel}
-        allLabel={allLabel}
-        allLevelsAriaLabel={allLevelsAriaLabel}
-        levelLabels={levelLabels}
+        labels={labels}
         learned={learned}
       />
     );
@@ -69,11 +59,7 @@ export function CategorySidebarClient({
       currentQuestionId={currentQuestionId}
       categoryTitle={categoryTitle}
       categoryHref={categoryHref}
-      navLabel={sectionLabel}
-      learnedLabel={learnedLabel}
-      allLabel={allLabel}
-      allLevelsAriaLabel={allLevelsAriaLabel}
-      levelLabels={levelLabels}
+      labels={labels}
       learned={learned}
     />
   );

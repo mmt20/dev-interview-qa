@@ -70,6 +70,8 @@ export interface FlashcardLabels {
   hideAnswer: string;
   detailedAnswer: string;
   loadingDetails: string;
+  detailsError?: string;
+  retryDetails?: string;
   followUps: string;
   levelNames: Record<DifficultyLevel, string>;
 }

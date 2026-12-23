@@ -7,14 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Kbd } from '@/components/ui/kbd';
 import type { Locale } from '@/config/locales';
-import type { LeitnerBox } from '@/types/progress';
-import { LEITNER_MASTERED_BOX, LEITNER_MIN_BOX } from '../engine/leitner';
-import type { FlashcardItem, FlashcardLabels } from '../types/flashcards';
+import type { DeckBreakdown } from '../engine/leitner';
+import type { FlashcardLabels } from '../types/flashcards';
 
 interface FlashcardStatsSidebarProps {
   locale: Locale;
-  activeDeckCards: FlashcardItem[];
-  leitnerBoxes: Record<string, LeitnerBox>;
+  deckBreakdown: DeckBreakdown;
   knownCount: number;
   learningCount: number;
   pointer: number;
@@ -28,8 +26,7 @@ interface FlashcardStatsSidebarProps {
 
 export function FlashcardStatsSidebar({
   locale,
-  activeDeckCards,
-  leitnerBoxes,
+  deckBreakdown,
   knownCount,
   learningCount,
   pointer,
@@ -40,24 +37,8 @@ export function FlashcardStatsSidebar({
   onRestart,
   topSlot,
 }: FlashcardStatsSidebarProps) {
-  let newCount = 0;
-  let reviewingCount = 0;
-  let masteredCount = 0;
-
-  for (const card of activeDeckCards) {
-    const box = leitnerBoxes[card.id] ?? LEITNER_MIN_BOX;
-    if (box >= LEITNER_MASTERED_BOX) {
-      masteredCount += 1;
-    } else if (box > LEITNER_MIN_BOX) {
-      reviewingCount += 1;
-    } else {
-      newCount += 1;
-    }
-  }
-
-  const total = activeDeckCards.length;
-  const masteredPct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
-  const reviewingPct = total > 0 ? Math.round((reviewingCount / total) * 100) : 0;
+  const { total, newCount, reviewingCount, masteredCount, masteredPct, reviewingPct } =
+    deckBreakdown;
   const hasSessionActivity = knownCount + learningCount > 0 || pointer > 0;
 
   return (

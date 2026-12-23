@@ -7,6 +7,7 @@ import type {
   ResolvedQuestion,
   TrackSummary,
 } from '@/lib/content/registry.core';
+import { pickLocalized } from '@/lib/i18n';
 import type { CategoryConfig, TrackConfig } from '@/schemas/track.schema';
 
 function absoluteUrl(pathname: string): string {
@@ -43,9 +44,8 @@ export function buildHomeMetadata(locale: Locale): Metadata {
 }
 
 export function buildTrackMetadata(track: TrackSummary, locale: Locale): Metadata {
-  const title = (locale === 'ar' && track.config.title.ar) || track.config.title.en;
-  const description =
-    (locale === 'ar' && track.config.description.ar) || track.config.description.en;
+  const title = pickLocalized(track.config.title, locale);
+  const description = pickLocalized(track.config.description, locale);
   const path = `/${locale}/${track.config.slug}`;
 
   return {
@@ -74,8 +74,8 @@ export function buildCategoryMetadata(
   category: CategorySummary,
   locale: Locale,
 ): Metadata {
-  const catTitle = (locale === 'ar' && category.config.title.ar) || category.config.title.en;
-  const trackTitle = (locale === 'ar' && track.title.ar) || track.title.en;
+  const catTitle = pickLocalized(category.config.title, locale);
+  const trackTitle = pickLocalized(track.title, locale);
   const path = `/${locale}/${track.slug}/${category.config.slug}`;
   const description =
     locale === 'ar'
@@ -99,6 +99,44 @@ export function buildCategoryMetadata(
       url: absoluteUrl(path),
       locale: locale === 'ar' ? 'ar_EG' : 'en_US',
       type: 'website',
+    },
+  };
+}
+
+export function buildFlashcardsMetadata(
+  locale: Locale,
+  title: string,
+  description: string,
+): Metadata {
+  const path = `/${locale}/flashcards`;
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+      languages: {
+        en: '/en/flashcards',
+        ar: '/ar/flashcards',
+        'x-default': '/en/flashcards',
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url: absoluteUrl(path),
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      type: 'website',
+    },
+  };
+}
+
+export function buildSavedMetadata(title: string, description: string): Metadata {
+  return {
+    title,
+    description,
+    robots: {
+      index: false,
+      follow: true,
     },
   };
 }

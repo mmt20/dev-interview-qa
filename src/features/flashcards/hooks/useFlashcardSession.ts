@@ -5,6 +5,7 @@ import type { LeitnerBox } from '@/types/progress';
 import {
   applyFlashcardRating,
   buildWeightedDeck,
+  computeDeckBreakdown,
   filterFlashcards,
   LEITNER_MIN_BOX,
 } from '../engine/leitner';
@@ -24,7 +25,13 @@ const DEFAULT_FILTERS: FlashcardFilterState = {
   savedOnly: false,
 };
 
-const EMPTY_SUBSCRIBE = () => () => {};
+function subscribeToLocationSearch(callback: () => void): () => void {
+  if (typeof window === 'undefined') {
+    return () => {};
+  }
+  window.addEventListener('popstate', callback);
+  return () => window.removeEventListener('popstate', callback);
+}
 
 function getClientSearch(): string {
   return typeof window === 'undefined' ? '' : window.location.search;
@@ -92,7 +99,11 @@ export function useFlashcardSession({
   bookmarks = EMPTY_BOOKMARKS,
   onRateCard,
 }: UseFlashcardSessionOptions) {
-  const urlSearch = useSyncExternalStore(EMPTY_SUBSCRIBE, getClientSearch, getServerSearch);
+  const urlSearch = useSyncExternalStore(
+    subscribeToLocationSearch,
+    getClientSearch,
+    getServerSearch,
+  );
   const urlInitialFilters = useMemo(
     () => parseInitialFilters(urlSearch, cards),
     [cards, urlSearch],
@@ -241,12 +252,11 @@ export function useFlashcardSession({
     onRate: handleRate,
   });
 
+  const cardsById = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards]);
+
   const missedCards = useMemo(
-    () =>
-      missedIds
-        .map((id) => cards.find((c) => c.id === id))
-        .filter((c): c is FlashcardItem => Boolean(c)),
-    [cards, missedIds],
+    () => missedIds.map((id) => cardsById.get(id)).filter((c): c is FlashcardItem => Boolean(c)),
+    [cardsById, missedIds],
   );
 
   const hasActiveFilters =
@@ -273,7 +283,22 @@ export function useFlashcardSession({
     return unique;
   }, [queue]);
 
+  const deckBreakdown = useMemo(
+    () => computeDeckBreakdown(activeDeckCards, leitnerBoxes),
+    [activeDeckCards, leitnerBoxes],
+  );
+
   const pct = queue.length > 0 ? Math.min(100, Math.round((pointer / queue.length) * 100)) : 0;
+
+  const resetFilters = useCallback(() => handleFilterChange(DEFAULT_FILTERS), [handleFilterChange]);
+  const reviewMissed = useCallback(
+    () => resetDeck(missedCards, filterKey),
+    [filterKey, missedCards, resetDeck],
+  );
+  const restart = useCallback(
+    () => resetDeck(filterFlashcards(cards, filters, learned, bookmarks), filterKey),
+    [bookmarks, cards, filterKey, filters, learned, resetDeck],
+  );
 
   return {
     filters,
@@ -281,6 +306,7 @@ export function useFlashcardSession({
     totalSavedCount,
     queue,
     activeDeckCards,
+    deckBreakdown,
     pointer,
     isFlipped,
     navDirection,
@@ -298,9 +324,9 @@ export function useFlashcardSession({
     goPrev,
     goNext,
     handleFilterChange,
-    resetFilters: () => handleFilterChange(DEFAULT_FILTERS),
+    resetFilters,
     handleRate,
-    reviewMissed: () => resetDeck(missedCards, filterKey),
-    restart: () => resetDeck(filterFlashcards(cards, filters, learned, bookmarks), filterKey),
+    reviewMissed,
+    restart,
   };
 }

@@ -193,6 +193,8 @@
     "hideAnswer": "Show question",
     "detailedAnswer": "Detailed explanation",
     "loadingDetails": "Loading detailed answer...",
+    "detailsError": "Could not load the detailed explanation.",
+    "retryDetails": "Retry",
     "followUps": "Follow-up questions"
   },
   "study": {

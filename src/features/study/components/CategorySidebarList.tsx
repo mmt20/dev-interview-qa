@@ -16,16 +16,20 @@ export interface CategorySidebarItem {
   contentDir: 'ltr' | 'rtl';
 }
 
+export interface CategorySidebarLabels {
+  nav: string;
+  learned: string;
+  all: string;
+  allLevelsAria: string;
+  levels: Record<DifficultyLevel, string>;
+}
+
 interface CategorySidebarListProps {
   items: CategorySidebarItem[];
   currentQuestionId: string;
   categoryTitle: string;
   categoryHref: string;
-  navLabel: string;
-  learnedLabel: string;
-  allLabel: string;
-  allLevelsAriaLabel: string;
-  levelLabels: Record<DifficultyLevel, string>;
+  labels: CategorySidebarLabels;
   learned?: Record<string, boolean>;
   onNavigate?: () => void;
 }
@@ -37,11 +41,7 @@ export function CategorySidebarList({
   currentQuestionId,
   categoryTitle,
   categoryHref,
-  navLabel,
-  learnedLabel,
-  allLabel,
-  allLevelsAriaLabel,
-  levelLabels,
+  labels,
   learned = EMPTY_LEARNED,
   onNavigate,
 }: CategorySidebarListProps) {
@@ -65,13 +65,13 @@ export function CategorySidebarList({
 
       <div
         role="group"
-        aria-label={allLevelsAriaLabel}
+        aria-label={labels.allLevelsAria}
         className="mb-3 grid grid-cols-4 gap-0.5 rounded-lg border border-border bg-card p-0.5"
       >
         {LEVEL_FILTER_OPTIONS.map((lvl) => {
           const isActive = selectedLevel === lvl;
           const count = counts[lvl];
-          const label = lvl === 'all' ? allLabel : levelLabels[lvl];
+          const label = lvl === 'all' ? labels.all : labels.levels[lvl];
           return (
             <Button
               key={lvl}
@@ -95,7 +95,7 @@ export function CategorySidebarList({
         })}
       </div>
 
-      <nav aria-label={navLabel}>
+      <nav aria-label={labels.nav}>
         <ol className="space-y-0.5">
           {filtered.map((item) => {
             const isActive = item.id === currentQuestionId;
@@ -128,7 +128,7 @@ export function CategorySidebarList({
                         className="mt-0.5 size-3.5 shrink-0 text-brand"
                         aria-hidden="true"
                       />
-                      <span className="sr-only"> ({learnedLabel})</span>
+                      <span className="sr-only"> ({labels.learned})</span>
                     </>
                   ) : null}
                 </Link>

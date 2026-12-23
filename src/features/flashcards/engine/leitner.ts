@@ -85,3 +85,42 @@ export function applyFlashcardRating(
     nextMissed,
   };
 }
+
+export interface DeckBreakdown {
+  total: number;
+  newCount: number;
+  reviewingCount: number;
+  masteredCount: number;
+  masteredPct: number;
+  reviewingPct: number;
+}
+
+export function computeDeckBreakdown(
+  cards: FlashcardItem[],
+  leitnerBoxes: Record<string, LeitnerBox>,
+): DeckBreakdown {
+  let newCount = 0;
+  let reviewingCount = 0;
+  let masteredCount = 0;
+
+  for (const card of cards) {
+    const box = leitnerBoxes[card.id] ?? LEITNER_MIN_BOX;
+    if (box >= LEITNER_MASTERED_BOX) {
+      masteredCount += 1;
+    } else if (box > LEITNER_MIN_BOX) {
+      reviewingCount += 1;
+    } else {
+      newCount += 1;
+    }
+  }
+
+  const total = cards.length;
+  return {
+    total,
+    newCount,
+    reviewingCount,
+    masteredCount,
+    masteredPct: total > 0 ? Math.round((masteredCount / total) * 100) : 0,
+    reviewingPct: total > 0 ? Math.round((reviewingCount / total) * 100) : 0,
+  };
+}

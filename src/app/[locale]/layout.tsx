@@ -137,6 +137,12 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 openHint: dict.search.openHint,
                 closeHint: dict.search.closeHint,
                 levelNames: dict.levels,
+                trackNames: {
+                  frontend: dict.nav.frontend,
+                  backend: dict.nav.backend,
+                  devops: dict.nav.devops,
+                },
+                flashcardsLabel: dict.nav.flashcards,
               }}
             />
           }

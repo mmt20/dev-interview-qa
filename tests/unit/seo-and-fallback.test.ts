@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { getAllQuestions, getTrackSummaries, resolveQuestion } from '@/lib/content/registry.core';
-import { buildQuestionMetadata, buildSitemapEntries } from '@/lib/seo/metadata.core';
+import {
+  buildFlashcardsMetadata,
+  buildQuestionMetadata,
+  buildSavedMetadata,
+  buildSitemapEntries,
+} from '@/lib/seo/metadata.core';
 
 describe('content resolver and SEO matrix', () => {
   it('resolves migrated closure question in both EN and AR with genuine translation', () => {
@@ -87,5 +92,19 @@ describe('content resolver and SEO matrix', () => {
 
     expect(urls.some((u) => u.endsWith('/en/frontend/javascript/untranslated-sample'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/ar/frontend/javascript/untranslated-sample'))).toBe(false);
+  });
+
+  it('builds flashcards and saved page metadata consistently', () => {
+    const flashcards = buildFlashcardsMetadata('ar', 'البطاقات', 'مراجعة متباعدة');
+    expect(flashcards.alternates?.canonical).toBe('/ar/flashcards');
+    expect(flashcards.alternates?.languages).toEqual({
+      en: '/en/flashcards',
+      ar: '/ar/flashcards',
+      'x-default': '/en/flashcards',
+    });
+    expect(flashcards.openGraph?.locale).toBe('ar_EG');
+
+    const saved = buildSavedMetadata('Saved Questions', 'Bookmarked questions.');
+    expect(saved.robots).toEqual({ index: false, follow: true });
   });
 });
