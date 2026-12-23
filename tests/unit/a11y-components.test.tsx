@@ -552,22 +552,25 @@ describe('component interactions and accessibility', () => {
           },
         ]}
         locale="en"
-        allLevelsLabel="All levels"
-        unlearnedOnlyLabel="Unlearned only"
-        savedOnlyLabel="Saved only"
-        saveActionLabel="Save for review"
-        unsaveActionLabel="Remove from saved"
-        learnedBadgeLabel="Learned"
-        showingLabel="Showing"
-        searchPlaceholder="Filter questions in this category..."
-        searchAriaLabel="Filter questions in this category"
-        emptyFilteredLabel="No questions match the current filters."
-        resetFiltersLabel="Reset filters"
-        markLearnedActionLabel="Mark as learned"
-        unmarkLearnedActionLabel="Mark as unlearned"
-        levelLabels={{ junior: 'Junior', mid: 'Mid', senior: 'Senior' }}
-        diagramBadge="Diagram"
-        untranslatedBadge="EN"
+        labels={{
+          allLevels: 'All levels',
+          unlearnedOnly: 'Unlearned only',
+          savedOnly: 'Saved only',
+          saveAction: 'Save for review',
+          unsaveAction: 'Remove from saved',
+          learnedBadge: 'Learned',
+          showing: 'Showing',
+          searchPlaceholder: 'Filter questions in this category...',
+          searchAriaLabel: 'Filter questions in this category',
+          emptyFiltered: 'No questions match the current filters.',
+          resetFilters: 'Reset filters',
+          markLearnedAction: 'Mark as learned',
+          unmarkLearnedAction: 'Mark as unlearned',
+          levels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+          diagramBadge: 'Diagram',
+          untranslatedBadge: 'EN',
+          minRead: 'min read',
+        }}
         learned={{ 'fe-js-closure': true }}
         bookmarks={{ 'fe-js-hoisting': true }}
         onToggleLearned={onToggleLearned}
@@ -809,19 +812,21 @@ describe('component interactions and accessibility', () => {
           },
         ]}
         learned={{ 'fe-css-grid': true }}
-        searchPlaceholder="Filter categories or topics..."
-        searchAriaLabel="Filter categories in this track"
-        allLabel="All"
-        withDiagramsLabel="With diagrams"
-        incompleteLabel="Incomplete"
-        showingLabel="Showing"
-        emptyLabel="No categories match the current filters."
-        resetLabel="Reset filters"
-        completedLabel="completed"
-        questionsLabel="questions"
-        comingSoonLabel="Coming soon"
-        diagramsLabel="diagrams"
-        diagramSingularLabel="diagram"
+        labels={{
+          searchPlaceholder: 'Filter categories or topics...',
+          searchAriaLabel: 'Filter categories in this track',
+          all: 'All',
+          withDiagrams: 'With diagrams',
+          incomplete: 'Incomplete',
+          showing: 'Showing',
+          empty: 'No categories match the current filters.',
+          reset: 'Reset filters',
+          completed: 'completed',
+          questions: 'questions',
+          comingSoon: 'Coming soon',
+          diagrams: 'diagrams',
+          diagramSingular: 'diagram',
+        }}
       />,
     );
 
@@ -1012,25 +1017,26 @@ describe('component interactions and accessibility', () => {
       items,
       tracks,
       locale: 'en' as const,
-      allTracksLabel: 'All tracks',
-      allLevelsLabel: 'All levels',
-      showingLabel: 'Showing',
-      searchPlaceholder: 'Filter saved questions...',
-      searchAriaLabel: 'Filter saved questions',
-      emptyTitle: 'No saved questions yet',
-      emptyBody: 'Bookmark any question while studying.',
-      emptyFilteredLabel: 'No saved questions match.',
-      resetFiltersLabel: 'Reset filters',
-      practiceSavedLabel: 'Practice saved in Flashcards',
-      markLearnedActionLabel: 'Mark as learned',
-      unmarkLearnedActionLabel: 'Mark as unlearned',
-      learnedBadgeLabel: 'Learned',
-      saveActionLabel: 'Save for review',
-      unsaveActionLabel: 'Remove from saved',
-      diagramBadge: 'Diagram',
-      untranslatedBadge: 'EN',
-      minReadLabel: 'min read',
-      levelLabels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+      labels: {
+        allTracks: 'All tracks',
+        allLevels: 'All levels',
+        showing: 'Showing',
+        searchPlaceholder: 'Filter saved questions...',
+        searchAriaLabel: 'Filter saved questions',
+        emptyTitle: 'No saved questions yet',
+        emptyBody: 'Bookmark any question while studying.',
+        emptyFiltered: 'No saved questions match.',
+        resetFilters: 'Reset filters',
+        practiceSaved: 'Practice saved in Flashcards',
+        markLearnedAction: 'Mark as learned',
+        unmarkLearnedAction: 'Mark as unlearned',
+        learnedBadge: 'Learned',
+        unsaveAction: 'Remove from saved',
+        diagramBadge: 'Diagram',
+        untranslatedBadge: 'EN',
+        minRead: 'min read',
+        levels: { junior: 'Junior', mid: 'Mid', senior: 'Senior' },
+      },
     };
 
     const { container, rerender } = render(
@@ -1060,6 +1066,9 @@ describe('component interactions and accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: /backend/i }));
     expect(screen.queryByRole('link', { name: /closure/i })).toBeNull();
     expect(screen.getByRole('link', { name: /api rate limiting/i })).toBeInTheDocument();
+    // Track-scoped level counts: Backend only has Senior saved, so Mid is disabled.
+    expect(screen.getByRole('button', { name: /^mid\s*0$/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^senior\s*1$/i })).not.toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: /remove from saved: api rate limiting/i }));
     expect(onToggleBookmark).toHaveBeenCalledWith('be-api-rate-limit');

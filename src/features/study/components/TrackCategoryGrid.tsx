@@ -9,23 +9,27 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useCategoryFilter, type TrackCategoryCardItem } from '../hooks/useCategoryFilter';
 
-interface TrackCategoryGridProps {
-  items: TrackCategoryCardItem[];
-  learned?: Record<string, boolean>;
+export interface TrackCategoryGridLabels {
   searchPlaceholder: string;
   searchAriaLabel: string;
-  allLabel: string;
-  withDiagramsLabel: string;
-  incompleteLabel: string;
-  showingLabel: string;
-  emptyLabel: string;
-  resetLabel: string;
-  completedLabel: string;
-  questionsLabel: string;
-  comingSoonLabel: string;
-  diagramsLabel: string;
-  diagramSingularLabel: string;
-  levelShortLabels?: { junior: string; mid: string; senior: string };
+  all: string;
+  withDiagrams: string;
+  incomplete: string;
+  showing: string;
+  empty: string;
+  reset: string;
+  completed: string;
+  questions: string;
+  comingSoon: string;
+  diagrams: string;
+  diagramSingular: string;
+  levelShort?: { junior: string; mid: string; senior: string };
+}
+
+interface TrackCategoryGridProps {
+  items: TrackCategoryCardItem[];
+  labels: TrackCategoryGridLabels;
+  learned?: Record<string, boolean>;
 }
 
 const EMPTY_LEARNED: Record<string, boolean> = {};
@@ -33,21 +37,8 @@ const DEFAULT_LEVEL_SHORT = { junior: 'J', mid: 'M', senior: 'S' };
 
 export function TrackCategoryGrid({
   items,
+  labels,
   learned = EMPTY_LEARNED,
-  searchPlaceholder,
-  searchAriaLabel,
-  allLabel,
-  withDiagramsLabel,
-  incompleteLabel,
-  showingLabel,
-  emptyLabel,
-  resetLabel,
-  completedLabel,
-  questionsLabel,
-  comingSoonLabel,
-  diagramsLabel,
-  diagramSingularLabel,
-  levelShortLabels = DEFAULT_LEVEL_SHORT,
 }: TrackCategoryGridProps) {
   const {
     query,
@@ -63,6 +54,7 @@ export function TrackCategoryGrid({
   } = useCategoryFilter(items, learned);
 
   const isAllActive = !diagramsOnly && !incompleteOnly;
+  const levelShort = labels.levelShort ?? DEFAULT_LEVEL_SHORT;
 
   return (
     <div className="space-y-5">
@@ -76,8 +68,8 @@ export function TrackCategoryGrid({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={searchPlaceholder}
-            aria-label={searchAriaLabel}
+            placeholder={labels.searchPlaceholder}
+            aria-label={labels.searchAriaLabel}
             className="ps-9"
           />
         </div>
@@ -94,7 +86,7 @@ export function TrackCategoryGrid({
             }}
             className="rounded-full font-mono text-[0.7rem]"
           >
-            <span>{allLabel}</span>
+            <span>{labels.all}</span>
             <span className={isAllActive ? 'opacity-80' : 'text-(--muted-subtle)'}>
               {items.length}
             </span>
@@ -107,7 +99,7 @@ export function TrackCategoryGrid({
             onClick={() => setDiagramsOnly((prev) => !prev)}
             className="rounded-full font-mono text-[0.7rem]"
           >
-            <span>{withDiagramsLabel}</span>
+            <span>{labels.withDiagrams}</span>
             <span className={diagramsOnly ? 'opacity-80' : 'text-(--muted-subtle)'}>
               {diagramCategoryCount}
             </span>
@@ -120,22 +112,22 @@ export function TrackCategoryGrid({
             onClick={() => setIncompleteOnly((prev) => !prev)}
             className="rounded-full font-mono text-[0.7rem]"
           >
-            <span>{incompleteLabel}</span>
+            <span>{labels.incomplete}</span>
             <span className={incompleteOnly ? 'opacity-80' : 'text-(--muted-subtle)'}>
               {incompleteCategoryCount}
             </span>
           </Button>
           <span className="ms-1 font-mono text-[0.7rem] text-muted-foreground">
-            {showingLabel} {filtered.length}/{items.length}
+            {labels.showing} {filtered.length}/{items.length}
           </span>
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <Card className="flex flex-col items-start gap-3 p-6 text-sm text-muted-foreground">
-          <p>{emptyLabel}</p>
+          <p>{labels.empty}</p>
           <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
-            {resetLabel}
+            {labels.reset}
           </Button>
         </Card>
       ) : (
@@ -144,7 +136,7 @@ export function TrackCategoryGrid({
             const done = cat.questionIds.filter((id) => learned[id] === true).length;
             const pct = cat.questionCount > 0 ? Math.round((done / cat.questionCount) * 100) : 0;
             const isComplete = cat.questionCount > 0 && done === cat.questionCount;
-            const diagramText = cat.diagramCount === 1 ? diagramSingularLabel : diagramsLabel;
+            const diagramText = cat.diagramCount === 1 ? labels.diagramSingular : labels.diagrams;
 
             return (
               <Link
@@ -161,7 +153,7 @@ export function TrackCategoryGrid({
                       {isComplete ? (
                         <CheckCircle2
                           className="size-3.5 shrink-0 text-brand"
-                          aria-label={completedLabel}
+                          aria-label={labels.completed}
                         />
                       ) : null}
                       {cat.diagramCount > 0 ? (
@@ -198,26 +190,26 @@ export function TrackCategoryGrid({
                           <span dir="ltr">
                             {done} / {cat.questionCount}
                           </span>{' '}
-                          {completedLabel}
+                          {labels.completed}
                         </span>
                         <span dir="ltr">{pct}%</span>
                       </div>
                       <Progress
                         value={pct}
-                        aria-label={`${cat.title}: ${done}/${cat.questionCount} ${completedLabel}`}
+                        aria-label={`${cat.title}: ${done}/${cat.questionCount} ${labels.completed}`}
                       />
                     </div>
                   ) : null}
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.68rem] text-muted-foreground">
                     <span>
                       {cat.questionCount > 0
-                        ? `${cat.questionCount} ${questionsLabel}`
-                        : comingSoonLabel}
+                        ? `${cat.questionCount} ${labels.questions}`
+                        : labels.comingSoon}
                     </span>
                     {cat.questionCount > 0 ? (
                       <span>
-                        {levelShortLabels.junior}:{cat.levels.junior} · {levelShortLabels.mid}:
-                        {cat.levels.mid} · {levelShortLabels.senior}:{cat.levels.senior}
+                        {levelShort.junior}:{cat.levels.junior} · {levelShort.mid}:{cat.levels.mid}{' '}
+                        · {levelShort.senior}:{cat.levels.senior}
                       </span>
                     ) : null}
                   </div>

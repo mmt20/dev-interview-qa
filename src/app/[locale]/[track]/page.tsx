@@ -208,23 +208,25 @@ export default async function TrackPage({ params }: TrackPageProps) {
 
       <TrackCategoryGridClient
         items={categoryItems}
-        searchPlaceholder={dict.tracks.filterCategoriesPlaceholder}
-        searchAriaLabel={dict.tracks.filterCategoriesAriaLabel}
-        allLabel={dict.tracks.allCategories}
-        withDiagramsLabel={dict.tracks.withDiagrams}
-        incompleteLabel={dict.tracks.incompleteOnly}
-        showingLabel={dict.tracks.categoriesShowing}
-        emptyLabel={dict.tracks.emptyFilteredCategories}
-        resetLabel={dict.filters.resetFilters}
-        completedLabel={dict.progress.completed}
-        questionsLabel={dict.tracks.questionsLabel}
-        comingSoonLabel={dict.tracks.comingSoon}
-        diagramsLabel={dict.tracks.diagramsLabel}
-        diagramSingularLabel={dict.tracks.diagramSingular}
-        levelShortLabels={{
-          junior: dict.tracks.levelJuniorShort,
-          mid: dict.tracks.levelMidShort,
-          senior: dict.tracks.levelSeniorShort,
+        labels={{
+          searchPlaceholder: dict.tracks.filterCategoriesPlaceholder,
+          searchAriaLabel: dict.tracks.filterCategoriesAriaLabel,
+          all: dict.tracks.allCategories,
+          withDiagrams: dict.tracks.withDiagrams,
+          incomplete: dict.tracks.incompleteOnly,
+          showing: dict.tracks.categoriesShowing,
+          empty: dict.tracks.emptyFilteredCategories,
+          reset: dict.filters.resetFilters,
+          completed: dict.progress.completed,
+          questions: dict.tracks.questionsLabel,
+          comingSoon: dict.tracks.comingSoon,
+          diagrams: dict.tracks.diagramsLabel,
+          diagramSingular: dict.tracks.diagramSingular,
+          levelShort: {
+            junior: dict.tracks.levelJuniorShort,
+            mid: dict.tracks.levelMidShort,
+            senior: dict.tracks.levelSeniorShort,
+          },
         }}
       />
     </div>

@@ -256,23 +256,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <CategoryQuestionListClient
             items={rows}
             locale={locale}
-            allLevelsLabel={dict.filters.allLevels}
-            unlearnedOnlyLabel={dict.filters.unlearnedOnly}
-            savedOnlyLabel={dict.filters.savedOnly}
-            saveActionLabel={dict.filters.saveAction}
-            unsaveActionLabel={dict.filters.unsaveAction}
-            learnedBadgeLabel={dict.filters.learnedBadge}
-            showingLabel={dict.filters.showingLabel}
-            searchPlaceholder={dict.filters.searchPlaceholder}
-            searchAriaLabel={dict.filters.searchAriaLabel}
-            emptyFilteredLabel={dict.filters.emptyFiltered}
-            resetFiltersLabel={dict.filters.resetFilters}
-            markLearnedActionLabel={dict.filters.markLearnedAction}
-            unmarkLearnedActionLabel={dict.filters.unmarkLearnedAction}
-            levelLabels={dict.levels}
-            diagramBadge={dict.study.diagramBadge}
-            untranslatedBadge={dict.study.untranslatedBadge}
-            minReadLabel={dict.study.minRead}
+            labels={{
+              allLevels: dict.filters.allLevels,
+              unlearnedOnly: dict.filters.unlearnedOnly,
+              savedOnly: dict.filters.savedOnly,
+              saveAction: dict.filters.saveAction,
+              unsaveAction: dict.filters.unsaveAction,
+              learnedBadge: dict.filters.learnedBadge,
+              showing: dict.filters.showingLabel,
+              searchPlaceholder: dict.filters.searchPlaceholder,
+              searchAriaLabel: dict.filters.searchAriaLabel,
+              emptyFiltered: dict.filters.emptyFiltered,
+              resetFilters: dict.filters.resetFilters,
+              markLearnedAction: dict.filters.markLearnedAction,
+              unmarkLearnedAction: dict.filters.unmarkLearnedAction,
+              levels: dict.levels,
+              diagramBadge: dict.study.diagramBadge,
+              untranslatedBadge: dict.study.untranslatedBadge,
+              minRead: dict.study.minRead,
+            }}
           />
         )}
 

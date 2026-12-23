@@ -93,25 +93,26 @@ export default async function SavedPage({ params }: SavedPageProps) {
         items={items}
         tracks={trackOptions}
         locale={locale}
-        allTracksLabel={dict.saved.allTracks}
-        allLevelsLabel={dict.filters.allLevels}
-        showingLabel={dict.filters.showingLabel}
-        searchPlaceholder={dict.saved.searchPlaceholder}
-        searchAriaLabel={dict.saved.searchAriaLabel}
-        emptyTitle={dict.saved.emptyTitle}
-        emptyBody={dict.saved.emptyBody}
-        emptyFilteredLabel={dict.saved.emptyFiltered}
-        resetFiltersLabel={dict.filters.resetFilters}
-        practiceSavedLabel={dict.saved.practiceSavedFlashcards}
-        markLearnedActionLabel={dict.filters.markLearnedAction}
-        unmarkLearnedActionLabel={dict.filters.unmarkLearnedAction}
-        learnedBadgeLabel={dict.filters.learnedBadge}
-        saveActionLabel={dict.filters.saveAction}
-        unsaveActionLabel={dict.filters.unsaveAction}
-        diagramBadge={dict.study.diagramBadge}
-        untranslatedBadge={dict.study.untranslatedBadge}
-        minReadLabel={dict.study.minRead}
-        levelLabels={dict.levels}
+        labels={{
+          allTracks: dict.saved.allTracks,
+          allLevels: dict.filters.allLevels,
+          showing: dict.filters.showingLabel,
+          searchPlaceholder: dict.saved.searchPlaceholder,
+          searchAriaLabel: dict.saved.searchAriaLabel,
+          emptyTitle: dict.saved.emptyTitle,
+          emptyBody: dict.saved.emptyBody,
+          emptyFiltered: dict.saved.emptyFiltered,
+          resetFilters: dict.filters.resetFilters,
+          practiceSaved: dict.saved.practiceSavedFlashcards,
+          markLearnedAction: dict.filters.markLearnedAction,
+          unmarkLearnedAction: dict.filters.unmarkLearnedAction,
+          learnedBadge: dict.filters.learnedBadge,
+          unsaveAction: dict.filters.unsaveAction,
+          diagramBadge: dict.study.diagramBadge,
+          untranslatedBadge: dict.study.untranslatedBadge,
+          minRead: dict.study.minRead,
+          levels: dict.levels,
+        }}
       />
     </div>
   );
