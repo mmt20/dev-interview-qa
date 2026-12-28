@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.0",
-    "@commitlint/config-conventional": "^19.8.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@next/bundle-analyzer": "^16.1.6",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.0.0",
